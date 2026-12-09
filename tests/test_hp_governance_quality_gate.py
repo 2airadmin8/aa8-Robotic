@@ -151,10 +151,13 @@ class GovernanceQualityGateTests(unittest.TestCase):
     def test_independent_job_never_runs_untrusted_pr_or_writer_secrets(self):
         wf = (ROOT / ".github/workflows/ci.yml").read_text("utf-8")
         self.assertNotIn("  pull_request_target:", wf)
-        self.assertIn("    branches-ignore: [main]", wf)
+        self.assertNotIn("\n  workflow_run:", wf)  # GitHub disallows a self-subscription.
         part = wf.split("  policy-independent-gate:", 1)[1].split(
             "  # Trusted default-branch router", 1)[0]
         self.assertIn("name: Validate independent policy from main", part)
+        self.assertIn("github.ref == 'refs/heads/main'", part)
+        self.assertIn("github.event_name == 'workflow_dispatch'", part)
+        self.assertIn("github.actor == '2airadmin8' && github.triggering_actor == '2airadmin8'", part)
         self.assertIn("ref: " + chr(36) + "{{ github.sha }}", part)
         self.assertIn("persist-credentials: false", part)
         self.assertIn("pull-requests: read", part)
@@ -186,35 +189,27 @@ class GovernanceQualityGateTests(unittest.TestCase):
             "sender": {"login": "2airadmin8", "id": gate.POLICY_OWNER_ID},
             "inputs": {"policy_pr": "204", "policy_head": head, "policy_base": base},
         }
-        auto = {
-            "repository": repo.copy(), "action": "requested",
-            "workflow_run": {"event": "pull_request", "workflow_id": gate.POLICY_WORKFLOW_ID,
-                             "head_repository": repo.copy(), "head_sha": head,
-                             "pull_requests": [pr]},
-        }
-        return base, head, pr, manual, auto
+        return base, head, pr, manual
 
-    def test_independent_manual_and_native_pr_replay_bind_same_exact_candidate(self):
-        base, head, pr, manual, auto = self.policy_fixtures()
+    def test_independent_owner_dispatch_binds_exact_candidate(self):
+        base, head, pr, manual = self.policy_fixtures()
         expected = {"number": 204, "head": head, "base": base}
-        for trigger, source in (("workflow_dispatch", manual), ("workflow_run", auto)):
-            with self.subTest(trigger=trigger):
-                target = gate.independent_target(source, trigger, base, "refs/heads/main")
-                self.assertEqual(target, expected)
-                gate.independent_bind(target, pr, pr)
+        target = gate.independent_target(manual, "workflow_dispatch", base, "refs/heads/main")
+        self.assertEqual(target, expected)
+        gate.independent_bind(target, pr, pr)
 
-    def test_independent_auto_accepts_github_compact_pr_repo_ids_only_when_exact(self):
-        base, head, pr, _, auto = self.policy_fixtures()
-        pr["head"]["repo"] = {"id": gate.POLICY_REPO_ID, "name": "aa8-Robotic"}
-        pr["base"]["repo"] = {"id": gate.POLICY_REPO_ID, "name": "aa8-Robotic"}
-        result = gate.independent_target(auto, "workflow_run", base, "refs/heads/main")
-        self.assertEqual(result, {"number": 204, "head": head, "base": base})
-        pr["head"]["repo"]["id"] = 42
-        with self.assertRaises(ValueError):
-            gate.independent_target(auto, "workflow_run", base, "refs/heads/main")
+    def test_independent_live_pr_requires_both_full_repository_identities(self):
+        base, head, pr, _ = self.policy_fixtures()
+        target = {"number": 204, "head": head, "base": base}
+        for field, repo in (("head", {"id": gate.POLICY_REPO_ID}),
+                            ("head", {"id": 42, "full_name": gate.REPO}),
+                            ("base", {"id": gate.POLICY_REPO_ID, "full_name": "other/repo"})):
+            current = dict(pr, **{field: {**pr[field], "repo": repo}})
+            with self.subTest(field=field, repo=repo), self.assertRaises(ValueError):
+                gate.independent_bind(target, current)
 
     def test_independent_dispatch_rejects_non_main_wrong_owner_mixed_modes_and_stale_base(self):
-        base, head, _, manual, _ = self.policy_fixtures()
+        base, head, _, manual = self.policy_fixtures()
         with self.assertRaises(ValueError):
             gate.independent_target(manual, "workflow_dispatch", base, "refs/heads/draft/escape")
         for who, input_edits in (
@@ -228,22 +223,17 @@ class GovernanceQualityGateTests(unittest.TestCase):
             with self.subTest(who=who, inputs=input_edits), self.assertRaises(ValueError):
                 gate.independent_target(item, "workflow_dispatch", base, "refs/heads/main")
 
-    def test_independent_auto_rejects_recursive_foreign_ambiguous_or_wrong_source(self):
-        base, _, pr, _, auto = self.policy_fixtures()
-        for change in (
-            {"event": "workflow_run"},
-            {"head_repository": {"id": 42, "full_name": "different/repo"}},
-            {"workflow_id": 1},
-            {"head_sha": "c" * 40},
-            {"pull_requests": []},
-            {"pull_requests": [pr, pr]},
-        ):
-            item = dict(auto, workflow_run={**auto["workflow_run"], **change})
-            with self.subTest(change=change), self.assertRaises(ValueError):
-                gate.independent_target(item, "workflow_run", base, "refs/heads/main")
+    def test_independent_rejects_other_events_and_foreign_repository(self):
+        base, _, _, manual = self.policy_fixtures()
+        for trigger in ("workflow_run", "pull_request_target", "pull_request", "repository_dispatch"):
+            with self.subTest(trigger=trigger), self.assertRaises(ValueError):
+                gate.independent_target(manual, trigger, base, "refs/heads/main")
+        foreign = dict(manual, repository={"id": 42, "full_name": gate.REPO})
+        with self.assertRaises(ValueError):
+            gate.independent_target(foreign, "workflow_dispatch", base, "refs/heads/main")
 
     def test_independent_publication_refuses_stale_snapshots(self):
-        base, head, pr, _, _ = self.policy_fixtures()
+        base, head, pr, _ = self.policy_fixtures()
         target = {"number": 204, "base": base, "head": head}
         for change in (
             {"number": 205},

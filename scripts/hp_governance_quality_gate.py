@@ -345,7 +345,6 @@ def a2_visual_evidence(head_sha: str, screenshots: Path, out: Path) -> dict:
 # Local trust rules for the existing GitHub repository and workflow. No PR code
 # or prior-run artifact is consumed by the independent checker.
 POLICY_REPO_ID = 1301925540
-POLICY_WORKFLOW_ID = 326705696
 POLICY_OWNER_ID = 211299962
 POLICY_INPUTS = frozenset(("policy_pr", "policy_head", "policy_base"))
 
@@ -354,12 +353,9 @@ def _policy_sha(value: object) -> bool:
     return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{40}", value) is not None
 
 
-def _internal_repo(value: object, *, compact: bool = False) -> bool:
-    # Workflow-run PR associations contain compact repo references without
-    # full_name. That immutable ID must match, and a full name, if present,
-    # must agree as well. The authoritative live PR uses full repo objects.
+def _internal_repo(value: object) -> bool:
     return (isinstance(value, dict) and value.get("id") == POLICY_REPO_ID
-            and value.get("full_name", REPO if compact else None) == REPO)
+            and value.get("full_name") == REPO)
 
 
 def _policy_number(value: object) -> bool:
@@ -371,38 +367,18 @@ def independent_target(event: dict, trigger: str, trusted_sha: str,
     ensure(trusted_ref == "refs/heads/main" and _policy_sha(trusted_sha)
            and _internal_repo(event.get("repository")),
            "independent trigger must be the trusted main of this repository")
-    if trigger == "workflow_dispatch":
-        sender = event.get("sender") or {}
-        ensure(sender.get("login") == "2airadmin8" and sender.get("id") == POLICY_OWNER_ID,
-               "independent manual execution owner not allowed")
-        inputs = event.get("inputs") or {}
-        ensure(isinstance(inputs, dict)
-               and not any(v for k, v in inputs.items() if k not in POLICY_INPUTS),
-               "independent and other CI modes must not be mixed")
-        num = inputs.get("policy_pr")
-        ensure(isinstance(num, str) and re.fullmatch(r"[1-9][0-9]{0,8}", num) is not None,
-               "independent PR number invalid")
-        number, head, base = int(num), inputs.get("policy_head"), inputs.get("policy_base")
-    elif trigger == "workflow_run":
-        source = event.get("workflow_run") or {}
-        associated = source.get("pull_requests")
-        ensure(event.get("action") == "requested"
-               and source.get("event") == "pull_request"
-               and source.get("workflow_id") == POLICY_WORKFLOW_ID
-               and _internal_repo(source.get("head_repository"))
-               and isinstance(associated, list) and len(associated) == 1,
-               "independent trigger requires an unambiguous internal PR CI run")
-        pr = associated[0]
-        ensure(isinstance(pr, dict), "invalid PR association")
-        pr_head, pr_base = pr.get("head") or {}, pr.get("base") or {}
-        ensure(_internal_repo(pr_head.get("repo"), compact=True)
-               and _internal_repo(pr_base.get("repo"), compact=True)
-               and pr_base.get("ref") == "main" and pr_head.get("ref") != "main"
-               and pr_head.get("sha") == source.get("head_sha"),
-               "source run and PR association do not bind the same repository and HEAD")
-        number, head, base = pr.get("number"), pr_head.get("sha"), pr_base.get("sha")
-    else:
-        ensure(False, "independent trigger event unsupported")
+    ensure(trigger == "workflow_dispatch", "independent trigger event unsupported")
+    sender = event.get("sender") or {}
+    ensure(sender.get("login") == "2airadmin8" and sender.get("id") == POLICY_OWNER_ID,
+           "independent manual execution owner not allowed")
+    inputs = event.get("inputs") or {}
+    ensure(isinstance(inputs, dict)
+           and not any(v for k, v in inputs.items() if k not in POLICY_INPUTS),
+           "independent and other CI modes must not be mixed")
+    num = inputs.get("policy_pr")
+    ensure(isinstance(num, str) and re.fullmatch(r"[1-9][0-9]{0,8}", num) is not None,
+           "independent PR number invalid")
+    number, head, base = int(num), inputs.get("policy_head"), inputs.get("policy_base")
     ensure(_policy_number(number) and _policy_sha(head) and head != base
            and base == trusted_sha, "independent PR HEAD/base missing or changed")
     return {"number": number, "head": head, "base": base}

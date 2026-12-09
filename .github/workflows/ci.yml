@@ -4,12 +4,6 @@ on:
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, edited, ready_for_review]
-  # Run independent policy from default main. Exclude main to avoid chaining
-  # this workflow's own trusted-main runs back onto itself.
-  workflow_run:
-    workflows: [PR CI]
-    types: [requested]
-    branches-ignore: [main]
   issue_comment:
     types: [created]
   # Trusted-main-only opt-in CEO issue READY intake, not a new workflow.
@@ -61,7 +55,7 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
 
 concurrency:
-  group: pr-ci-${{ github.event_name }}-${{ github.event.client_payload.id || github.event.pull_request.number || github.event.issue.number || github.event.workflow_run.pull_requests[0].number || github.event.workflow_run.id || inputs.policy_pr || github.ref }}
+  group: pr-ci-${{ github.event_name }}-${{ github.event.client_payload.id || github.event.pull_request.number || github.event.issue.number || inputs.policy_pr || github.ref }}
   # CEO comment events for one PR are serialized; no duplicate dispatch races.
   cancel-in-progress: ${{ github.event_name != 'issue_comment' && github.event_name != 'issues' && github.event_name != 'repository_dispatch' }}
 
@@ -119,12 +113,9 @@ jobs:
   policy-independent-gate:
     name: Validate independent policy from main
     if: >-
-      ${{ github.ref == 'refs/heads/main' &&
-          ((github.event_name == 'workflow_run' &&
-            github.event.workflow_run.event == 'pull_request' &&
-            github.event.workflow_run.head_repository.id == github.event.repository.id) ||
-           (github.event_name == 'workflow_dispatch' &&
-            (inputs.policy_pr != '' || inputs.policy_head != '' || inputs.policy_base != ''))) }}
+      ${{ github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' &&
+          github.actor == '2airadmin8' && github.triggering_actor == '2airadmin8' &&
+          (inputs.policy_pr != '' || inputs.policy_head != '' || inputs.policy_base != '') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     permissions:
