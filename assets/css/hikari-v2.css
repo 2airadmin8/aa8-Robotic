@@ -26,6 +26,7 @@ body.hk-preview{background:#fff}
 #hk .hk-uat-result{white-space:pre-wrap}
 #hk .hk-biz-picker input{box-sizing:border-box;min-width:0;width:100%;background:white;border:1px solid #ccc;border-radius:6px;padding:5px}
 #hk #hk-clear-chat{margin:.35rem .5rem .2rem 0;padding:3px 4px;background:none;color:#155857;cursor:pointer;text-decoration:underline}
+#hk-form button{font-size:14px}
 
 /* TOP only: keep the scroll control at its existing height and align the
    launcher 12px to its left. At the top of the page the launcher stays put. */

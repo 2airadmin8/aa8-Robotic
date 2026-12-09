@@ -136,7 +136,7 @@ for (const width of [1440, 761, 760, 601, 600, 390, 360, 320]) {
 
     const launch = page.getByRole('button', { name: /AIに質問する/ });
     const backToTop = page.locator('.aa8-back-to-top');
-    const dialog = page.getByRole('dialog', { name: 'Hikari' });
+    const dialog = page.getByRole('dialog', { name: 'HIKARI', exact: true });
     await expect(launch).toBeVisible();
     await expect(backToTop).toHaveCSS('opacity', '0');
     const initialLaunch = await launch.boundingBox();
@@ -214,10 +214,21 @@ for(const width of [1440,390,360]){
      await expect(launch).toBeVisible();
    }
    await launch.click();
-   const dialog=page.getByRole('dialog',{name:'Hikari'});
+   const dialog=page.getByRole('dialog',{name:'HIKARI',exact:true});
    const box=await dialog.boundingBox();
    expect(box.x).toBeGreaterThanOrEqual(0);
    expect(box.x+box.width).toBeLessThanOrEqual(width+.5);
+   await expect(dialog.getByText('ロボット選びを、お手伝いします。',{exact:true})).toBeVisible();
+   await expect(dialog.getByText('用途や導入の流れを気軽に聞いてください。',{exact:true})).toBeVisible();
+   const questionInput=dialog.getByRole('textbox',{name:'質問を入力'});
+   await expect(questionInput).toHaveAttribute('placeholder','質問を入力');
+   await expect(dialog.getByRole('button',{name:'質問を送信'})).toHaveText('送信');
+   for(const label of ['研究用の機種を探す','PoCの進め方を知る']){
+      await dialog.getByRole('button',{name:label,exact:true}).click();
+      await expect(questionInput).toHaveValue(label);
+      await expect(questionInput).toBeFocused();
+      expect(calls).toEqual(0);
+   }
    const contact=dialog.getByRole('link',{name:'導入相談',exact:true});
    await expect(contact).toHaveAttribute('href','https://robotics.air-admin8.co.jp/contact.html');
    const render=dialog.locator('#hk-log');
