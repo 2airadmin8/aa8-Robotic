@@ -143,14 +143,22 @@ for (const width of [1440, 761, 760, 601, 600, 390, 360, 320]) {
     await page.evaluate(() => window.scrollTo({ top: 1000, behavior: 'instant' }));
     await expect(backToTop).toHaveCSS('opacity', '1');
 
-    const checkGap = async () => {
-      const button = await launch.boundingBox();
-      const arrow = await backToTop.boundingBox();
-      expect(button.x, 'the launcher must remain inside the viewport').toBeGreaterThanOrEqual(0);
-      expect(arrow.x + arrow.width, 'back-to-top must remain inside the viewport').toBeLessThanOrEqual(width);
-      expect(arrow.x - (button.x + button.width), 'launcher is to the left with separate tap targets').toBeGreaterThanOrEqual(12);
-      expect(Math.abs((button.y + button.height / 2) - (arrow.y + arrow.height / 2)), 'both controls share one row').toBeLessThanOrEqual(1);
-    };
+    // An opacity check and separate locator reads can span different scroll
+    // and style passes. Sample both controls in the same layout until docked.
+    const checkGap = () => expect.poll(() => page.evaluate(() => {
+      const button = document.getElementById('hk-launch');
+      const arrow = document.querySelector('.aa8-back-to-top.is-visible');
+      if (!button || !arrow) return { shown: false };
+      const b = button.getBoundingClientRect();
+      const a = arrow.getBoundingClientRect();
+      return {
+        shown: getComputedStyle(arrow).opacity === '1' && b.width > 0 && a.width > 0,
+        inside: b.left >= 0 && a.right <= innerWidth && a.top >= 0 && b.bottom <= innerHeight,
+        xGapAtLeast12: a.left - b.right >= 12,
+        sameRow: Math.abs((b.top + b.height / 2) - (a.top + a.height / 2)) <= 1,
+      };
+    }), { message: 'both visible, inside the viewport and on one row with at least a 12px gap', timeout: 1500 })
+      .toEqual({ shown: true, inside: true, xGapAtLeast12: true, sameRow: true });
     await checkGap();
     await launch.click();
     await expect(dialog).toBeVisible();
