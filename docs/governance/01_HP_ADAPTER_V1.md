@@ -14,7 +14,7 @@ Production: existing main, manual-only pages.yml. CRM remains PAUSED.
 - Semantic: docs/product-page-standard-v3.1.md. Existing opted-in renderer: docs/product-factory-v1.md, scripts/product_factory.py. Version numbers have distinct scopes; do not force them to match.
 - Machine-readable map: docs/governance/hp-design-code-trace-v1.json. Six modules: SHELL, PRODUCT_FACTS, CTA, PRIVACY, GROWTH, GOVERNANCE. Each maps one design authority to actual implementation and CI-registered regression tests.
 - New applicable PRs use the existing GitHub PR template: evidence/value, affected design/code IDs, 13-product PC/SP impact for shared shell, negative QA, safety exclusions, HOLD, exact-SHA rollback.
-- scripts/hp_governance_quality_gate.py runs in the existing ci.yml. The read-only policy-independent-gate uses trusted base SHA on pull_request_target. Its status is not a required branch-protection check until separately verified and configured.
+- scripts/hp_governance_quality_gate.py runs in the existing ci.yml. The independent policy job runs only from protected main when the repository owner runs or reruns it with workflow_dispatch and supplies an exact PR number, HEAD and base. It checks live GitHub metadata using the exact trusted base and publishes the existing required status policy-independent-gate only to the validated PR HEAD. It never checks out the PR, uses secrets, or activates Pages. Changes to PR HEAD, base or intake require fresh validation. Do not replace the owner dispatch with a workflow_run subscription to PR CI itself: GitHub rejects workflows that listen to themselves.
 - Audit gate is structural traceability, not live CEO approval, Figma visual parity or proof of sales ROI.
 
 ## P1 Four content profiles
