@@ -119,3 +119,75 @@ for (const width of [1440, 390, 360]) {
     });
   }
 }
+
+// HIKARI TOP: real browser integration; model responses are fixtures only.
+{
+const origin='http://127.0.0.1:4173';
+const api='https://hikari-api-rc2.restless-sea-1788.workers.dev/api/hikari';
+const responses=[
+ [200,{text:'| 項目 | Standard | Ultimate |\n|---|---:|---:|\n| 総自由度 | 17自由度 | 19自由度 |\n\n**Ultimateの移動方式**\n- 差動駆動方式',links:[]}],
+ [200,{text:'日本国内での販売価格と確定納期は公開しておりません',links:[{label:'お問い合わせフォーム',url:'https://robotics.air-admin8.co.jp/contact.html'}]}],
+ [429,{error:'RATE_LIMITED'}],
+ [502,{error:'CHAT_UNAVAILABLE'}],
+ [503,{error:'CHAT_DISABLED'}],
+ [200,{text:'復旧後のご案内',links:[]}]
+];
+for(const width of [1440,390,360]){
+ test('HIKARI TOP Japanese chat and shared navigation at '+width,async({page})=>{
+   await page.setViewportSize({width,height:900});
+   let calls=0;
+   await page.route('**/*',route=>{
+     const r=route.request();
+     if(r.url().startsWith(origin+'/')) return route.continue();
+     if(r.url()===api&&r.method()==='POST'){
+        const b=new URLSearchParams(r.postData());
+        expect(b.get('question')).toBeTruthy();
+        expect(r.headers().cookie).toBeUndefined();
+        const [status,json]=responses[calls++];
+        return route.fulfill({status,json,headers:{'Access-Control-Allow-Origin':origin}});
+     }
+     return route.abort();
+   });
+   await page.goto(origin+'/index.html');
+   const launch=page.getByRole('button',{name:/AIに質問する/});
+   const navButton=page.locator('button[aria-controls="nav"]');
+   await expect(launch).toBeVisible();
+   if(width<600 && await navButton.isVisible()){
+     await navButton.click();
+     await expect(launch).toBeHidden();
+     await navButton.click();
+     await expect(launch).toBeVisible();
+   }
+   await launch.click();
+   const dialog=page.getByRole('dialog',{name:'Hikari'});
+   const box=await dialog.boundingBox();
+   expect(box.x).toBeGreaterThanOrEqual(0);
+   expect(box.x+box.width).toBeLessThanOrEqual(width+.5);
+   const contact=dialog.getByRole('link',{name:'導入相談',exact:true});
+   await expect(contact).toHaveAttribute('href','https://robotics.air-admin8.co.jp/contact.html');
+   const render=dialog.locator('#hk-log');
+   const pairs=[
+     ['G1-D の仕様を教えてください','Standard：17自由度'],
+     ['日本国内の販売価格を教えてください','公開しておりません'],
+     ['利用上限の確認','ただいま混み合っています'],
+     ['障害の確認','回答を取得できませんでした'],
+     ['停止時の確認','AI案内は現在停止中です'],
+     ['復旧時の確認','復旧後のご案内']
+   ];
+   for(const [question,reply] of pairs){
+      await dialog.getByRole('textbox',{name:'質問を入力'}).fill(question);
+      await dialog.getByRole('button',{name:'質問を送信'}).click();
+      await expect(render.getByText(reply,{exact:false})).toBeVisible();
+      await expect(contact).toBeVisible();
+   }
+   await expect(render).not.toContainText('|---');
+   await expect(render).toContainText('Ultimate：19自由度');
+   await expect(render.getByRole('link',{name:'お問い合わせフォーム',exact:true})).toHaveAttribute('href','https://robotics.air-admin8.co.jp/contact.html');
+   await dialog.getByRole('button',{name:'閉じる',exact:true}).press('Escape');
+   await expect(launch).toBeFocused();
+   expect(calls).toEqual(6);
+   await page.goto(origin+'/products/unitree-g1.html');
+   await expect(launch).toHaveCount(0);
+ });
+}
+}
