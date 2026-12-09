@@ -108,7 +108,8 @@ jobs:
           # only the trusted entry cannot silently start arbitrary AI edits.
           echo 'READY_CLAIM_PREPARED_WRITER_HOLD: single issue lease recorded; no commit, no dispatch.' >> "$GITHUB_STEP_SUMMARY"
 
-  # Trusted workflow on default main; publish the existing required context to
+  # POLICY-TRUSTED: protected main only, never untrusted candidate code.
+  # Publish the existing required context to
   # the validated PR commit. Its own job check must NOT share that context.
   policy-independent-gate:
     name: Validate independent policy from main
