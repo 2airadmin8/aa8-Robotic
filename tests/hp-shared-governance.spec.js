@@ -121,8 +121,8 @@ for (const width of [1440, 390, 360]) {
 }
 
 // HIKARI TOP: real browser integration; model responses are fixtures only.
-for (const width of [1440, 601, 600, 390, 360]) {
-  test('HIKARI and back-to-top do not overlap at ' + width + 'px', async ({ page }) => {
+for (const width of [1440, 761, 760, 601, 600, 390, 360, 320]) {
+  test('HIKARI and back-to-top share one row without overlap at ' + width + 'px', async ({ page }) => {
     let apiRequests = 0;
     await page.route('**/*', route => {
       const url = new URL(route.request().url());
@@ -139,14 +139,17 @@ for (const width of [1440, 601, 600, 390, 360]) {
     const dialog = page.getByRole('dialog', { name: 'Hikari' });
     await expect(launch).toBeVisible();
     await expect(backToTop).toHaveCSS('opacity', '0');
+    const initialLaunch = await launch.boundingBox();
     await page.evaluate(() => window.scrollTo({ top: 1000, behavior: 'instant' }));
     await expect(backToTop).toHaveCSS('opacity', '1');
 
     const checkGap = async () => {
       const button = await launch.boundingBox();
       const arrow = await backToTop.boundingBox();
-      expect(arrow.y, 'back-to-top must remain inside the viewport').toBeGreaterThanOrEqual(0);
-      expect(button.y - (arrow.y + arrow.height), 'separate tap targets').toBeGreaterThanOrEqual(12);
+      expect(button.x, 'the launcher must remain inside the viewport').toBeGreaterThanOrEqual(0);
+      expect(arrow.x + arrow.width, 'back-to-top must remain inside the viewport').toBeLessThanOrEqual(width);
+      expect(arrow.x - (button.x + button.width), 'launcher is to the left with separate tap targets').toBeGreaterThanOrEqual(12);
+      expect(Math.abs((button.y + button.height / 2) - (arrow.y + arrow.height / 2)), 'both controls share one row').toBeLessThanOrEqual(1);
     };
     await checkGap();
     await launch.click();
@@ -160,6 +163,7 @@ for (const width of [1440, 601, 600, 390, 360]) {
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
     await expect(backToTop).toHaveCSS('opacity', '0');
     await expect(launch).toBeVisible();
+    expect(await launch.boundingBox()).toEqual(initialLaunch);
     expect(apiRequests).toBe(0);
   });
 }

@@ -27,16 +27,29 @@ body.hk-preview{background:#fff}
 #hk .hk-biz-picker input{box-sizing:border-box;min-width:0;width:100%;background:white;border:1px solid #ccc;border-radius:6px;padding:5px}
 #hk #hk-clear-chat{margin:.35rem .5rem .2rem 0;padding:3px 4px;background:none;color:#155857;cursor:pointer;text-decoration:underline}
 
-/* TOP only: keep the shared scroll control above the 48px HIKARI launcher.
-   A 12px gap separates both targets. The chat panel takes the corner when open. */
+/* TOP only: keep the scroll control at its existing height and align the
+   launcher 12px to its left. At the top of the page the launcher stays put. */
 #hk:not([hidden], [inert]):has(> #hk-launch:not([hidden])) ~ .aa8-back-to-top {
   bottom: calc(24px + 48px + 12px + env(safe-area-inset-bottom));
+}
+body:has(> .aa8-back-to-top.is-visible) > #hk:not([hidden], [inert]) > #hk-launch:not([hidden]) {
+  right: calc(max(18px, env(safe-area-inset-right)) + 48px + 12px);
+  bottom: calc(84px + env(safe-area-inset-bottom));
 }
 #hk:not([hidden], [inert]):has(> #hk-panel:not([hidden])) ~ .aa8-back-to-top {
   display: none;
 }
+@media (max-width: 760px) {
+  body:has(> .aa8-back-to-top.is-visible) > #hk:not([hidden], [inert]) > #hk-launch:not([hidden]) {
+    right: calc(14px + 44px + 12px);
+    bottom: calc(82px + env(safe-area-inset-bottom));
+  }
+}
 @media (max-width: 600px) {
   #hk:not([hidden], [inert]):has(> #hk-launch:not([hidden])) ~ .aa8-back-to-top {
     bottom: calc(16px + 48px + 12px + env(safe-area-inset-bottom));
+  }
+  body:has(> .aa8-back-to-top.is-visible) > #hk:not([hidden], [inert]) > #hk-launch:not([hidden]) {
+    bottom: calc(74px + env(safe-area-inset-bottom));
   }
 }
