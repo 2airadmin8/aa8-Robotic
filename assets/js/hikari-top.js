@@ -64,6 +64,13 @@
  }
  let pending=false, previous='';
  const scroll=()=>{area.scrollTop=area.scrollHeight;};
+ root.querySelectorAll('[data-hk-suggestion]').forEach(suggestion=>{
+   suggestion.addEventListener('click',()=>{
+     if(pending)return;
+     input.value=suggestion.firstChild.textContent.trim();
+     input.focus();
+   });
+ });
  clear.addEventListener('click',()=>{if(pending)return;previous='';log.replaceChildren();input.value='';input.focus();});
  form.addEventListener('submit',async event=>{
    event.preventDefault();event.stopImmediatePropagation();
