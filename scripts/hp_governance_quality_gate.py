@@ -342,16 +342,122 @@ def a2_visual_evidence(head_sha: str, screenshots: Path, out: Path) -> dict:
     return report
 
 
+# Local trust rules for the existing GitHub repository and workflow. No PR code
+# or prior-run artifact is consumed by the independent checker.
+POLICY_REPO_ID = 1301925540
+POLICY_WORKFLOW_ID = 326705696
+POLICY_OWNER_ID = 211299962
+POLICY_INPUTS = frozenset(("policy_pr", "policy_head", "policy_base"))
+
+
+def _policy_sha(value: object) -> bool:
+    return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{40}", value) is not None
+
+
+def _internal_repo(value: object, *, compact: bool = False) -> bool:
+    # Workflow-run PR associations contain compact repo references without
+    # full_name. That immutable ID must match, and a full name, if present,
+    # must agree as well. The authoritative live PR uses full repo objects.
+    return (isinstance(value, dict) and value.get("id") == POLICY_REPO_ID
+            and value.get("full_name", REPO if compact else None) == REPO)
+
+
+def _policy_number(value: object) -> bool:
+    return type(value) is int and 0 < value <= 999_999_999
+
+
+def independent_target(event: dict, trigger: str, trusted_sha: str,
+                       trusted_ref: str) -> dict:
+    ensure(trusted_ref == "refs/heads/main" and _policy_sha(trusted_sha)
+           and _internal_repo(event.get("repository")),
+           "independent trigger must be the trusted main of this repository")
+    if trigger == "workflow_dispatch":
+        sender = event.get("sender") or {}
+        ensure(sender.get("login") == "2airadmin8" and sender.get("id") == POLICY_OWNER_ID,
+               "independent manual execution owner not allowed")
+        inputs = event.get("inputs") or {}
+        ensure(isinstance(inputs, dict)
+               and not any(v for k, v in inputs.items() if k not in POLICY_INPUTS),
+               "independent and other CI modes must not be mixed")
+        num = inputs.get("policy_pr")
+        ensure(isinstance(num, str) and re.fullmatch(r"[1-9][0-9]{0,8}", num) is not None,
+               "independent PR number invalid")
+        number, head, base = int(num), inputs.get("policy_head"), inputs.get("policy_base")
+    elif trigger == "workflow_run":
+        source = event.get("workflow_run") or {}
+        associated = source.get("pull_requests")
+        ensure(event.get("action") == "requested"
+               and source.get("event") == "pull_request"
+               and source.get("workflow_id") == POLICY_WORKFLOW_ID
+               and _internal_repo(source.get("head_repository"))
+               and isinstance(associated, list) and len(associated) == 1,
+               "independent trigger requires an unambiguous internal PR CI run")
+        pr = associated[0]
+        ensure(isinstance(pr, dict), "invalid PR association")
+        pr_head, pr_base = pr.get("head") or {}, pr.get("base") or {}
+        ensure(_internal_repo(pr_head.get("repo"), compact=True)
+               and _internal_repo(pr_base.get("repo"), compact=True)
+               and pr_base.get("ref") == "main" and pr_head.get("ref") != "main"
+               and pr_head.get("sha") == source.get("head_sha"),
+               "source run and PR association do not bind the same repository and HEAD")
+        number, head, base = pr.get("number"), pr_head.get("sha"), pr_base.get("sha")
+    else:
+        ensure(False, "independent trigger event unsupported")
+    ensure(_policy_number(number) and _policy_sha(head) and head != base
+           and base == trusted_sha, "independent PR HEAD/base missing or changed")
+    return {"number": number, "head": head, "base": base}
+
+
+def independent_bind(target: dict, pr: dict, prior: dict | None = None) -> None:
+    head, base = pr.get("head") or {}, pr.get("base") or {}
+    ensure(_policy_number(target.get("number")) and _policy_sha(target.get("head"))
+           and _policy_sha(target.get("base")) and pr.get("number") == target["number"]
+           and pr.get("state") == "open" and base.get("ref") == "main"
+           and head.get("ref") != "main" and _internal_repo(head.get("repo"))
+           and _internal_repo(base.get("repo")) and head.get("sha") == target["head"]
+           and base.get("sha") == target["base"],
+           "independent live PR not open or exact HEAD/base changed")
+    if prior is not None:
+        independent_bind(target, prior)
+        ensure(pr.get("body") == prior.get("body") and pr.get("created_at") == prior.get("created_at"),
+               "independent PR intake changed during validation")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("audit", "pr", "visual-evidence"))
+    parser.add_argument("mode", choices=("audit", "pr", "visual-evidence", "independent-target", "independent-bind", "independent-check"))
     parser.add_argument("--event", type=Path)
     parser.add_argument("--files", type=Path)
     parser.add_argument("--head-sha")
     parser.add_argument("--screenshots", type=Path)
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--trigger")
+    parser.add_argument("--trusted-sha")
+    parser.add_argument("--trusted-ref")
+    parser.add_argument("--target", type=Path)
+    parser.add_argument("--live-pr", type=Path)
+    parser.add_argument("--prior-pr", type=Path)
     args = parser.parse_args()
     try:
+        def read_json(path: Path | None) -> dict:
+            ensure(path is not None, "independent gate input missing")
+            return json.loads(path.read_text("utf-8-sig"))
+
+        if args.mode == "independent-target":
+            ensure(args.out is not None, "independent target output missing")
+            target = independent_target(read_json(args.event), args.trigger,
+                                        args.trusted_sha, args.trusted_ref)
+            args.out.write_text(json.dumps(target) + "\n", encoding="utf-8")
+            return 0
+        if args.mode in ("independent-bind", "independent-check"):
+            target, pr = read_json(args.target), read_json(args.live_pr)
+            independent_bind(target, pr, read_json(args.prior_pr) if args.prior_pr else None)
+            if args.mode == "independent-check":
+                # Adapt GitHub's live Pull Request REST record to the existing checker.
+                result = check_pr({"action": "reopened", "repository": {"full_name": REPO},
+                                   "pull_request": pr}, read_json(args.files))
+                print(json.dumps(result, ensure_ascii=False))
+            return 0
         c = load()
         if args.mode == "visual-evidence":
             ensure(args.head_sha and args.screenshots and args.out,

@@ -150,17 +150,110 @@ class GovernanceQualityGateTests(unittest.TestCase):
 
     def test_independent_job_never_runs_untrusted_pr_or_writer_secrets(self):
         wf = (ROOT / ".github/workflows/ci.yml").read_text("utf-8")
-        self.assertIn("pull_request_target:", wf)
+        self.assertNotIn("  pull_request_target:", wf)
+        self.assertIn("    branches-ignore: [main]", wf)
         part = wf.split("  policy-independent-gate:", 1)[1].split(
             "  # Trusted default-branch router", 1)[0]
-        self.assertIn("ref: " + chr(36) + "{{ github.event.pull_request.base.sha }}", part)
+        self.assertIn("name: Validate independent policy from main", part)
+        self.assertIn("ref: " + chr(36) + "{{ github.sha }}", part)
         self.assertIn("persist-credentials: false", part)
         self.assertIn("pull-requests: read", part)
         self.assertIn("contents: read", part)
+        self.assertIn("statuses: write", part)
+        self.assertIn("-f context=policy-independent-gate", part)
+        self.assertIn('statuses/$head', part)
+        self.assertIn('--prior-pr "$pol_dir/pr.json"', part)
         self.assertNotIn("contents: write", part)
         self.assertNotIn("secrets.", part)
+        self.assertNotIn("download-artifact", part)
         self.assertNotIn("github.event.pull_request.head.sha", part)
-        self.assertIn("scripts/hp_governance_quality_gate.py pr", part)
+        self.assertIn('independent-check --target', part)
+        build = wf.split("  build-and-verify:", 1)[1].split("    runs-on:", 1)[0]
+        self.assertIn("inputs.policy_pr == '' && inputs.policy_head == '' && inputs.policy_base == ''", build)
+
+    @staticmethod
+    def policy_fixtures():
+        repo = {"id": gate.POLICY_REPO_ID, "full_name": gate.REPO}
+        base, head = "a" * 40, "b" * 40
+        pr = {
+            "number": 204, "state": "open", "body": GOOD_BODY,
+            "created_at": "2026-12-09T02:01:49Z",
+            "head": {"repo": repo.copy(), "ref": "draft/example", "sha": head},
+            "base": {"repo": repo.copy(), "ref": "main", "sha": base},
+        }
+        manual = {
+            "repository": repo.copy(),
+            "sender": {"login": "2airadmin8", "id": gate.POLICY_OWNER_ID},
+            "inputs": {"policy_pr": "204", "policy_head": head, "policy_base": base},
+        }
+        auto = {
+            "repository": repo.copy(), "action": "requested",
+            "workflow_run": {"event": "pull_request", "workflow_id": gate.POLICY_WORKFLOW_ID,
+                             "head_repository": repo.copy(), "head_sha": head,
+                             "pull_requests": [pr]},
+        }
+        return base, head, pr, manual, auto
+
+    def test_independent_manual_and_native_pr_replay_bind_same_exact_candidate(self):
+        base, head, pr, manual, auto = self.policy_fixtures()
+        expected = {"number": 204, "head": head, "base": base}
+        for trigger, source in (("workflow_dispatch", manual), ("workflow_run", auto)):
+            with self.subTest(trigger=trigger):
+                target = gate.independent_target(source, trigger, base, "refs/heads/main")
+                self.assertEqual(target, expected)
+                gate.independent_bind(target, pr, pr)
+
+    def test_independent_auto_accepts_github_compact_pr_repo_ids_only_when_exact(self):
+        base, head, pr, _, auto = self.policy_fixtures()
+        pr["head"]["repo"] = {"id": gate.POLICY_REPO_ID, "name": "aa8-Robotic"}
+        pr["base"]["repo"] = {"id": gate.POLICY_REPO_ID, "name": "aa8-Robotic"}
+        result = gate.independent_target(auto, "workflow_run", base, "refs/heads/main")
+        self.assertEqual(result, {"number": 204, "head": head, "base": base})
+        pr["head"]["repo"]["id"] = 42
+        with self.assertRaises(ValueError):
+            gate.independent_target(auto, "workflow_run", base, "refs/heads/main")
+
+    def test_independent_dispatch_rejects_non_main_wrong_owner_mixed_modes_and_stale_base(self):
+        base, head, _, manual, _ = self.policy_fixtures()
+        with self.assertRaises(ValueError):
+            gate.independent_target(manual, "workflow_dispatch", base, "refs/heads/draft/escape")
+        for who, input_edits in (
+            ({"login": "2airadmin8", "id": 99}, {}),
+            (manual["sender"], {"autofix_pr": "204"}),
+            (manual["sender"], {"policy_base": "c" * 40}),
+            (manual["sender"], {"policy_pr": "204; echo ignored"}),
+            (manual["sender"], {"policy_head": head[:8]}),
+        ):
+            item = dict(manual, sender=who, inputs={**manual["inputs"], **input_edits})
+            with self.subTest(who=who, inputs=input_edits), self.assertRaises(ValueError):
+                gate.independent_target(item, "workflow_dispatch", base, "refs/heads/main")
+
+    def test_independent_auto_rejects_recursive_foreign_ambiguous_or_wrong_source(self):
+        base, _, pr, _, auto = self.policy_fixtures()
+        for change in (
+            {"event": "workflow_run"},
+            {"head_repository": {"id": 42, "full_name": "different/repo"}},
+            {"workflow_id": 1},
+            {"head_sha": "c" * 40},
+            {"pull_requests": []},
+            {"pull_requests": [pr, pr]},
+        ):
+            item = dict(auto, workflow_run={**auto["workflow_run"], **change})
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                gate.independent_target(item, "workflow_run", base, "refs/heads/main")
+
+    def test_independent_publication_refuses_stale_snapshots(self):
+        base, head, pr, _, _ = self.policy_fixtures()
+        target = {"number": 204, "base": base, "head": head}
+        for change in (
+            {"number": 205},
+            {"state": "closed"},
+            {"body": "edited after the policy job started"},
+            {"head": {**pr["head"], "sha": "c" * 40}},
+            {"base": {**pr["base"], "sha": "c" * 40}},
+        ):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                gate.independent_bind(target, {**pr, **change}, pr)
 
     def test_real_cli_bom_json_compatibility(self):
         with tempfile.TemporaryDirectory() as tmp:
