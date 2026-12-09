@@ -121,6 +121,49 @@ for (const width of [1440, 390, 360]) {
 }
 
 // HIKARI TOP: real browser integration; model responses are fixtures only.
+for (const width of [1440, 601, 600, 390, 360]) {
+  test('HIKARI and back-to-top do not overlap at ' + width + 'px', async ({ page }) => {
+    let apiRequests = 0;
+    await page.route('**/*', route => {
+      const url = new URL(route.request().url());
+      if (url.origin === ROOT) return route.continue();
+      if (url.pathname === '/api/hikari') apiRequests++;
+      return route.abort();
+    });
+    await page.setViewportSize({ width, height: width === 1440 ? 900 : 780 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(ROOT + '/index.html');
+
+    const launch = page.getByRole('button', { name: /AIに質問する/ });
+    const backToTop = page.locator('.aa8-back-to-top');
+    const dialog = page.getByRole('dialog', { name: 'Hikari' });
+    await expect(launch).toBeVisible();
+    await expect(backToTop).toHaveCSS('opacity', '0');
+    await page.evaluate(() => window.scrollTo({ top: 1000, behavior: 'instant' }));
+    await expect(backToTop).toHaveCSS('opacity', '1');
+
+    const checkGap = async () => {
+      const button = await launch.boundingBox();
+      const arrow = await backToTop.boundingBox();
+      expect(arrow.y, 'back-to-top must remain inside the viewport').toBeGreaterThanOrEqual(0);
+      expect(button.y - (arrow.y + arrow.height), 'separate tap targets').toBeGreaterThanOrEqual(12);
+    };
+    await checkGap();
+    await launch.click();
+    await expect(dialog).toBeVisible();
+    await expect(backToTop).toBeHidden();
+    await dialog.getByRole('button', { name: '閉じる', exact: true }).click();
+    await expect(launch).toBeFocused();
+    await expect(backToTop).toHaveCSS('opacity', '1');
+    await checkGap();
+    await backToTop.click();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(backToTop).toHaveCSS('opacity', '0');
+    await expect(launch).toBeVisible();
+    expect(apiRequests).toBe(0);
+  });
+}
+
 {
 const origin='http://127.0.0.1:4173';
 const api='https://hikari-api-rc2.restless-sea-1788.workers.dev/api/hikari';

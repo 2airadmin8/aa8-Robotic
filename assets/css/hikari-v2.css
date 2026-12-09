@@ -26,3 +26,17 @@ body.hk-preview{background:#fff}
 #hk .hk-uat-result{white-space:pre-wrap}
 #hk .hk-biz-picker input{box-sizing:border-box;min-width:0;width:100%;background:white;border:1px solid #ccc;border-radius:6px;padding:5px}
 #hk #hk-clear-chat{margin:.35rem .5rem .2rem 0;padding:3px 4px;background:none;color:#155857;cursor:pointer;text-decoration:underline}
+
+/* TOP only: keep the shared scroll control above the 48px HIKARI launcher.
+   A 12px gap separates both targets. The chat panel takes the corner when open. */
+#hk:not([hidden], [inert]):has(> #hk-launch:not([hidden])) ~ .aa8-back-to-top {
+  bottom: calc(24px + 48px + 12px + env(safe-area-inset-bottom));
+}
+#hk:not([hidden], [inert]):has(> #hk-panel:not([hidden])) ~ .aa8-back-to-top {
+  display: none;
+}
+@media (max-width: 600px) {
+  #hk:not([hidden], [inert]):has(> #hk-launch:not([hidden])) ~ .aa8-back-to-top {
+    bottom: calc(16px + 48px + 12px + env(safe-area-inset-bottom));
+  }
+}
