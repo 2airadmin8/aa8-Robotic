@@ -34,13 +34,13 @@ class MakerSourceWatchTests(unittest.TestCase):
 
     def test_detect_real_value_delta_per_model_cell(self):
         parsed=copy.deepcopy(self.parsed)
-        parsed['categories'][0]['rows'][4]['models']['A2']='About 43kg'
+        parsed['categories'][0]['rows'][4]['models']['A2']='Approx. 43kg'
         drift=maker.compare(parsed,self.contract)
         self.assertEqual(len(drift),1)
         self.assertEqual(drift[0]['parameter_id'],'電池装着重量')
         self.assertEqual(drift[0]['model'],'A2')
-        self.assertEqual(drift[0]['before'],'About 42kg')
-        self.assertEqual(drift[0]['after'],'About 43kg')
+        self.assertEqual(drift[0]['before'],'Approx. 42kg')
+        self.assertEqual(drift[0]['after'],'Approx. 43kg')
 
     def test_silent_reordering_rejected(self):
         parsed=copy.deepcopy(self.parsed)
@@ -126,7 +126,7 @@ class MakerSourceWatchTests(unittest.TestCase):
 
     def test_stage_changed_raw_cell_into_isolated_proposal_never_production(self):
         raw=self._synthetic_page()
-        changed=raw.replace(b'About 42kg',b'About 43kg',1)
+        changed=raw.replace(b'Approx. 42kg',b'Approx. 43kg',1)
         with tempfile.TemporaryDirectory(dir=ROOT/'tests') as temp:
             temp=Path(temp)
             src=temp/'source.html'
@@ -140,7 +140,7 @@ class MakerSourceWatchTests(unittest.TestCase):
             self.assertEqual(report['isolated_recheck_rounds'],1)
             self.assertEqual(report['isolated_data_consistency'],'PASS_NOT_RELEASE_AUTHORIZATION')
             proposed=json.loads((output/'candidate-product.json').read_text(encoding='utf-8'))
-            self.assertEqual(proposed['pageFactory']['specifications'][4]['models']['A2'],'About 43kg')
+            self.assertEqual(proposed['pageFactory']['specifications'][4]['models']['A2'],'Approx. 43kg')
             self.assertEqual(self.product['pageFactory']['specifications'][4]['models']['A2'],'約42 kg')
             self.assertTrue((output/'diff.json').is_file())
 
@@ -192,7 +192,7 @@ class MakerSourceWatchTests(unittest.TestCase):
                     maker.safe_url(d['source_url'],contract=d)
 
     def test_monitor_all_stages_real_drift_but_returns_hold(self):
-        source=self._synthetic_page().replace(b'About 42kg',b'About 43kg',1)
+        source=self._synthetic_page().replace(b'Approx. 42kg',b'Approx. 43kg',1)
         with tempfile.TemporaryDirectory(dir=ROOT/'tests') as d:
             base=Path(d)
             stage=base/'isolated-candidates'
@@ -211,8 +211,8 @@ class MakerSourceWatchTests(unittest.TestCase):
                 diff=json.loads((p/'diff.json').read_text('utf-8'))
                 self.assertEqual(diff['status'],'PENDING_INDEPENDENT_FACT_REVIEW')
                 self.assertEqual(len(diff['changes']),1)
-                self.assertEqual(diff['changes'][0]['after'],'About 43kg')
-                self.assertEqual(json.loads((p/'candidate-product.json').read_text('utf-8'))['pageFactory']['specifications'][4]['models']['A2'],'About 43kg')
+                self.assertEqual(diff['changes'][0]['after'],'Approx. 43kg')
+                self.assertEqual(json.loads((p/'candidate-product.json').read_text('utf-8'))['pageFactory']['specifications'][4]['models']['A2'],'Approx. 43kg')
                 self.assertEqual(self.product['pageFactory']['specifications'][4]['models']['A2'],'約42 kg')
             finally:
                 maker.fetch=original
@@ -224,6 +224,52 @@ class MakerSourceWatchTests(unittest.TestCase):
         self.assertEqual(result[0]['parameter_rows'],37)
         self.assertEqual(result[0]['cells_checked'],74)
         self.assertEqual(result[0]['status'],'SOURCE_MATCH_TRANSLATION_REVIEW_PENDING')
+
+    def test_unitree_current_markup_preserves_exact_model_mapping(self):
+        parsed=maker.parse_source(self._synthetic_current_page(),self.contract)
+        self.assertEqual(parsed,self.parsed)
+        self.assertEqual(len(maker.flatten(parsed)),74)
+
+    def test_unitree_current_markup_still_reports_changed_interfaces(self):
+        fixture=copy.deepcopy(self.parsed)
+        row=next(r for g in fixture['categories'] for r in g['rows']
+                 if r['source_label']=='External Interfaces')
+        baseline=row['models']['A2-PRO']
+        row['models']['A2-PRO']=baseline.replace('USB2.0 + DP Function-TypeC','USB3.0-TypeC')
+        self.assertNotEqual(row['models']['A2-PRO'],baseline)
+        raw=self._synthetic_current_page(fixture)
+        report=maker.run(ROOT/'tests/fixtures/a2-factory/maker-live-contract.json',
+            ROOT/'tests/fixtures/a2-factory/product.json',source_bytes=raw)
+        self.assertEqual(report['status'],'SOURCE_CHANGED_HOLD')
+        self.assertEqual(report['release'],'HOLD')
+        self.assertEqual([(d['parameter_id'],d['model']) for d in report['drift']],
+                         [('外部インターフェース','A2-PRO')])
+
+    def test_unitree_current_markup_rejects_ambiguous_or_incomplete_source(self):
+        raw=self._synthetic_current_page()
+        for broken in (raw+raw,raw+self._synthetic_page(),
+                       raw.replace(b'A2-PRO</p>',b'A2-W</p>'),
+                       raw.replace(b'<div class="row"><div>820mm',b'<div class="missing"><div>820mm',1)):
+            with self.subTest(page_size=len(broken)):
+                with self.assertRaisesRegex(ValueError,'SOURCE_HOLD'):
+                    maker.parse_source(broken,self.contract)
+
+    def _synthetic_current_page(self, parsed=None):
+        parts=['<div class="paramsdata"><div class="ParamTable A2"><ul class="versionList">',
+               '<li><p class="name">Model</p></li><li><p class="name">A2</p></li>',
+               '<li><p class="name">A2-PRO</p><p class="memo">Custom Industry Solutions</p></li>',
+               '</ul><div class="paramsList">']
+        for group in (parsed or self.parsed)['categories']:
+            parts.extend(['<div class="item"><div class="category">',group['name'],
+                          '</div><ul class="valuespart">'])
+            for row in group['rows']:
+                parts.append('<li>')
+                for cell in [row['source_label'],*row['models'].values()]:
+                    parts.extend(['<div class="row"><div>',cell,'</div></div>'])
+                parts.append('</li>')
+            parts.append('</ul></div>')
+        parts.append('</div></div></div>')
+        return ''.join(parts).encode('utf-8')
 
     def _synthetic_page(self):
         v=['<div class="decompose"><ul class="versions"><li></li>',

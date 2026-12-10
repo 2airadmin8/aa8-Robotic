@@ -7,7 +7,17 @@
   topButton.setAttribute('aria-label', 'ページ上部へ戻る');
   topButton.setAttribute('title', 'ページ上部へ戻る');
   topButton.innerHTML = '<span aria-hidden="true">↑</span>';
-  topButton.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  topButton.addEventListener('click', (event) => {
+    if (event.detail === 0) {
+      const destination = document.querySelector('main h1') || document.querySelector('main, h1');
+      if (destination) {
+        if (!destination.hasAttribute('tabindex')) destination.tabIndex = -1;
+        destination.focus({ preventScroll: true });
+      }
+    }
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduceMotion ? 'instant' : 'smooth' });
+  });
   document.body.appendChild(topButton);
 
   const updateTopButton = () => topButton.classList.toggle('is-visible', window.scrollY > 480);

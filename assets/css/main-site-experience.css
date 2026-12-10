@@ -92,6 +92,7 @@ a.button.secondary {
   background: linear-gradient(135deg, var(--aa8-cyan), var(--aa8-blue-dark));
   box-shadow: 0 10px 28px rgba(0,119,182,.28);
   cursor: pointer;
+  visibility: hidden;
   opacity: 0;
   pointer-events: none;
   transform: translateY(10px);
@@ -99,6 +100,7 @@ a.button.secondary {
 }
 
 .aa8-back-to-top.is-visible {
+  visibility: visible;
   opacity: 1;
   pointer-events: auto;
   transform: translateY(0);

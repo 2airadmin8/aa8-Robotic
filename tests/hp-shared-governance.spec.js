@@ -5,6 +5,17 @@ const master = require('../data/products.json');
 const ROOT = 'http://127.0.0.1:4173';
 const PUBLIC = 'https://robotics.air-admin8.co.jp';
 
+// Use the painted foreground and background, not only the declared tokens.
+const renderedContrast = locator => locator.evaluate(el => {
+  const { color, backgroundColor } = getComputedStyle(el);
+  const luminance = css => css.match(/\d+(?:\.\d+)?/g).slice(0, 3)
+    .map(x => Number(x) / 255)
+    .map(x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4)
+    .reduce((sum, x, i) => sum + x * [.2126, .7152, .0722][i], 0);
+  const values = [luminance(color), luminance(backgroundColor)].sort((a, b) => b - a);
+  return (values[0] + .05) / (values[1] + .05);
+});
+
 for (const width of [1440, 390, 360]) {
   for (const product of master.products) {
     test('HP shared Header/Footer and CTA prefill ' + product.id + ' ' + width + 'px', async ({ page }) => {
@@ -139,6 +150,10 @@ for (const width of [1440, 761, 760, 601, 600, 390, 360, 320]) {
     const dialog = page.getByRole('dialog', { name: 'HIKARI', exact: true });
     await expect(launch).toBeVisible();
     await expect(backToTop).toHaveCSS('opacity', '0');
+    await launch.focus();
+    await page.keyboard.press('Tab');
+    await expect(backToTop).not.toBeFocused({ timeout: 1000 });
+    await expect(page.getByRole('button', { name: 'ページ上部へ戻る' })).toHaveCount(0);
     const initialLaunch = await launch.boundingBox();
     await page.evaluate(() => window.scrollTo({ top: 1000, behavior: 'instant' }));
     await expect(backToTop).toHaveCSS('opacity', '1');
@@ -171,8 +186,34 @@ for (const width of [1440, 761, 760, 601, 600, 390, 360, 320]) {
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
     await expect(backToTop).toHaveCSS('opacity', '0');
     await expect(launch).toBeVisible();
-    expect(await launch.boundingBox()).toEqual(initialLaunch);
+    await expect.poll(() => launch.boundingBox()).toEqual(initialLaunch);
+    await expect(page.getByRole('button', { name: 'ページ上部へ戻る' })).toHaveCount(0);
     expect(apiRequests).toBe(0);
+  });
+}
+
+for (const path of ['/index.html', '/products.html']) {
+  test('Back-to-top: keyboard returns focus to the page heading on ' + path, async ({ page }) => {
+    await page.route('**/*', route => new URL(route.request().url()).origin === ROOT
+      ? route.continue() : route.abort());
+    await page.setViewportSize({ width: 390, height: 780 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(ROOT + path);
+    const arrow = page.getByRole('button', { name: 'ページ上部へ戻る' });
+    const heading = page.getByRole('heading', { level: 1 });
+    await expect(arrow).toHaveCount(0);
+    await page.evaluate(() => window.scrollTo({ top: 1000, behavior: 'instant' }));
+    await expect(arrow).toBeVisible();
+    const beforeArrow = path === '/index.html'
+      ? page.getByRole('button', { name: /AIに質問する/ })
+      : page.locator('footer a:visible').last();
+    await beforeArrow.focus();
+    await page.keyboard.press('Tab');
+    await expect(arrow).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(heading).toBeFocused();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(arrow).toHaveCount(0);
   });
 }
 
@@ -207,6 +248,7 @@ for(const width of [1440,390,360]){
    const launch=page.getByRole('button',{name:/AIに質問する/});
    const navButton=page.locator('button[aria-controls="nav"]');
    await expect(launch).toBeVisible();
+   expect(await renderedContrast(launch)).toBeGreaterThanOrEqual(4.5);
    if(width<600 && await navButton.isVisible()){
      await navButton.click();
      await expect(launch).toBeHidden();
@@ -222,7 +264,9 @@ for(const width of [1440,390,360]){
    await expect(dialog.getByText('用途や導入の流れを気軽に聞いてください。',{exact:true})).toBeVisible();
    const questionInput=dialog.getByRole('textbox',{name:'質問を入力'});
    await expect(questionInput).toHaveAttribute('placeholder','質問を入力');
-   await expect(dialog.getByRole('button',{name:'質問を送信'})).toHaveText('送信');
+   const send=dialog.getByRole('button',{name:'質問を送信'});
+   await expect(send).toHaveText('送信');
+   expect(await renderedContrast(send)).toBeGreaterThanOrEqual(4.5);
    for(const label of ['研究用の機種を探す','PoCの進め方を知る']){
       await dialog.getByRole('button',{name:label,exact:true}).click();
       await expect(questionInput).toHaveValue(label);

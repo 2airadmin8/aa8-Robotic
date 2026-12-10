@@ -197,8 +197,27 @@ import maker_spec_watch as maker
 class IndependentA2SemanticFacts(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.contract=maker.load_contract(ROOT/"tests/fixtures/a2-factory/maker-live-contract.json")
-        cls.product=json.loads((ROOT/"tests/fixtures/a2-factory/product.json").read_text("utf-8"))
+        cls.current_contract=maker.load_contract(PILOT/"maker-live-contract.json")
+        cls.current_product=json.loads((PILOT/"product.json").read_text("utf-8"))
+        cls.historical=json.loads((PILOT/"independent-technical-fact-review-74.json").read_text("utf-8"))
+        # The prior independent pass is frozen to the historical source, not
+        # transferred to the refreshed contract. Rebuild its test inputs from
+        # the original independent record, never from today's candidate values.
+        cls.contract=copy.deepcopy(cls.current_contract)
+        cls.product=copy.deepcopy(cls.current_product)
+        by_cell={(c["parameter_id"],c["model"]):c for c in cls.historical["evidence"]}
+        assert len(by_cell)==74
+        rows={r["id"]:r for g in cls.contract["categories"] for r in g["rows"]}
+        for product_row in cls.product["pageFactory"]["specifications"]:
+            pid=product_row["parameter"]
+            for model in cls.contract["models"]:
+                historical=by_cell[(pid,model)]
+                rows[pid]["source_label"]=historical["official_heading"]
+                rows[pid]["models"][model]=historical["official_raw_cell"]
+                rows[pid]["approved_display"][model]=historical["japanese_display"]
+                product_row["models"][model]=historical["japanese_display"]
+            a2,pro=(product_row["models"][m] for m in cls.contract["models"])
+            product_row["value"]=a2 if a2==pro else "A2："+a2+"／A2-PRO："+pro
         cls.parsed={
             "models":cls.contract["models"],
             "categories":[{"name":group["source_name"],
@@ -208,13 +227,30 @@ class IndependentA2SemanticFacts(unittest.TestCase):
         }
 
     def test_74_model_cells_match_independently_authored_bilingual_reference(self):
-        report=reviewer.evaluate(self.contract,self.product,self.parsed,"synthetic-test-source")
+        report=reviewer.evaluate(self.contract,self.product,self.parsed,
+            self.historical["source_sha256"],enforce_live_hash=True)
         self.assertEqual(report["status"],"TECH_SEMANTIC_QA_PASS")
         self.assertEqual(report["cells_checked"],74)
         self.assertEqual(len({x["parameter_id"] for x in report["evidence"]}),37)
         self.assertEqual(len(report["errors"]),0)
         self.assertEqual(report["independent_human_review"],"NOT_ATTESTED")
         self.assertEqual(report["production_release"],"HOLD")
+
+    def test_current_official_source_does_not_inherit_previous_fact_signoff(self):
+        contract=self.current_contract
+        parsed={"models":contract["models"],"categories":[
+            {"name":g["source_name"],"rows":[{"source_label":r["source_label"],
+            "models":dict(r["models"])} for r in g["rows"]]} for g in contract["categories"]]}
+        report=reviewer.evaluate(contract,self.current_product,parsed,
+            contract["source_snapshot"]["sha256"],enforce_live_hash=True)
+        self.assertEqual(report["cells_checked"],74)
+        self.assertEqual(report["status"],"TECH_SEMANTIC_QA_HOLD")
+        self.assertEqual(report["production_release"],"HOLD")
+        self.assertTrue(any("source snapshot changed" in e for e in report["errors"]))
+        usb=next(r for g in contract["categories"] for r in g["rows"] if r["id"]=="外部インターフェース")
+        self.assertEqual(usb["review_status"],"TRANSLATION_REVIEW_PENDING")
+        for model in contract["models"]:
+            self.assertTrue(any("Japanese semantic mismatch: 外部インターフェース/"+model in e for e in report["errors"]))
 
     def test_unverified_japanese_semantic_drift_fails_independent_reference(self):
         for i, text in [(5,"12 DoF（各脚3関節）"),
