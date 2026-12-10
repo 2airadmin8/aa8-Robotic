@@ -225,6 +225,52 @@ class MakerSourceWatchTests(unittest.TestCase):
         self.assertEqual(result[0]['cells_checked'],74)
         self.assertEqual(result[0]['status'],'SOURCE_MATCH_TRANSLATION_REVIEW_PENDING')
 
+    def test_unitree_current_markup_preserves_exact_model_mapping(self):
+        parsed=maker.parse_source(self._synthetic_current_page(),self.contract)
+        self.assertEqual(parsed,self.parsed)
+        self.assertEqual(len(maker.flatten(parsed)),74)
+
+    def test_unitree_current_markup_still_reports_changed_interfaces(self):
+        fixture=copy.deepcopy(self.parsed)
+        row=next(r for g in fixture['categories'] for r in g['rows']
+                 if r['source_label']=='External Interfaces')
+        baseline=row['models']['A2-PRO']
+        row['models']['A2-PRO']=baseline.replace('(Intel Core i7)x2',
+            '(Intel Core i7) x 1 USB2.0 + DP Function-TypeC (Intel Core i7) x 1')
+        raw=self._synthetic_current_page(fixture)
+        report=maker.run(ROOT/'tests/fixtures/a2-factory/maker-live-contract.json',
+            ROOT/'tests/fixtures/a2-factory/product.json',source_bytes=raw)
+        self.assertEqual(report['status'],'SOURCE_CHANGED_HOLD')
+        self.assertEqual(report['release'],'HOLD')
+        self.assertEqual([(d['parameter_id'],d['model']) for d in report['drift']],
+                         [('外部インターフェース','A2-PRO')])
+
+    def test_unitree_current_markup_rejects_ambiguous_or_incomplete_source(self):
+        raw=self._synthetic_current_page()
+        for broken in (raw+raw,raw+self._synthetic_page(),
+                       raw.replace(b'A2-PRO</p>',b'A2-W</p>'),
+                       raw.replace(b'<div class="row"><div>820mm',b'<div class="missing"><div>820mm',1)):
+            with self.subTest(page_size=len(broken)):
+                with self.assertRaisesRegex(ValueError,'SOURCE_HOLD'):
+                    maker.parse_source(broken,self.contract)
+
+    def _synthetic_current_page(self, parsed=None):
+        parts=['<div class="paramsdata"><div class="ParamTable A2"><ul class="versionList">',
+               '<li><p class="name">Model</p></li><li><p class="name">A2</p></li>',
+               '<li><p class="name">A2-PRO</p><p class="memo">Custom Industry Solutions</p></li>',
+               '</ul><div class="paramsList">']
+        for group in (parsed or self.parsed)['categories']:
+            parts.extend(['<div class="item"><div class="category">',group['name'],
+                          '</div><ul class="valuespart">'])
+            for row in group['rows']:
+                parts.append('<li>')
+                for cell in [row['source_label'],*row['models'].values()]:
+                    parts.extend(['<div class="row"><div>',cell,'</div></div>'])
+                parts.append('</li>')
+            parts.append('</ul></div>')
+        parts.append('</div></div></div>')
+        return ''.join(parts).encode('utf-8')
+
     def _synthetic_page(self):
         v=['<div class="decompose"><ul class="versions"><li></li>',
            '<li><p>A2</p></li><li><p>A2-PRO</p></li></ul>',

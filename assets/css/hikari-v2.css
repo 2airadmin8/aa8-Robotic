@@ -28,6 +28,11 @@ body.hk-preview{background:#fff}
 #hk #hk-clear-chat{margin:.35rem .5rem .2rem 0;padding:3px 4px;background:none;color:#155857;cursor:pointer;text-decoration:underline}
 #hk-form button{font-size:14px}
 
+/* Keep the approved teal background. The existing dark ink clears 4.5:1. */
+#hk #hk-launch,
+#hk-form button,
+#hk .hk-contact { color: var(--ink); }
+
 /* TOP only: keep the scroll control at its existing height and align the
    launcher 12px to its left. At the top of the page the launcher stays put. */
 #hk:not([hidden], [inert]):has(> #hk-launch:not([hidden])) ~ .aa8-back-to-top {

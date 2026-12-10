@@ -5,6 +5,17 @@ const master = require('../data/products.json');
 const ROOT = 'http://127.0.0.1:4173';
 const PUBLIC = 'https://robotics.air-admin8.co.jp';
 
+// Use the painted foreground and background, not only the declared tokens.
+const renderedContrast = locator => locator.evaluate(el => {
+  const { color, backgroundColor } = getComputedStyle(el);
+  const luminance = css => css.match(/\d+(?:\.\d+)?/g).slice(0, 3)
+    .map(x => Number(x) / 255)
+    .map(x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4)
+    .reduce((sum, x, i) => sum + x * [.2126, .7152, .0722][i], 0);
+  const values = [luminance(color), luminance(backgroundColor)].sort((a, b) => b - a);
+  return (values[0] + .05) / (values[1] + .05);
+});
+
 for (const width of [1440, 390, 360]) {
   for (const product of master.products) {
     test('HP shared Header/Footer and CTA prefill ' + product.id + ' ' + width + 'px', async ({ page }) => {
@@ -237,6 +248,7 @@ for(const width of [1440,390,360]){
    const launch=page.getByRole('button',{name:/AIに質問する/});
    const navButton=page.locator('button[aria-controls="nav"]');
    await expect(launch).toBeVisible();
+   expect(await renderedContrast(launch)).toBeGreaterThanOrEqual(4.5);
    if(width<600 && await navButton.isVisible()){
      await navButton.click();
      await expect(launch).toBeHidden();
@@ -252,7 +264,9 @@ for(const width of [1440,390,360]){
    await expect(dialog.getByText('用途や導入の流れを気軽に聞いてください。',{exact:true})).toBeVisible();
    const questionInput=dialog.getByRole('textbox',{name:'質問を入力'});
    await expect(questionInput).toHaveAttribute('placeholder','質問を入力');
-   await expect(dialog.getByRole('button',{name:'質問を送信'})).toHaveText('送信');
+   const send=dialog.getByRole('button',{name:'質問を送信'});
+   await expect(send).toHaveText('送信');
+   expect(await renderedContrast(send)).toBeGreaterThanOrEqual(4.5);
    for(const label of ['研究用の機種を探す','PoCの進め方を知る']){
       await dialog.getByRole('button',{name:label,exact:true}).click();
       await expect(questionInput).toHaveValue(label);
