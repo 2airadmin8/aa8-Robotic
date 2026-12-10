@@ -4,7 +4,7 @@
 **状态：** PREVIEW_ONLY；所有网页、图片与规格不得自动进入正式产品目录、main或Production。
 **厂家官网：** https://www.unitree.com/A2/
 **厂家正式网页资料快照：** 2026-10-28，Drive ID `1reZR6ITCYq1n9Ct2T9pKYHWO8oR9uJp6`，SHA256参见`source-contract.json`。
-**最新厂家网页复核：** 2026-11-14 HTTP200，标准版与PRO两版本区别；不使用第三方价格。
+**最新厂家网页复核：** 2026-12-10，官方 A2 / A2-PRO 表格仍为 37 行、74 个型号值。新快照时间与摘要见 `maker-live-contract.json`。22 个原文值更新，其中两个型号的 i7 侧接口改为 USB 3.0 Type-C ×1 与支持 DP 的 USB 2.0 Type-C ×1，日文 Preview 已同步。此前 74 项独立核验只适用于旧快照，接口译文待独立复核，A2 仍不发布。
 **厂家图片：** 本仓库既有官方A2产品图`24_a2.png`＋5张独立Unitree官网素材；源URL、字节SHA256均记入`source-contract.json`。
 **首次源资料合格时间（JST）：** `2026-11-14T23:03:22+09:00`（文件为真实时间，不回填到2026-10-28旧快照时间）。
 **Factory：** 使用主仓库现有`scripts/product_factory.py`及`--draft-product`入口。

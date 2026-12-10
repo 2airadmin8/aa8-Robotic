@@ -359,10 +359,10 @@
         "category": "電気特性",
         "parameter": "外部インターフェース",
         "label": "外部インターフェース",
-        "value": "RS485×2／CAN×2／GbE×2／USB3.0 Type-C（8コアCPU側）×2＋（i7側）×2／12V・24V・BAT出力",
+        "value": "RS485×2／CAN×2／GbE×2／USB 3.0 Type-C（8コアCPU側）×2／Intel Core i7側：USB 3.0 Type-C×1、USB 2.0 Type-C（DP対応）×1／12V・24V・BAT出力",
         "models": {
-          "A2": "RS485×2／CAN×2／GbE×2／USB3.0 Type-C（8コアCPU側）×2＋（i7側）×2／12V・24V・BAT出力",
-          "A2-PRO": "RS485×2／CAN×2／GbE×2／USB3.0 Type-C（8コアCPU側）×2＋（i7側）×2／12V・24V・BAT出力"
+          "A2": "RS485×2／CAN×2／GbE×2／USB 3.0 Type-C（8コアCPU側）×2／Intel Core i7側：USB 3.0 Type-C×1、USB 2.0 Type-C（DP対応）×1／12V・24V・BAT出力",
+          "A2-PRO": "RS485×2／CAN×2／GbE×2／USB 3.0 Type-C（8コアCPU側）×2／Intel Core i7側：USB 3.0 Type-C×1、USB 2.0 Type-C（DP対応）×1／12V・24V・BAT出力"
         },
         "sourceUrl": "https://www.unitree.com/A2/"
       },

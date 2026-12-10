@@ -34,13 +34,13 @@ class MakerSourceWatchTests(unittest.TestCase):
 
     def test_detect_real_value_delta_per_model_cell(self):
         parsed=copy.deepcopy(self.parsed)
-        parsed['categories'][0]['rows'][4]['models']['A2']='About 43kg'
+        parsed['categories'][0]['rows'][4]['models']['A2']='Approx. 43kg'
         drift=maker.compare(parsed,self.contract)
         self.assertEqual(len(drift),1)
         self.assertEqual(drift[0]['parameter_id'],'電池装着重量')
         self.assertEqual(drift[0]['model'],'A2')
-        self.assertEqual(drift[0]['before'],'About 42kg')
-        self.assertEqual(drift[0]['after'],'About 43kg')
+        self.assertEqual(drift[0]['before'],'Approx. 42kg')
+        self.assertEqual(drift[0]['after'],'Approx. 43kg')
 
     def test_silent_reordering_rejected(self):
         parsed=copy.deepcopy(self.parsed)
@@ -126,7 +126,7 @@ class MakerSourceWatchTests(unittest.TestCase):
 
     def test_stage_changed_raw_cell_into_isolated_proposal_never_production(self):
         raw=self._synthetic_page()
-        changed=raw.replace(b'About 42kg',b'About 43kg',1)
+        changed=raw.replace(b'Approx. 42kg',b'Approx. 43kg',1)
         with tempfile.TemporaryDirectory(dir=ROOT/'tests') as temp:
             temp=Path(temp)
             src=temp/'source.html'
@@ -140,7 +140,7 @@ class MakerSourceWatchTests(unittest.TestCase):
             self.assertEqual(report['isolated_recheck_rounds'],1)
             self.assertEqual(report['isolated_data_consistency'],'PASS_NOT_RELEASE_AUTHORIZATION')
             proposed=json.loads((output/'candidate-product.json').read_text(encoding='utf-8'))
-            self.assertEqual(proposed['pageFactory']['specifications'][4]['models']['A2'],'About 43kg')
+            self.assertEqual(proposed['pageFactory']['specifications'][4]['models']['A2'],'Approx. 43kg')
             self.assertEqual(self.product['pageFactory']['specifications'][4]['models']['A2'],'約42 kg')
             self.assertTrue((output/'diff.json').is_file())
 
@@ -192,7 +192,7 @@ class MakerSourceWatchTests(unittest.TestCase):
                     maker.safe_url(d['source_url'],contract=d)
 
     def test_monitor_all_stages_real_drift_but_returns_hold(self):
-        source=self._synthetic_page().replace(b'About 42kg',b'About 43kg',1)
+        source=self._synthetic_page().replace(b'Approx. 42kg',b'Approx. 43kg',1)
         with tempfile.TemporaryDirectory(dir=ROOT/'tests') as d:
             base=Path(d)
             stage=base/'isolated-candidates'
@@ -211,8 +211,8 @@ class MakerSourceWatchTests(unittest.TestCase):
                 diff=json.loads((p/'diff.json').read_text('utf-8'))
                 self.assertEqual(diff['status'],'PENDING_INDEPENDENT_FACT_REVIEW')
                 self.assertEqual(len(diff['changes']),1)
-                self.assertEqual(diff['changes'][0]['after'],'About 43kg')
-                self.assertEqual(json.loads((p/'candidate-product.json').read_text('utf-8'))['pageFactory']['specifications'][4]['models']['A2'],'About 43kg')
+                self.assertEqual(diff['changes'][0]['after'],'Approx. 43kg')
+                self.assertEqual(json.loads((p/'candidate-product.json').read_text('utf-8'))['pageFactory']['specifications'][4]['models']['A2'],'Approx. 43kg')
                 self.assertEqual(self.product['pageFactory']['specifications'][4]['models']['A2'],'約42 kg')
             finally:
                 maker.fetch=original
@@ -235,8 +235,8 @@ class MakerSourceWatchTests(unittest.TestCase):
         row=next(r for g in fixture['categories'] for r in g['rows']
                  if r['source_label']=='External Interfaces')
         baseline=row['models']['A2-PRO']
-        row['models']['A2-PRO']=baseline.replace('(Intel Core i7)x2',
-            '(Intel Core i7) x 1 USB2.0 + DP Function-TypeC (Intel Core i7) x 1')
+        row['models']['A2-PRO']=baseline.replace('USB2.0 + DP Function-TypeC','USB3.0-TypeC')
+        self.assertNotEqual(row['models']['A2-PRO'],baseline)
         raw=self._synthetic_current_page(fixture)
         report=maker.run(ROOT/'tests/fixtures/a2-factory/maker-live-contract.json',
             ROOT/'tests/fixtures/a2-factory/product.json',source_bytes=raw)
