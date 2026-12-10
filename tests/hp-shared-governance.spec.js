@@ -139,6 +139,10 @@ for (const width of [1440, 761, 760, 601, 600, 390, 360, 320]) {
     const dialog = page.getByRole('dialog', { name: 'HIKARI', exact: true });
     await expect(launch).toBeVisible();
     await expect(backToTop).toHaveCSS('opacity', '0');
+    await launch.focus();
+    await page.keyboard.press('Tab');
+    await expect(backToTop).not.toBeFocused({ timeout: 1000 });
+    await expect(page.getByRole('button', { name: 'ページ上部へ戻る' })).toHaveCount(0);
     const initialLaunch = await launch.boundingBox();
     await page.evaluate(() => window.scrollTo({ top: 1000, behavior: 'instant' }));
     await expect(backToTop).toHaveCSS('opacity', '1');
@@ -171,8 +175,34 @@ for (const width of [1440, 761, 760, 601, 600, 390, 360, 320]) {
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
     await expect(backToTop).toHaveCSS('opacity', '0');
     await expect(launch).toBeVisible();
-    expect(await launch.boundingBox()).toEqual(initialLaunch);
+    await expect.poll(() => launch.boundingBox()).toEqual(initialLaunch);
+    await expect(page.getByRole('button', { name: 'ページ上部へ戻る' })).toHaveCount(0);
     expect(apiRequests).toBe(0);
+  });
+}
+
+for (const path of ['/index.html', '/products.html']) {
+  test('Back-to-top: keyboard returns focus to the page heading on ' + path, async ({ page }) => {
+    await page.route('**/*', route => new URL(route.request().url()).origin === ROOT
+      ? route.continue() : route.abort());
+    await page.setViewportSize({ width: 390, height: 780 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(ROOT + path);
+    const arrow = page.getByRole('button', { name: 'ページ上部へ戻る' });
+    const heading = page.getByRole('heading', { level: 1 });
+    await expect(arrow).toHaveCount(0);
+    await page.evaluate(() => window.scrollTo({ top: 1000, behavior: 'instant' }));
+    await expect(arrow).toBeVisible();
+    const beforeArrow = path === '/index.html'
+      ? page.getByRole('button', { name: /AIに質問する/ })
+      : page.locator('footer a:visible').last();
+    await beforeArrow.focus();
+    await page.keyboard.press('Tab');
+    await expect(arrow).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(heading).toBeFocused();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(arrow).toHaveCount(0);
   });
 }
 
