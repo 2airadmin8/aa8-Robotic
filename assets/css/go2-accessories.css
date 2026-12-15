@@ -1,0 +1,91 @@
+/* Go2 product and inquiry views use the same optional picker. */
+.go2-options[hidden],.go2-picker [hidden]{display:none!important}
+.go2-options{margin-top:14px;min-width:0;grid-column:1/-1;color:#293b46;text-align:left}
+.go2-options .go2-open,.go2-picker button,.go2-picture button{
+  font:inherit;font-weight:700;appearance:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  color:#00689e;border:0;background:none;text-align:center;text-decoration:none;box-shadow:none;letter-spacing:0;box-sizing:border-box;margin:0;min-width:0
+}
+.go2-options .go2-open{font-size:15px;border-radius:10px;border:1px solid #a0c8d8;padding:9px 14px;width:100%;background:#fff;justify-content:space-between;min-height:46px}
+.go2-open b{font-size:20px;line-height:1}
+.go2-options .go2-summary{font-size:13px;line-height:1.65;margin:6px 2px 0;color:#536772;overflow-wrap:anywhere}
+.go2-options .go2-summary details{padding:0;margin:0;background:none;border:none}
+.go2-options .go2-summary summary{color:#00689e;cursor:pointer;font-size:13px;line-height:1.65;padding:0;margin:0}
+.go2-options .go2-summary summary:after{display:none}
+main.selection #contact-product .go2-plus{display:inline-flex;align-items:center;color:#fff;font-size:14px;text-decoration:underline;text-underline-offset:4px;margin-top:12px}
+main.selection #contact-product .go2-plus[hidden]{display:none}
+body:has(.go2-picker[open]){overflow:hidden}
+dialog.go2-picker,dialog.go2-picture{position:fixed;inset:0;margin:auto;padding:0;box-sizing:border-box;border:0;border-radius:20px;
+  width:min(920px,94vw);max-width:none;max-height:92vh;max-height:92dvh;color:#223541;background:white;box-shadow:0 20px 68px #051c3344;overflow:hidden;
+  font-family:inherit;line-height:1.5;font-size:15px;text-align:left}
+.go2-picker::backdrop,.go2-picture::backdrop{background:#071e30a6}
+.go2-picker *,.go2-picture *{box-sizing:border-box}
+.go2-picker :focus-visible,.go2-picture :focus-visible,.go2-open:focus-visible{outline:3px solid #00a3cb;outline-offset:-3px}
+.go2-inner{display:flex;flex-direction:column;max-height:92vh;max-height:92dvh}
+.go2-top,.go2-bottom,.go2-tabs,.go2-small{display:flex;align-items:center;justify-content:space-between;flex:none}
+.go2-top{padding:20px 26px 12px}
+.go2-picker .go2-top h2{margin:0;font-size:22px;line-height:1.45;letter-spacing:.02em;color:#243848}
+.go2-picker p{margin:0;font-size:13px;color:#526772;line-height:1.55;letter-spacing:0}
+.go2-picker .go2-model{font-size:14px;margin-top:3px}
+.go2-top .go2-x,.go2-picture .go2-x{width:42px;height:42px;border-radius:50%;color:#314758;font:normal 28px/1 sans-serif;background:#f0f5f8}
+.go2-tabs{border-bottom:1px solid #d4dfe5;justify-content:flex-start;padding:0 26px;gap:26px}
+.go2-tabs button{font-size:15px;border-radius:0;padding:8px 2px;min-height:45px;color:#506270;border-bottom:3px solid transparent}
+.go2-tabs button[aria-pressed=true]{color:#006b9f;border-bottom-color:#009bc6}
+.go2-tabs span{background:#edf4f8;color:inherit;border-radius:20px;padding:1px 7px;font-size:13px}
+.go2-scroll{background:#f4f8fa;overflow-y:auto;overscroll-behavior:contain;min-height:120px;padding:16px 24px 22px}
+.go2-picker .go2-instruction{margin-bottom:12px}
+.go2-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.go2-grid .go2-card{padding:13px 14px;display:flex;flex-direction:column;align-items:stretch;min-width:0;
+  border-radius:14px;border:1px solid #dbe5eb;background:white;margin:0}
+.go2-grid .is-picked{border-color:#0194be;box-shadow:0 0 0 1px #0194be}
+.go2-photos{display:flex;gap:4px;align-items:center;justify-content:center}
+.go2-picker .go2-photos button{width:100%;height:112px;background:#fff;border-radius:8px;cursor:zoom-in;padding:5px}
+.go2-photos img{display:block;width:100%;height:100%;object-fit:contain}
+.go2-card h3{font-size:16px;letter-spacing:0;line-height:1.5;color:#203844;margin:10px 0 2px;font-weight:700;overflow-wrap:anywhere}
+.go2-card p{margin:0 0 10px}
+.go2-controls{margin-top:auto}
+.go2-controls .go2-add,.go2-standard,.go2-step{width:100%;min-height:40px;border:1px solid #94c7dc;border-radius:24px;color:#006699;font-size:14px}
+.go2-standard{display:grid;place-items:center;color:#455d65;background:#f0f5f6;border-color:transparent;font-weight:700}
+.go2-step{display:flex;align-items:center;justify-content:space-between;overflow:hidden;gap:1px}
+.go2-step button{font-size:19px;flex:0 0 40px;padding:0;height:40px}
+.go2-step input[type=number]{height:36px;width:55px;min-width:0;flex:0 1 55px;font-size:16px;color:#193141;appearance:textfield;padding:0;border:0;text-align:center;background:white;margin:0}
+.go2-step input::-webkit-inner-spin-button,.go2-step input::-webkit-outer-spin-button{appearance:none;margin:0}
+.go2-step span{font-size:12px;flex:none}
+.go2-small{gap:3px;flex-wrap:wrap;margin-top:5px}
+.go2-small button{font-size:13px;min-height:35px;padding:4px 7px;border-radius:16px}
+.go2-small .go2-remove{margin-left:auto;color:#52616a}
+.go2-each[aria-pressed=true],.go2-picker button:not(.go2-apply):not(:disabled):hover,.go2-options .go2-open:hover{background:#eaf8fc}
+.go2-bottom{padding:14px 24px;border-top:1px solid #dbe5eb;gap:12px}
+.go2-bottom .go2-clear{font-size:14px;padding:8px 4px;min-height:42px}
+.go2-bottom .go2-clear:disabled{color:#7a8992;cursor:default}
+.go2-bottom .go2-apply{background:linear-gradient(110deg,#008d9e,#0067af);color:white;border-radius:32px;
+  min-height:46px;min-width:212px;padding:10px 22px;font-size:16px}
+.go2-bottom .go2-apply:hover{background:#005b92}
+.go2-picker .go2-empty{text-align:center;font-size:15px;padding:46px 0}
+dialog.go2-picture{width:min(680px,93vw);padding:20px;text-align:center;overflow:auto}
+.go2-picture img{display:block;max-width:100%;width:100%;height:min(55dvh,470px);object-fit:contain}
+.go2-picture .go2-x{display:flex;margin-left:auto}
+.go2-picture p{font-size:16px;font-weight:700;margin:12px 0 0}
+@media(max-width:760px){
+  .go2-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .go2-scroll{padding:12px}.go2-top,.go2-bottom{padding:13px 16px}.go2-tabs{padding:0 12px;justify-content:space-between;gap:4px}
+  .go2-top h2{font-size:19px}.go2-card h3{font-size:14px}.go2-picker .go2-card p{font-size:12px}
+  .go2-grid .go2-card{padding:10px}.go2-picker .go2-photos button{height:92px;padding:2px}
+  .go2-tabs button{font-size:13px;gap:3px}.go2-tabs span{padding:1px 5px;font-size:12px}
+  .go2-bottom .go2-apply{min-width:0;padding:10px 14px;font-size:14px;flex:1;max-width:265px}
+  .go2-step button{flex-basis:34px}.go2-step input[type=number]{width:40px}
+  .go2-small button{padding:4px;font-size:12px}
+  .go2-step span{font-size:11px}
+}
+@media(max-width:500px){
+  dialog.go2-picker{width:100vw;max-height:96dvh;border-radius:18px 18px 0 0;top:auto;margin:0 auto}
+  .go2-inner{max-height:96dvh}
+  .go2-bottom{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+  .go2-picker .go2-top h2{font-size:18px}
+  .go2-picker .go2-instruction{font-size:12px}
+  .go2-small{gap:0}
+}
+@media(max-width:359px){
+  .go2-scroll{padding:9px}.go2-grid{gap:7px}.go2-grid .go2-card{padding:7px}
+  .go2-tabs{padding:0 6px}.go2-tabs button{font-size:12px}.go2-tabs span{font-size:11px;padding:1px 4px}
+  .go2-step button{flex-basis:29px}.go2-step input[type=number]{width:38px}.go2-small button{font-size:11px;padding:3px}
+}

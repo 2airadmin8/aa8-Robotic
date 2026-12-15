@@ -42,7 +42,7 @@ PAGE_MAP = {
     "products/unitree-h2-d.html": {"name": "Unitree H2-D", "type": "Product", "brand": "Unitree"},
     "products/unitree-h2.html": {"name": "Unitree H2", "type": "Product", "brand": "Unitree"},
     "products/unitree-h2-x.html": {"name": "Unitree H2-X", "type": "Product", "brand": "Unitree"},
-    "products/unitree-go2.html": {"name": "Unitree Go2 EDU", "type": "Product", "brand": "Unitree"},
+    "products/unitree-go2.html": {"name": "Unitree Go2", "type": "Product", "brand": "Unitree"},
     "products/agibot-x2-edu.html": {"name": "AgiBot X2 EDU", "type": "Product", "brand": "AgiBot"},
     "products/agibot-a3-ultra.html": {"name": "AGIBOT A3 Ultra", "type": "Product", "brand": "AGIBOT"},
     "products/limx-oli.html": {"name": "LimX Oli", "type": "Product", "brand": "LimX Dynamics"},
@@ -253,7 +253,7 @@ def recent_product_facts(relative_name: str, canonical: str, description: str,
     if slug not in PUBLISHED_PRODUCT_FACT_SLUGS or not relative_name.startswith("products/"):
         return None
     from product_factory import catalog
-    # Product IDs need not match page slugs (e.g. Go2 EDU).
+    # Product IDs need not match page slugs (e.g. Go2).
     # detailPage is the SSOT key for the public Product URL.
     products = [p for p in catalog(ROOT) if p.get("detailPage") == relative_name]
     if len(products) != 1:

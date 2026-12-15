@@ -608,7 +608,8 @@
     },
     {
       "id": "unitree-go2-edu",
-      "name": "Unitree Go2 EDU",
+      "name": "Unitree Go2",
+      "inquirySection": "contact-product",
       "manufacturerId": "unitree",
       "manufacturerName": "Unitree",
       "categoryId": "quadruped",
@@ -622,7 +623,7 @@
       "visibility": "public",
       "salesStatus": "quote_available",
       "supportStatus": "available",
-      "summary": "巡回、移動制御、AI開発を始めやすい研究・教育向け四足ロボット。",
+      "summary": "不整地を歩行できる四足歩行ロボット。AIR、PRO、二次開発に対応したR&Dの3モデルを比較できます。",
       "featureLabels": [
         "四足移動",
         "教育研究",
@@ -642,7 +643,7 @@
       ],
       "detailPage": "products/unitree-go2.html",
       "image": "assets/img/products/unitree/catalog/22_go2.png",
-      "imageAlt": "Unitree Go2 シリーズのメーカー製品本体写真（EDU仕様は見積で確認）",
+      "imageAlt": "Unitree Go2 四足歩行ロボット",
       "imageStatus": "official",
       "priceStatus": "inquiry",
       "priceLabel": "構成確認",
@@ -666,7 +667,7 @@
       },
       "imageSourcePage": "https://www.unitree.com/go2/",
       "imageAssetSourceUrl": "https://www.unitree.com/go2/",
-      "imageSourceNote": "既存のUnitree公式カタログ写真を再利用。EDUの装備と通常Go2の差は別途確認。",
+      "imageSourceNote": "Unitree公式のGo2シリーズ共通写真。",
       "imageVerifiedAt": "2026-11-03"
     },
     {

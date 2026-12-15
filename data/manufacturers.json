@@ -11,7 +11,7 @@
       "statusLabel": "比較・見積対応",
       "strengths": ["humanoid", "quadruped", "arm", "education", "open-source"],
       "summary": "ヒューマノイド、四足、ロボットアームと、ROS・MuJoCo・強化学習・テレオペ関連の公開開発資産を持つメーカー。",
-      "productLabels": ["G1-D", "G1", "Go2 EDU", "Z1"],
+      "productLabels": ["G1-D", "G1", "Go2", "Z1"],
       "developmentLabels": ["ROS", "ROS2", "MuJoCo", "GitHub", "Hugging Face"],
       "officialUrl": "https://www.unitree.com/",
       "detailPage": "manufacturers/unitree.html",
