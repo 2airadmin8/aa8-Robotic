@@ -44,7 +44,17 @@ main.selection :is(section,details,[id]){scroll-margin-top:calc(var(--bar) + var
 .selection :is(td,th){border-bottom:1px solid var(--rule);padding:14px 12px;text-align:left}
 .selection .guide .note{font-size:14px;margin-top:17px}
 .selection .guide .note+table{margin-top:30px}
-.selection .references{display:flex;gap:18px;flex-wrap:wrap;margin-top:20px}
+.selection .references{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:20px}
+.selection .references a{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.selection .references a[href^="https://github.com/"]::before{
+  content:"";width:1em;height:1em;flex:none;background-color:currentColor;
+  -webkit-mask:url("/assets/img/github-mark.svg") center/contain no-repeat;
+  mask:url("/assets/img/github-mark.svg") center/contain no-repeat;
+}
+@media(max-width:540px){
+  .selection .references{display:grid;justify-items:start;gap:0}
+  .selection .references a{min-height:44px}
+}
 .selection .plan{padding:26px;background:#fff;border:1px solid var(--rule);border-radius:12px}
 .selection select{display:block;border:1px solid #92acbe;padding:12px;width:100%;font-size:16px;margin:8px 0 20px;background:white;color:#18354e;border-radius:6px}
 .selection fieldset{border:0;margin:0;padding:0;min-width:0}
@@ -503,7 +513,7 @@ main.selection .chapter button:hover{text-decoration:underline;text-underline-of
 
 </section>
 <div><section class="g1-section guide split" id="development"><div><h2>SDK・ROS 2</h2></div><div><p>R&amp;Dでは、独自のプログラムで機体を制御できます。関節制御や点群データの取得など、研究に必要な機能に合わせてSDKとROS 2の対応範囲をご案内します。</p>
-<div class="references"><a href="https://www.unitree.com/go2/" target="_blank" rel="noopener noreferrer" aria-label="Unitree Go2（新しいタブで開きます）">Unitree Go2</a><a href="https://github.com/unitreerobotics/unitree_sdk2" target="_blank" rel="noopener noreferrer" aria-label="Unitree SDK2（新しいタブで開きます）">Unitree SDK2</a><a href="https://github.com/unitreerobotics/unitree_ros2" target="_blank" rel="noopener noreferrer" aria-label="Unitree ROS 2（新しいタブで開きます）">Unitree ROS 2</a></div>
+<div class="references"><a href="https://www.unitree.com/go2/" target="_blank" rel="noopener noreferrer" aria-label="Unitree Go2（新しいタブで開きます）">Unitree Go2</a><a href="https://github.com/unitreerobotics/unitree_sdk2" target="_blank" rel="noopener noreferrer" aria-label="Unitree SDK2（GitHub、新しいタブで開きます）">Unitree SDK2</a><a href="https://github.com/unitreerobotics/unitree_ros2" target="_blank" rel="noopener noreferrer" aria-label="Unitree ROS 2（GitHub、新しいタブで開きます）">Unitree ROS 2</a></div>
 <div class="buttons"><a data-product-cta class="choose g1-button secondary" href="/contact.html?product=Unitree+Go2&amp;maker=Unitree&amp;product_id=unitree-go2-edu&amp;service=technical-review&amp;request_type=technical-review&amp;source_page=https%3A%2F%2Frobotics.air-admin8.co.jp%2Fproducts%2Funitree-go2.html">技術相談</a> <a data-product-cta class="choose g1-button secondary" href="/contact.html?product=Unitree+Go2&amp;maker=Unitree&amp;product_id=unitree-go2-edu&amp;service=multi-brand-comparison&amp;request_type=catalog&amp;source_page=https%3A%2F%2Frobotics.air-admin8.co.jp%2Fproducts%2Funitree-go2.html">比較資料を請求する</a></div></div></section></div>
 <section class="g1-section guide split" id="faq"><div><h2>よくあるご質問</h2></div><div><details><summary>ソフトウェアを開発できるモデルはどれですか？</summary><p>二次開発に対応しているのはR&amp;Dです。AIRとPROは二次開発に対応していません。</p></details><details><summary>動画に登場するアームも付属しますか？</summary><p>アームは追加機器です。ご希望の用途に合わせて、対応機種や取り付け方法をご案内します。</p></details><details><summary>リモコンは付属しますか？</summary><p>R&amp;Dには付属します。AIRとPROではオプションです。</p></details><details><summary>納期はどのくらいですか？</summary><p>モデル、台数、納入先をお知らせください。在庫と輸送日程を確認し、納期の目安をご案内します。</p></details><details><summary>大学指定の書式で見積書を発行できますか？</summary><p>指定の書式、宛名、提出期限をお知らせください。検収条件も含めて対応可否を確認します。</p></details></div></section>
 <section class="g1-final-cta" id="contact-product"><div class="g1-shell split"><div class="pitch"><h2>見積もり・導入相談</h2><p>機種が未定でもご相談いただけます。</p><a class="model-back" href="#models">モデル選択に戻る</a></div>

@@ -92,6 +92,21 @@ for (const width of [1440,390,360]) {
   })).toBeLessThanOrEqual(1);
   const refs=page.locator('#development .references a');
   await expect(refs).toHaveCount(3);
+  const marks=await refs.evaluateAll(links=>links.map(link=>{
+   const icon=getComputedStyle(link,'::before');
+   const box=link.getBoundingClientRect();
+   return {
+    github:icon.maskImage.includes('/assets/img/github-mark.svg') && parseFloat(icon.width)>=14,
+    label:link.getAttribute('aria-label').includes('GitHub'),
+    fits:box.left>=0 && box.right<=innerWidth && link.scrollWidth<=link.clientWidth+1
+   };
+  }));
+  expect(marks).toEqual([false,true,true].map(github=>({github,label:github,fits:true})));
+  await page.evaluate(async()=>{
+   const icon=new Image();
+   icon.src='/assets/img/github-mark.svg';
+   await icon.decode();
+  });
   for(const [i,url] of expected.entries()){
    const state=()=>page.evaluate(()=>[location.href,scrollY,document.querySelector('#configuration').value,document.querySelector('#quantity').value]);
    const before=await state();
