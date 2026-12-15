@@ -156,3 +156,48 @@ for (const width of [1440, 390]) {
     expect(secondEvents).toHaveLength(0);
   });
 }
+
+test('GAS inquiry receipt, delivery isolation and idempotency', () => {
+  require('node:child_process').execFileSync(process.execPath, [require.resolve('./inquiry-gas-unit.cjs')], {
+    cwd: require('node:path').resolve(__dirname, '..'), stdio: 'inherit'
+  });
+});
+
+test('Apps Script nested acknowledgement validates frame, token and origin', async ({page}) => {
+  let token, requests=0;
+  const child = 'https://qa-script.googleusercontent.com';
+  await page.route(API, route => {
+    requests++;
+    token = new URLSearchParams(route.request().postData()).get('response_token');
+    return route.fulfill({contentType:'text/html', body:
+      '<iframe src="'+child+'/wrong"></iframe><iframe src="https://invalid.example.test/wrong"></iframe><iframe src="'+child+'/valid"></iframe>'});
+  });
+  await page.route('https://invalid.example.test/wrong', r=>r.fulfill({contentType:'text/html',body:reply(token,'INQ-BAD-ORIGIN')}));
+  await page.route(child+'/**', r=>{
+    const path = new URL(r.request().url()).pathname;
+    const body = path==='/wrong' ? reply('incorrect','INQ-BAD-TOKEN') :
+      path==='/sibling' ? reply(token,'INQ-BAD-FRAME') : '<p>ready</p>';
+    return r.fulfill({contentType:'text/html',body});
+  });
+  await fillForm(page);
+  await submit(page);
+  await page.evaluate(url => {
+    const frame = document.createElement('iframe');
+    frame.src = url;
+    document.body.appendChild(frame);
+  }, child+'/sibling');
+  for (const path of [child+'/wrong', 'https://invalid.example.test/wrong', child+'/sibling', child+'/valid']) {
+    await expect.poll(()=>!!page.frame({url:path})).toBeTruthy();
+    await page.frame({url:path}).waitForLoadState();
+  }
+  await expect(page).toHaveURL(/contact\.html/);
+  await page.frame({url:child+'/valid'}).evaluate(({token,base})=>{
+    window.top.postMessage({type:'aa8-inquiry-response',ok:true,inquiryId:'INQ-NESTED-OK',responseToken:token},base);
+  },{token,base:BASE});
+  await expect(page.locator('[data-contact-receipt-heading]')).toHaveText('お問い合わせを受け付けました。');
+  await expect(page).toHaveURL(BASE+'/contact-thanks.html');
+  const ids = await page.evaluate(()=>(window.dataLayer||[]).map(x=>Array.from(x))
+    .filter(x=>x[0]==='event'&&x[1]==='generate_lead').map(x=>x[2].inquiry_id));
+  expect(ids).toEqual(['INQ-NESTED-OK']);
+  expect(requests).toBe(1);
+});

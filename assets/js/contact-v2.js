@@ -132,10 +132,20 @@
       // Preserve draft and submission token: retries are idempotent.
     };
     const onResponse = (event) => {
-      // Only accept a response from the iframe created for this submission.
-      if (event.source !== iframe.contentWindow) return;
+      // Apps Script runs HtmlService inside nested sandbox frames. Only
+      // accept the exact submission frame or its own descendants.
+      let sender = event.source;
+      const owner = iframe.contentWindow;
+      if (!sender || !owner) return;
+      try {
+        for (let level = 0; level < 4 && sender !== owner; level++) {
+          if (!sender || sender === window || sender.parent === sender) return;
+          sender = sender.parent;
+        }
+      } catch { return; }
+      if (sender !== owner) return;
       if (event.origin !== 'https://script.google.com' &&
-          !/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/i.test(event.origin) &&
+          !/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/i.test(event.origin) &&
           event.origin !== 'https://script.googleusercontent.com') return;
       const data = event.data;
       if (!data || data.type !== 'aa8-inquiry-response' ||
