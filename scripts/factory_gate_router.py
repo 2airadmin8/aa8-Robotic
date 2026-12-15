@@ -33,6 +33,7 @@ def discover(root, paths):
         if filename == "data/products.json":
             ambiguous.append(filename)
         if filename in {"scripts/product_factory.py", "scripts/product_page_standard_v31.py",
+                        "scripts/factory_gate_router.py", "assets/js/hikari-top.js",
                         "scripts/templates/g1_factory_v1.html",
                         "assets/css/site.css", "assets/css/shared-layout.css",
                         "assets/css/g1-product.css", "assets/css/g1-factory-v1.css",
@@ -256,7 +257,7 @@ def ready_main(argv: list[str]) -> int:
             comments=[item for page in comments for item in page]
         result=ready_preflight(event,pr,comments,args.run_id,
                                datetime.now(timezone.utc),issue)
-        args.out.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\\n",
+        args.out.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",
                             encoding="utf8")
         print(json.dumps({"state":result["status"],"pr":198,"release":"HOLD"}))
         return 0
