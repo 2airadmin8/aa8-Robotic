@@ -7,6 +7,49 @@ DOCS = ROOT / "docs/governance"
 
 
 class PolicyV1(unittest.TestCase):
+    def test_hikari_timeout_regression_replays_in_isolation(self):
+        """Exercise the checked-in client, with a bad timeout injected into a copy only."""
+        import hashlib
+        import subprocess
+        import tempfile
+
+        path = ROOT / "assets/js/hikari-top.js"
+        original = path.read_bytes()
+        expected = b"AbortSignal.timeout(28000)"
+        fault = b"AbortSignal.timeout(16000)"
+        self.assertEqual(original.count(expected), 1)
+        self.assertNotIn(fault, original)
+        digest = hashlib.sha256(original).digest()
+
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp) / path.name
+            def check():
+                payload = copy.read_bytes()
+                return (payload.count(expected) == 1
+                        and hashlib.sha256(payload).digest() == digest)
+
+            def replay():
+                payload = copy.read_bytes()
+                if payload.count(fault) != 1:
+                    return False
+                candidate = payload.replace(fault, expected, 1)
+                if hashlib.sha256(candidate).digest() != digest:
+                    return False
+                copy.write_bytes(candidate)
+                subprocess.run(["node", "--check", str(copy)], check=True, timeout=20)
+                return check()
+
+            copy.write_bytes(original.replace(expected, fault))
+            self.assertFalse(check())
+            self.assertTrue(replay())
+            self.assertEqual(copy.read_bytes(), original)
+            # Never accept an unrelated edit along with the known repair.
+            mixed = original.replace(expected, fault) + b"\n// unrelated drift\n"
+            copy.write_bytes(mixed)
+            self.assertFalse(replay())
+            self.assertEqual(copy.read_bytes(), mixed)
+        self.assertEqual(path.read_bytes(), original)
+
     def test_reusable_policy_modules_present(self):
         files = ("README.md", "00_CORE_CHANGE_CONTROL_V1.md",
                  "01_HP_ADAPTER_V1.md", "02_CHANGE_REQUEST_TEMPLATE.md",

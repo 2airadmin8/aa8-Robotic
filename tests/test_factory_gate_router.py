@@ -18,6 +18,18 @@ class UniversalGateTest(unittest.TestCase):
   self.assertEqual(g["state"],"WAIT_DESIGN_QA")
   self.assertEqual(g["release"],"HOLD")
   self.assertEqual(g["executor"]["auto_wakeup"],"NOT_CONNECTED")
+ def test_shared_handoff_and_chat_require_cross_product_checks(self):
+  for path in ("scripts/factory_gate_router.py","assets/js/hikari-top.js"):
+   with self.subTest(path=path):
+    scope=discover(ROOT,[path])
+    self.assertEqual(scope["work_scope"],"GLOBAL_FACTORY")
+    for status,want in (("failure","RETURN_TO_DEV"),("skipped","HOLD_EVIDENCE"),
+                        ("success","WAIT_FACTORY_QA")):
+     result=route(31,SHA,self.outcomes(regression=status),scope,"date")
+     self.assertEqual(result["state"],want)
+     self.assertFalse(any(result["authorized"].values()))
+     self.assertEqual(result["release"],"HOLD")
+
  def test_existing_product_id_from_page(self):
   x=discover(ROOT,["products/unitree-g1.html"])
   self.assertIn("unitree-g1",x["ids"])
@@ -109,6 +121,25 @@ class TrustedReadyLeaseTests(unittest.TestCase):
   from factory_gate_router import ready_preflight
   return ready_preflight(self.event,self.pr,comments or [],1212001,self.now,
                          {**self.event["issue"],"labels":[{"name":"READY"}]})
+ def test_cli_receipt_is_consumable_by_the_existing_job(self):
+  import json,subprocess
+  with tempfile.TemporaryDirectory() as tmp:
+   root=Path(tmp)
+   cmd=[sys.executable,str(ROOT/"scripts/factory_gate_router.py"),"ready-preflight",
+        "--run-id","12345","--out",str(root/"result.json")]
+   for key,data in [("event",self.event),("pr-file",self.pr),
+                    ("issue-file",dict(self.event["issue"],labels=[{"name":"READY"}])),
+                    ("lease-comments",[[]])]:
+    target=root/key
+    target.write_text(json.dumps(data),encoding="utf8")
+    cmd.extend(["--"+key,str(target)])
+   subprocess.run(cmd,capture_output=True,check=True)
+   with (root/"result.json").open(encoding="utf8") as f:
+    result=json.load(f)
+   self.assertIn("run=12345",result["lease_marker"])
+   self.assertFalse(result["auto_commit"])
+   self.assertEqual(result["release"],"HOLD")
+
  def test_eligible_ceo_only_prepares_read_only_claim(self):
   result=self.claim()
   self.assertEqual(result["status"],"READY_CLAIM_PREPARED_WRITER_HOLD")
