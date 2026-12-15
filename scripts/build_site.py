@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import subprocess
 import shutil
 import sys
 from dataclasses import asdict, dataclass
@@ -18,7 +19,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "_site"
-EXCLUDED_DIRS = {".git", ".github", "_site", "scripts", "includes"}
+EXCLUDED_DIRS = {".git", ".github", "_site", "scripts", "includes", "tests", "docs", "ops", "node_modules", "test-results", "playwright-report"}
+# Internal contract stays out of public /data; website product catalog remains public.
+EXCLUDED_INTERNAL_FILES = {Path("data/hp-page-family-contract-v1.json")}
 BUILD_VERSION = os.environ.get("GITHUB_SHA", "local-dev")[:12]
 PRODUCTION_ORIGIN = "https://robotics.air-admin8.co.jp"
 HEADER_SOURCE = ROOT / "includes" / "site-header.html"
@@ -88,14 +91,37 @@ class DocumentParser(HTMLParser):
 
 
 def iter_source_files() -> list[Path]:
+    """Fail closed: only Git-indexed files in this checkout may be published.
+
+    Working directories often contain untracked preview HTML and QA artifacts.
+    A directory denylist alone cannot distinguish them from reviewed sources.
+    The index also includes newly added files on a development branch, while
+    the protected CI checkout contains only exact-commit reviewed sources.
+    """
+    try:
+        listing = subprocess.run(
+            ["git", "ls-files", "--cached", "--full-name", "-z"],
+            cwd=ROOT, check=True, capture_output=True,
+        )
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise RuntimeError("BUILD_SOURCE_HOLD: Git index unavailable") from exc
     files: list[Path] = []
-    for path in ROOT.rglob("*"):
+    for raw in listing.stdout.split(b"\0"):
+        if not raw:
+            continue
+        relative = Path(raw.decode("utf-8"))
+        if relative.is_absolute() or ".." in relative.parts:
+            raise RuntimeError(f"BUILD_SOURCE_HOLD: unsafe Git path {relative}")
+        if any(part in EXCLUDED_DIRS for part in relative.parts) or relative in EXCLUDED_INTERNAL_FILES:
+            continue
+        path = ROOT / relative
+        if path.is_symlink() or any(parent.is_symlink() for parent in path.parents if parent != ROOT.parent):
+            raise RuntimeError(f"BUILD_SOURCE_HOLD: symlink source {relative}")
         if not path.is_file():
-            continue
-        relative = path.relative_to(ROOT)
-        if any(part in EXCLUDED_DIRS for part in relative.parts):
-            continue
+            raise RuntimeError(f"BUILD_SOURCE_HOLD: indexed source missing {relative}")
         files.append(path)
+    if not files:
+        raise RuntimeError("BUILD_SOURCE_HOLD: no indexed public sources")
     return files
 
 
@@ -105,10 +131,12 @@ def parse_document(path: Path) -> DocumentParser:
     return parser
 
 
-def validate_json(fatal_errors: list[str]) -> None:
-    for path in ROOT.rglob("*.json"):
+def validate_json(fatal_errors: list[str], source_files: list[Path] | None = None) -> None:
+    for path in source_files if source_files is not None else iter_source_files():
+        if path.suffix.lower() != ".json":
+            continue
         relative = path.relative_to(ROOT)
-        if any(part in EXCLUDED_DIRS for part in relative.parts):
+        if any(part in EXCLUDED_DIRS for part in relative.parts) or relative in EXCLUDED_INTERNAL_FILES:
             continue
         try:
             json.loads(path.read_text(encoding="utf-8"))
@@ -116,11 +144,13 @@ def validate_json(fatal_errors: list[str]) -> None:
             fatal_errors.append(f"JSON error: {relative}: {exc}")
 
 
-def validate_html(findings: list[str]) -> list[PageResult]:
+def validate_html(findings: list[str], source_files: list[Path] | None = None) -> list[PageResult]:
     results: list[PageResult] = []
-    for path in ROOT.rglob("*.html"):
+    for path in source_files if source_files is not None else iter_source_files():
+        if path.suffix.lower() != ".html":
+            continue
         relative = path.relative_to(ROOT)
-        if any(part in EXCLUDED_DIRS for part in relative.parts):
+        if any(part in EXCLUDED_DIRS for part in relative.parts) or relative in EXCLUDED_INTERNAL_FILES:
             continue
         try:
             parser = parse_document(path)
@@ -179,11 +209,86 @@ def rewrite_canonical(html: str, relative: Path) -> str:
     raise ValueError(f"{relative}: </head> not found for canonical injection")
 
 
+def apply_corporate_product_v33(html: str, relative: Path, isolated_preview: bool) -> str:
+    """Apply the V3.3 *visual* build layer, not a product data migration.
+
+    Shared corporate shell/font applies to public Robotics pages. The single
+    V3.3 specifications owner is linked only on product catalog pages.
+    Historical/isolated A2 Preview is intentionally not reclassified as public.
+    """
+    if isolated_preview:
+        return html
+
+    def corporate_body(match: re.Match[str]) -> str:
+        tag = match.group(0)
+        if "aa8-corporate-v1" in tag:
+            return tag
+        klass = re.search(r'\bclass=(["\'])(.*?)\1', tag, flags=re.I | re.S)
+        if klass:
+            original = klass.group(2)
+            value = f'{original} aa8-corporate-v1'.strip()
+            return tag[:klass.start(2)] + value + tag[klass.end(2):]
+        return tag[:-1] + ' class="aa8-corporate-v1">'
+
+    html, count = re.subn(r'<body\b[^>]*>', corporate_body, html, count=1, flags=re.I)
+    if count != 1:
+        raise ValueError(f"{relative}: corporate V3.3 body missing")
+
+    # Original mother site loads these Japanese/Latin families. Preserve
+    # fallback; do not reuse WordPress jQuery, zoom lock or minute-busting CSS.
+    if "fonts.googleapis.com/css2?family=Noto" not in html:
+        fonts = (
+            '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
+            '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
+            '<link rel="stylesheet" '
+            'href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900'
+            '&amp;family=Noto+Serif+JP:wght@400'
+            '&amp;family=Poppins:wght@400;500;700;900&amp;display=swap">'
+        )
+        html = html.replace("</head>", fonts + "\n</head>", 1)
+
+    is_public_product = (
+        relative.parts[0] == "products"
+        and 'data-aa8-product-standard="3.1"' in html
+    )
+    if is_public_product:
+        main = re.compile(r'<main\b(?=[^>]*data-aa8-product-standard=["\']3\.1["\'])[^>]*>', re.I)
+        if 'data-aa8-visual-version="3.3"' not in html:
+            html, count = main.subn(
+                lambda m: m.group(0)[:-1] + ' data-aa8-visual-version="3.3">',
+                html, count=1,
+            )
+            if count != 1:
+                raise ValueError(f"{relative}: V3.3 visual scope missing product main")
+        if "assets/css/product-standard-v33.css" not in html:
+            stylesheet = (
+                f'<link rel="stylesheet" href="{page_prefix(relative)}'
+                f'assets/css/product-standard-v33.css?v={BUILD_VERSION}">'
+            )
+            html = html.replace("</head>", stylesheet + "\n</head>", 1)
+    return html
+
+
 def build_html(html: str, relative: Path) -> str:
     prefix = page_prefix(relative)
+    isolated_preview = '<meta name="robots" content="noindex,nofollow">' in html and 'data-product-factory="g1-v1"' in html
+    # Original previews may already contain the official footer runtime;
+    # replace it together with the footer instead of installing it twice.
+    html = re.sub(r'\s*<script\b(?=[^>]*\bdata-aa8-menu-runtime=["\']true["\'])[^>]*>[\s\S]*?</script>', "", html, flags=re.I)
     html = replace_required_block(html, "header", "site-header", shared_markup(HEADER_SOURCE, prefix), relative)
-    html = replace_required_block(html, "footer", "footer", shared_markup(FOOTER_SOURCE, prefix), relative)
-    html = rewrite_canonical(html, relative)
+    footer_markup = shared_markup(FOOTER_SOURCE, prefix)
+    if not isolated_preview:
+        # For normal site builds the external mobile-qa.js owns menu events.
+        # Keep footer inline runtime only in isolated Factory previews.
+        footer_markup = re.sub(
+            r'\s*<script\b(?=[^>]*\bdata-aa8-menu-runtime=["\']true["\'])[^>]*>[\s\S]*?</script>',
+            "",
+            footer_markup,
+            flags=re.I,
+        )
+    html = replace_required_block(html, "footer", "footer", footer_markup, relative)
+    if not isolated_preview:
+        html = rewrite_canonical(html, relative)
 
     html = re.sub(r'assets/css/site\.css(?:\?v=[^"\']+)?', f'assets/css/site.css?v={BUILD_VERSION}', html)
     html = re.sub(r'assets/js/site\.js(?:\?v=[^"\']+)?', f'assets/js/site.js?v={BUILD_VERSION}', html)
@@ -193,22 +298,22 @@ def build_html(html: str, relative: Path) -> str:
         html = html.replace("</head>", f"  {mobile_css}\n</head>", 1)
 
     scripts: list[str] = []
-    if "assets/js/mobile-qa.js" not in html:
-        scripts.append(f'<script src="{prefix}assets/js/mobile-qa.js?v={BUILD_VERSION}" defer></script>')
-    # X2 EDU is fully prerendered and gets canonical/OG/JSON-LD in the static
-    # release pipeline. The legacy seo.js loader uses the retired /aa8-Robotic/
-    # prefix and triggers five 404s on the production custom domain.
-    if relative.as_posix() == "products/agibot-x2-edu.html":
-        if "assets/js/analytics-events.js" not in html:
-            scripts.append(f'<script src="{prefix}assets/js/analytics-events.js?v={BUILD_VERSION}" defer></script>')
-    elif "assets/js/seo.js" not in html:
-        scripts.append(f'<script src="{prefix}assets/js/seo.js?v={BUILD_VERSION}" defer></script>')
+    if not isolated_preview:
+        if "assets/js/mobile-qa.js" not in html:
+            scripts.append(f'<script src="{prefix}assets/js/mobile-qa.js?v={BUILD_VERSION}" defer></script>')
+        # Production-only analytics/SEO scripts never enter isolated Preview.
+        if relative.as_posix() in {"contact.html", "products/agibot-x2-edu.html", "products/unitree-g1.html", "products/unitree-g1-plus.html", "products/unitree-h2-d.html", "products/unitree-h2.html", "products/unitree-h2-x.html"} or 'data-product-factory="g1-v1"' in html:
+            if "assets/js/analytics-events.js" not in html:
+                scripts.append(f'<script src="{prefix}assets/js/analytics-events.js?v={BUILD_VERSION}" defer></script>')
+        elif "assets/js/seo.js" not in html:
+            scripts.append(f'<script src="{prefix}assets/js/seo.js?v={BUILD_VERSION}" defer></script>')
     if scripts and "</body>" in html:
         html = html.replace("</body>", "\n".join(scripts) + "\n</body>", 1)
+    html = apply_corporate_product_v33(html, relative, isolated_preview)
     return html
 
 
-def build_output(page_results: list[PageResult], findings: list[str]) -> None:
+def build_output(page_results: list[PageResult], findings: list[str], source_files: list[Path] | None = None) -> None:
     for source in (HEADER_SOURCE, FOOTER_SOURCE, SOURCE_GUIDE_PDF):
         if not source.is_file():
             raise FileNotFoundError(f"Missing required source: {source.relative_to(ROOT)}")
@@ -216,7 +321,7 @@ def build_output(page_results: list[PageResult], findings: list[str]) -> None:
         shutil.rmtree(OUTPUT)
     OUTPUT.mkdir(parents=True)
 
-    for source in iter_source_files():
+    for source in source_files if source_files is not None else iter_source_files():
         relative = source.relative_to(ROOT)
         destination = OUTPUT / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -243,8 +348,13 @@ def build_output(page_results: list[PageResult], findings: list[str]) -> None:
 def main() -> int:
     fatal_errors: list[str] = []
     findings: list[str] = []
-    validate_json(fatal_errors)
-    pages = validate_html(findings)
+    try:
+        source_files = iter_source_files()
+    except (RuntimeError, UnicodeError) as exc:
+        print(f"FATAL: {exc}")
+        return 1
+    validate_json(fatal_errors, source_files)
+    pages = validate_html(findings, source_files)
     for finding in findings:
         print(f"QA: {finding}")
     if fatal_errors:
@@ -252,7 +362,7 @@ def main() -> int:
             print(f"FATAL: {error}")
         return 1
     try:
-        build_output(pages, findings)
+        build_output(pages, findings, source_files)
     except Exception as exc:  # noqa: BLE001
         print(f"FATAL: Build failed: {exc}")
         return 1

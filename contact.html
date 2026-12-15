@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="assets/css/contact.css?v=20260716-1">
   <link rel="stylesheet" href="assets/css/contact-v2.css?v=20260716-2">
 <link rel="stylesheet" href="/assets/css/shared-layout.css?v=20260803-1">
+<link rel="stylesheet" href="/assets/css/go2-accessories.css?v=20261216-2">
 </head>
 <body>
 <!-- 共通ヘッダー：このファイルを唯一の管理元とする -->
@@ -33,7 +34,7 @@
 </header>
 
   <main>
-    <section class="page-hero contact-hero"><div class="wrap contact-hero-grid"><div><div class="breadcrumb"><a href="index.html">ホーム</a> / 製品・導入相談</div><p class="eyebrow">CONTACT / DISCOVERY</p><h1>製品が決まっていなくても、<br>条件整理から開始できます。</h1><p class="lead">用途、対象物、研究環境、予算、希望時期、SDK要件を確認し、最初の比較軸を整理します。</p></div><aside class="contact-response-panel"><p class="eyebrow">FIRST RESPONSE</p><h2>最初にお返しする内容。</h2><ul><li>確認が必要な追加条件</li><li>候補となる製品形態</li><li>製品比較・見積の進め方</li><li>PoC・購買支援の要否</li></ul></aside></div></section>
+    <section class="page-hero contact-hero"><div class="wrap contact-hero-grid"><div><div class="breadcrumb"><a href="index.html">ホーム</a> / 製品・導入相談</div><p class="eyebrow">CONTACT / DISCOVERY</p><h1>製品が決まっていなくても、<br>条件整理から開始できます</h1><p class="lead">用途、対象物、研究環境、予算、希望時期、SDK要件を確認し、最初の比較軸を整理します。</p></div><aside class="contact-response-panel"><p class="eyebrow">FIRST RESPONSE</p><h2>最初にお返しする内容。</h2><ul><li>確認が必要な追加条件</li><li>候補となる製品形態</li><li>製品比較・見積の進め方</li><li>PoC・購買支援の要否</li></ul></aside></div></section>
 
     <section class="section section-tight"><div class="wrap contact-layout"><div class="contact-main">
       <div class="contact-topic-grid"><article><span>01</span><h3>製品比較・見積</h3><p>複数メーカー、価格、納期、SDK、保証条件を整理。</p></article><article><span>02</span><h3>大学研究・購買</h3><p>研究要件、二社見積、型番、納期、検収を整理。</p></article><article><span>03</span><h3>PoC・データ収集</h3><p>KPI、テレオペ、VLA、評価方法、成果物を設計。</p></article><article><span>04</span><h3>SDK・導入支援</h3><p>ROS2、OS、通信、初期設定、保守範囲を確認。</p></article></div>
@@ -46,6 +47,10 @@
         <section class="form-section" aria-labelledby="form-section-1"><div class="form-section-heading"><span class="form-section-number">01</span><div><h3 id="form-section-1">相談したい内容</h3><p>製品未定でも問題ありません。</p></div></div>
           <label>相談区分 <span>必須</span><select name="category" required><option value="">選択してください</option><option>導入条件整理</option><option>製品比較・選定</option><option>見積・大学購買</option><option>PoC設計</option><option>VLA・模倣学習データ収集</option><option>SDK・ROS・開発環境</option><option>初期設定・保守</option><option>会社・協業相談</option><option>その他</option></select></label>
           <label>検討中の製品・メーカー <small>未定でも可</small><input type="text" name="product" placeholder="例：Unitree G1-D、AgiBot G2、未定"></label>
+          <div data-go2-options class="go2-options" hidden>
+  <button class="go2-open" type="button" aria-haspopup="dialog"><span>オプションを選ぶ</span><b aria-hidden="true">＋</b></button>
+  <div class="go2-summary" aria-live="polite"></div>
+</div>
           <label>研究・業務用途 <span>必須</span><textarea name="use_case" rows="4" required placeholder="何を認識・移動・操作したいか、研究テーマや対象タスクをご記入ください。"></textarea></label>
         </section>
         <section class="form-section" aria-labelledby="form-section-2"><div class="form-section-heading"><span class="form-section-number">02</span><div><h3 id="form-section-2">ご連絡先</h3><p>回答に必要な基本情報です。</p></div></div><div class="form-grid two-columns"><label>大学・会社名 <span>必須</span><input type="text" name="organization" autocomplete="organization" required></label><label>お名前 <span>必須</span><input type="text" name="name" autocomplete="name" required></label><label>メールアドレス <span>必須</span><input type="email" name="email" autocomplete="email" inputmode="email" required></label><label>電話番号 <small>任意</small><input type="tel" name="phone" autocomplete="tel" inputmode="tel"></label></div></section>
@@ -79,6 +84,7 @@
   </div>
 </footer>
   <script src="assets/js/site.js?v=20260716-11" defer></script>
-  <script src="assets/js/contact-v2.js?v=20260808-1" defer></script>
+  <script src="assets/js/contact-v2.js?v=20261216-ack1" defer></script>
+  <script src="/assets/js/go2-accessories.js?v=20261216-2" defer></script>
 </body>
 </html>

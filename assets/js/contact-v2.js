@@ -28,6 +28,7 @@
     poc: { category: 'PoC設計', label: 'PoC設計' },
     'university-procurement': { category: '見積・大学購買', label: '大学購買支援' },
     'vla-data-collection': { category: 'VLA・模倣学習データ収集', label: 'VLA・模倣学習データ収集' },
+    data: { category: 'VLA・模倣学習データ収集', label: 'データ収集・VLA' },
     'technical-review': { category: 'SDK・ROS・開発環境', label: '技術条件確認' },
     'multi-brand-comparison': { category: '製品比較・選定', label: '複数メーカー比較' },
     'checklist-review': { category: '導入条件整理', label: '導入前チェック結果' },
@@ -41,7 +42,7 @@
   };
 
   const caseLabels = {
-    'keio-selection': '慶應義塾大学向け選定・見積支援事例',
+    'keio-selection': '大学研究向け選定・納品支援事例',
   };
 
   // Legacy versions retained a token even after a completed submission.
@@ -131,10 +132,20 @@
       // Preserve draft and submission token: retries are idempotent.
     };
     const onResponse = (event) => {
-      // Only accept a response from the iframe created for this submission.
-      if (event.source !== iframe.contentWindow) return;
+      // Apps Script runs HtmlService inside nested sandbox frames. Only
+      // accept the exact submission frame or its own descendants.
+      let sender = event.source;
+      const owner = iframe.contentWindow;
+      if (!sender || !owner) return;
+      try {
+        for (let level = 0; level < 4 && sender !== owner; level++) {
+          if (!sender || sender === window || sender.parent === sender) return;
+          sender = sender.parent;
+        }
+      } catch { return; }
+      if (sender !== owner) return;
       if (event.origin !== 'https://script.google.com' &&
-          !/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/i.test(event.origin) &&
+          !/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/i.test(event.origin) &&
           event.origin !== 'https://script.googleusercontent.com') return;
       const data = event.data;
       if (!data || data.type !== 'aa8-inquiry-response' ||
@@ -301,6 +312,25 @@
     if (status) status.textContent = message;
   }
 
+  // Product Factory CTA preserves the canonical source_page, not merely
+  // the preview/referrer address. Never accept arbitrary external URL values.
+  function verifiedSourcePage() {
+    const requested = params.get('source_page');
+    if (requested) {
+      try {
+        const url = new URL(requested);
+        if (url.origin === 'https://robotics.air-admin8.co.jp' &&
+            /^\/products\/[a-z0-9-]+\.html$/.test(url.pathname) &&
+            !url.search && !url.hash && !url.username && !url.password) {
+          return url.href;
+        }
+      } catch (error) {
+        // Invalid untrusted source_page: preserve legacy referrer fallback.
+      }
+    }
+    return document.referrer || window.location.href;
+  }
+
   function applyPrefill() {
     const productField = form.elements.namedItem('product');
     const categoryField = form.elements.namedItem('category');
@@ -312,7 +342,7 @@
       source_service: source.service,
       source_theme: source.theme,
       source_case: source.caseId,
-      source_page: document.referrer || window.location.href,
+      source_page: verifiedSourcePage(),
     };
 
     Object.entries(sourceMap).forEach(([name, value]) => {
@@ -327,12 +357,20 @@
 
     const config = sourceConfig[source.service] || sourceConfig[source.theme];
     if (categoryField && config?.category) categoryField.value = config.category;
+    // Product-only consultation links have no service code. Preselect a reversible
+    // default without replacing an existing user-selected draft category.
+    else if (categoryField && !categoryField.value && source.product) {
+      categoryField.value = '導入条件整理';
+    }
 
     if (source.caseId && useCaseField && !useCaseField.value) {
       useCaseField.value = `${caseLabels[source.caseId] || source.caseId}を参考に、同様の条件整理を希望`;
     }
 
-    const labels = [source.product, source.maker, config?.label, caseLabels[source.caseId]].filter(Boolean);
+    const isQuote = source.service === 'university-procurement' && params.get('request_type') === 'quote';
+    const label = isQuote ? 'お見積もり' : config?.label;
+    const maker = source.maker && !source.product.startsWith(source.maker + ' ') ? source.maker : '';
+    const labels = [source.product, maker, label, caseLabels[source.caseId]].filter(Boolean);
     if (labels.length && prefillNotice) {
       prefillNotice.hidden = false;
       prefillNotice.textContent = `前のページから「${labels.join('・')}」を引き継ぎました。内容は自由に変更できます。`;

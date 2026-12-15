@@ -43,8 +43,8 @@ ABOUT_REPLACEMENTS = {
 }
 
 UNITREE_REPLACEMENTS = {
-    '<title>Unitree（宇樹科技）｜G1・G1-D・Go2 EDU・価格・日本導入・SDK｜AirAdmin8 ロボティクス</title>':
-        '<title>Unitree（ユニツリー／宇樹科技）｜G1・G1-D・Go2 EDU・価格・日本導入｜AirAdmin8 ロボティクス</title>',
+    '<title>Unitree（宇樹科技）｜G1・G1-D・Go2・価格・日本導入・SDK｜AirAdmin8 ロボティクス</title>':
+        '<title>Unitree（ユニツリー／宇樹科技）｜G1・G1-D・Go2・価格・日本導入｜AirAdmin8 ロボティクス</title>',
     '<h1>Unitree / 宇樹科技</h1>': '<h1>Unitree / ユニツリー / 宇樹科技</h1>',
 }
 

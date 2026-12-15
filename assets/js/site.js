@@ -43,21 +43,56 @@
   // ------------------------------------------------------------
   // モバイルナビゲーション
   // ------------------------------------------------------------
-  const menuButton = document.querySelector('.menu');
-  const navigation = document.querySelector('.nav');
+  const menuButton = document.querySelector('.site-header .menu');
+  const navigation = document.querySelector('.site-header .nav');
+  const corporateShell = document.body.classList.contains('aa8-corporate-v1');
 
   if (menuButton && navigation) {
+    const setMenuOpen = (open, restoreFocus = false) => {
+      navigation.classList.toggle('open', open);
+      menuButton.setAttribute('aria-expanded', String(open));
+      if (corporateShell) {
+        document.body.classList.toggle('aa8-corporate-menu-open', open);
+        menuButton.setAttribute('aria-label', open ? 'メニューを閉じる' : 'メニューを開く');
+      }
+      if (restoreFocus) menuButton.focus();
+    };
+
     menuButton.addEventListener('click', () => {
-      const isOpen = navigation.classList.toggle('open');
-      menuButton.setAttribute('aria-expanded', String(isOpen));
+      setMenuOpen(!navigation.classList.contains('open'));
     });
 
     navigation.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => {
-        navigation.classList.remove('open');
-        menuButton.setAttribute('aria-expanded', 'false');
-      });
+      link.addEventListener('click', () => setMenuOpen(false));
     });
+
+    document.addEventListener('keydown', (event) => {
+      if (!navigation.classList.contains('open')) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setMenuOpen(false, true);
+        return;
+      }
+      if (!corporateShell || event.key !== 'Tab') return;
+      const links = [...navigation.querySelectorAll('a[href]')]
+        .filter((node) => node.getClientRects().length);
+      const order = [menuButton, ...links];
+      if (order.length < 2) return;
+      const first = order[0], last = order[order.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault(); last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault(); first.focus();
+      }
+    });
+
+    if (corporateShell) {
+      const desktop = window.matchMedia('(min-width:1024px)');
+      const closeAtDesktop = () => { if (desktop.matches) setMenuOpen(false); };
+      if (typeof desktop.addEventListener === 'function')
+        desktop.addEventListener('change', closeAtDesktop);
+      closeAtDesktop();
+    }
   }
 
   // ------------------------------------------------------------
@@ -99,7 +134,8 @@
 
       const data = await response.json();
       const limit = Number(root.dataset.limit || 0);
-      const products = data.products.filter((item) => item.visibility === 'public');
+      const excluded = new Set((root.dataset.excludeProducts || '').split(/\s+/).filter(Boolean));
+      const products = data.products.filter((item) => item.visibility === 'public' && !excluded.has(item.id));
       const visibleProducts = limit > 0 ? products.slice(0, limit) : products;
 
       root.innerHTML = visibleProducts.map((item) => {
@@ -136,8 +172,10 @@
               <p class="use-labels">${useLabels.join('・')}</p>
               ${note}
               <div class="product-card-actions">
-                <a class="product-link" href="${item.detailPage}">詳細を見る →</a>
-                <a class="product-consult-link" href="contact.html?product=${encodeURIComponent(item.name)}">研究用途を相談</a>
+                <a class="product-link" href="${item.detailPage}">詳細を見る${item.inquirySection ? '' : ' →'}</a>
+                ${item.inquirySection === 'contact-product'
+                  ? `<a class="product-consult-link" href="${item.detailPage}#contact-product">見積もり・導入相談</a>`
+                  : `<a class="product-consult-link" href="contact.html?product=${encodeURIComponent(item.name)}">研究用途を相談</a>`}
               </div>
             </div>
           </article>
