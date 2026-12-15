@@ -31,7 +31,7 @@ function devQaStage_(key) {
   if(!target || !master || target.getLastColumn()!==17 ||
      master.getLastColumn()!==69) throw new Error('QA_SCHEMA_INVALID');
   const h=target.getRange(1,1,1,17).getValues()[0].map(String);
-  if(h[15]!=='SourceID'||h[12]!=='顧客ID'||h[13]!=='処理状態')
+  if(h[14]!=='備考'||h[15]!=='SourceID'||h[12]!=='顧客ID'||h[13]!=='処理状態')
     throw new Error('QA_INTAKE_HEADERS_INVALID');
   const lock=LockService.getScriptLock();
   if(!lock.tryLock(10000)) throw new Error('QA_LOCK_BUSY');
@@ -40,11 +40,15 @@ function devQaStage_(key) {
     if(existing.length>1) throw new Error('DUPLICATE_SOURCEID');
     if(existing.length===1) return {qaOnly:true,sourceId:id,state:'ALREADY_STAGED',
       writesPerformed:0,officialCustomerId:null};
+    const product=String(x[8]||'').trim();
+    const lines=crmV129Go2Lines_({product:product,message:x[13]});
+    const note=['QA_ONLY','NOT VERIFIED','InquiryID='+id];
+    if(lines.length) note.push('Product='+product,...lines);
     const row=[
       Utilities.formatDate(new Date(x[1]),'Asia/Tokyo','yyyy-MM-dd'),
       'Robotics_Web_Inquiry',String(x[4]),'',String(x[5]),'',
       String(x[6]),String(x[7]||''),'','','','未確認','',
-      'HOLD_EVIDENCE','QA_ONLY; NOT VERIFIED; InquiryID='+id,
+      'HOLD_EVIDENCE',note.join('; '),
       id,''
     ];
     if(row.length!==17) throw new Error('QA_ROW_SIZE_INVALID');

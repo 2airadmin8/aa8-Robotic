@@ -530,3 +530,71 @@ test('V129 S41: ordinary or ambiguous inquiries cannot become cases',()=>{
   assert.equal(x.writesPerformed,0);
  }
 });
+
+test('Go2 equipment stays with the inquiry on both intake and held routes',()=>{
+ const product='Unitree Go2 R&D Plus';
+ const lines=['希望台数：2台','大容量バッテリー × 4本','MID-360 LiDAR × 2台','ロボットアーム D1 × 1台'];
+ const message=['非公開の補足',lines[0],'','【Go2 追加オプション】',...lines.slice(1),'【以上】'].join('\r\n');
+ const request=inbox({product,source_product:product,message});
+ const plan=prepare(request,[],trusted);
+ assert.deepEqual(toPlain(plan.requestedConfiguration),{product,lines,inquiryId:request.inquiry_id});
+ const notes=plan.universityIntake.values[14];
+ for (const line of lines) assert.ok(notes.includes(line.normalize('NFKC')));
+ assert.ok(!notes.includes('非公開の補足'));
+ const hold=prepare({...request,organization:'株式会社テスト（社内テスト・営業対応不要）'},[],trusted);
+ assert.equal(hold.gate,'HOLD_ORGANIZATION_ROUTE');
+ assert.deepEqual(toPlain(hold.requestedConfiguration),toPlain(plan.requestedConfiguration));
+ assert.equal(hold.writesPerformed,0);
+ assert.equal(hold.emailsSent,0);
+ assert.equal(hold.identity.customerId,null);
+ assert.equal(prepare({...request,product:'Unitree G1'},[],trusted).requestedConfiguration,undefined);
+ const invalid=prepare({...request,message:message.replace('4本','4台')},[],trusted);
+ assert.deepEqual(toPlain(invalid.requestedConfiguration.lines),[lines[0]]);
+});
+
+test('QA stage keeps equipment in column 15 once per SourceID without issuing a CustomerID',()=>{
+ const stage=fs.readFileSync(path.join(__dirname,'..','ops','inquiry-api','dev','QA_Inquiry_Handoff.gs'),'utf8');
+ const headers=Array.from({length:27},(_,i)=>'field'+i);
+ const record=Array(27).fill('');
+ const product='Unitree Go2 R&D Plus';
+ const lines=['希望台数：2台','大容量バッテリー × 4本','MID-360 LiDAR × 2台','ロボットアーム D1 × 1台'];
+ const recipient='internal@example.test';
+ const rows=[toPlain(prepare(inbox(),[],trusted).universityIntake.headers)];
+ const intake={
+  getLastColumn:()=>17,getLastRow:()=>rows.length,
+  getDataRange:()=>({getValues:()=>rows}),
+  getRange:(r,c,n,w)=>({getValues:()=>[rows[0]],setValues:([row])=>{
+   assert.deepEqual([r,c,n,w,row.length],[2,1,1,17,17]);
+   rows.push(row);
+  }})
+ };
+ const book={getSheetByName:name=>{
+  if(name==='QA_Intake') return intake;
+  if(name==='QA_Customer') return {getLastColumn:()=>69};
+  assert.equal(name,'01_Inquiry');
+  return {getDataRange:()=>({getValues:()=>[headers,record]})};
+ }};
+ const ctx=vm.createContext({
+  AA8_DEV:{headers,batch:'TEST',recipient,spreadsheetId:'test-only'},
+  DEV_CRM_READ_ONLY:{productionPersonSsoTId:'unavailable'},
+  devInquiryEnvironmentGuard_:()=>{},
+  Utilities:{formatDate:()=> '2026-12-16'},
+  LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock:()=>{}})},
+  SpreadsheetApp:{openById:()=>book,flush:()=>{}}
+ });
+ vm.runInContext(source+'\n'+stage,ctx);
+ record[0]=vm.runInContext('QA_INTAKE.ids.A',ctx);
+ record[1]=new Date(); record[4]='AirAdmin8 DEV University (INTERNAL TEST ONLY)';
+ record[5]='INTERNAL QA A'; record[6]=recipient; record[8]=product; record[26]='TEST-A';
+ record[13]=['private note',lines[0],'【Go2 追加オプション】',...lines.slice(1),'【以上】'].join('\n');
+ assert.equal(ctx.devQaStage_('A').writesPerformed,1);
+ assert.equal(ctx.devQaStage_('A').writesPerformed,0);
+ assert.equal(rows.length,2);
+ assert.equal(rows[1][12],'');
+ assert.equal(rows[1][13],'HOLD_EVIDENCE');
+ assert.equal(rows[1][15],record[0]);
+ for(const label of [product,...lines]) assert.ok(rows[1][14].includes(label));
+ assert.ok(!rows[1][14].includes('private note'));
+ record[6]='external@example.test';
+ assert.throws(()=>ctx.devQaStage_('A'),/SOURCE_NOT_INTERNAL/);
+});

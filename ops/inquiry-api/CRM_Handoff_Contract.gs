@@ -109,8 +109,54 @@ function crmV129EventType_(category) {
   return null;
 }
 
+// Only copy known catalogue labels and bounded quantities. Keep arbitrary
+// inquiry text, contact details and links out of the equipment projection.
+function crmV129Go2Lines_(p) {
+  if (!/^Unitree Go2(?: AIR| PRO| R&D(?: Plus)?)?$/.test(String(p.product || '').trim())) return [];
+  const units = {
+    "ハンドコントローラー": "個",
+    "複数台制御用コントローラー（レンタル相談）": "台",
+    "標準バッテリー": "本",
+    "大容量バッテリー": "本",
+    "標準充電器": "台",
+    "急速充電器": "台",
+    "交換用足先": "組",
+    "充電ステーション": "台",
+    "拡張ドック（40 TOPS）": "台",
+    "拡張ドック（100 TOPS）": "台",
+    "GO-M8010-6": "個",
+    "胴体用モーター": "個",
+    "下腿用モーター": "個",
+    "大腿用モーター": "個",
+    "機体支持スタンド（小）": "台",
+    "MID-360 LiDAR": "台",
+    "XT16 LiDAR": "台",
+    "ロボットアーム D1": "台",
+    "画面付きコントローラー（デュアルカメラ）": "セット",
+    "画面付きコントローラー（照明・放送・警告灯）": "セット",
+    "画面付きコントローラー（可視光・赤外線）": "セット",
+    "ガス検知センサー": "台"
+  };
+  const note = String(p.message || '').slice(0, 10000).replace(/\r\n?/g, '\n');
+  const counts = note.match(/^希望台数[：:]\s*[1-9]\d{0,3}台[ \t]*$/gm) || [];
+  const lines = counts.length === 1 ? ['希望台数：' + counts[0].match(/\d+/)[0] + '台'] : [];
+  const sections = note.split('【Go2 追加オプション】\n');
+  if (sections.length !== 2 || !sections[1].includes('\n【以上】')) return lines;
+  const list = sections[1].split('\n【以上】')[0].split('\n');
+  const seen = new Set();
+  const parts = [];
+  for (const item of list) {
+    const m = /^(.{1,65}) × ([1-9]\d{0,3})(台|個|本|組|セット)$/.exec(item);
+    if (!m || units[m[1]] !== m[3] || seen.has(m[1])) return lines;
+    seen.add(m[1]);
+    parts.push(item);
+  }
+  return lines.concat(parts);
+}
+
 /** Return the proposed 17 physical columns. Never put a website URL in
  * 根拠URL: it is a lead source, not identity or email-verification evidence. */
+
 function crmV129IntakeProposal_(inquiry) {
   const date = crmV129JstDate_(inquiry.received_at);
   const inquiryId = crmV129Clean_(inquiry.inquiry_id, 128);
@@ -118,6 +164,7 @@ function crmV129IntakeProposal_(inquiry) {
     'InquiryID=' + inquiryId,
     'Product=' + crmV129Clean_(inquiry.source_product || inquiry.product, 120),
     'Maker=' + crmV129Clean_(inquiry.source_maker, 100),
+    ...crmV129Go2Lines_(inquiry),
     'Source=' + crmV129SafeSourcePath_(inquiry.source_page)
   ].join('; ').slice(0, 800);
   return [
@@ -246,6 +293,12 @@ function evaluateCrmHandoffV129_(inquiry, personCandidates, trustedContext) {
     base.followUp.state = 'BLOCKED_INVALID_INQUIRY';
     return base;
   }
+  // Preserve the complete equipment request at Inquiry scope, including
+  // corporate/held inquiries. This grants no CustomerID or sales eligibility.
+  const items = crmV129Go2Lines_(x);
+  if (items.length) base.requestedConfiguration = {
+    product: crmV129Clean_(x.product, 120), lines: items, inquiryId: inquiryId
+  };
   const route = crmV129OrgType_(x.organization);
   base.route = route;
   const eventType = crmV129EventType_(x.category);
