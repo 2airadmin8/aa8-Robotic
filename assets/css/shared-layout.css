@@ -626,3 +626,12 @@ body.aa8-corporate-menu-open { overflow: hidden; }
   .footer[data-shared-layout="footer"] .footer-utility-links a::after { display:none !important; }
   .footer[data-shared-layout="footer"] .footer-bottom small { font-size:12px; line-height:1.55; }
 }
+
+/* Keep both mobile controls inside the Go2 header at 320px. */
+@media (max-width: 359px) {
+  body.aa8-corporate-v1:has(> main.selection) .site-header[data-shared-layout="header"] .brand {
+    width: 154px !important;
+    flex-basis: 154px !important;
+    height: 32px !important;
+  }
+}

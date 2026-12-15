@@ -357,7 +357,10 @@
       useCaseField.value = `${caseLabels[source.caseId] || source.caseId}を参考に、同様の条件整理を希望`;
     }
 
-    const labels = [source.product, source.maker, config?.label, caseLabels[source.caseId]].filter(Boolean);
+    const isQuote = source.service === 'university-procurement' && params.get('request_type') === 'quote';
+    const label = isQuote ? 'お見積もり' : config?.label;
+    const maker = source.maker && !source.product.startsWith(source.maker + ' ') ? source.maker : '';
+    const labels = [source.product, maker, label, caseLabels[source.caseId]].filter(Boolean);
     if (labels.length && prefillNotice) {
       prefillNotice.hidden = false;
       prefillNotice.textContent = `前のページから「${labels.join('・')}」を引き継ぎました。内容は自由に変更できます。`;

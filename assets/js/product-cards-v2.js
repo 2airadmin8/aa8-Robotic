@@ -68,7 +68,7 @@
             image.appendChild(name);
           }
           const detailLink = card.querySelector('.product-link');
-          if (detailLink) detailLink.textContent = '製品詳細を見る →';
+          if (detailLink) detailLink.textContent = card.querySelector('.product-consult-link[href$="#contact-product"]') ? '製品詳細を見る' : '製品詳細を見る →';
         }
       });
 

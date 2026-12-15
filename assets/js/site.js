@@ -172,8 +172,10 @@
               <p class="use-labels">${useLabels.join('・')}</p>
               ${note}
               <div class="product-card-actions">
-                <a class="product-link" href="${item.detailPage}">詳細を見る →</a>
-                <a class="product-consult-link" href="contact.html?product=${encodeURIComponent(item.name)}">研究用途を相談</a>
+                <a class="product-link" href="${item.detailPage}">詳細を見る${item.inquirySection ? '' : ' →'}</a>
+                ${item.inquirySection === 'contact-product'
+                  ? `<a class="product-consult-link" href="${item.detailPage}#contact-product">見積もり・導入相談</a>`
+                  : `<a class="product-consult-link" href="contact.html?product=${encodeURIComponent(item.name)}">研究用途を相談</a>`}
               </div>
             </div>
           </article>

@@ -65,3 +65,44 @@ test('H2-X wording only uses H2-X, and intentional university G1+ EDU remains ex
  const edu=page.locator('a[href*="product=Unitree%20G1%2B%20EDU"]').first();
  await expect(edu).toHaveAttribute('href',/service=university-procurement/);
 });
+
+for (const width of [1440,390,360]) {
+ test('Go2 resources keep the original selection and scroll position at '+width, async ({page,context}) => {
+  await page.setViewportSize({width,height:850});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const expected=[
+   'https://www.unitree.com/go2/',
+   'https://github.com/unitreerobotics/unitree_sdk2',
+   'https://github.com/unitreerobotics/unitree_ros2'
+  ];
+  for (const url of expected) await context.route(url, route => route.fulfill({contentType:'text/html',body:'<title>Reference</title>'}));
+  await page.goto(BASE+'/products/unitree-go2.html');
+  await page.locator('#configuration').selectOption({label:'Unitree Go2 R&D'});
+  await page.locator('#quantity').fill('3');
+  await page.locator('.g1-anchor-nav a[href="#development"]').click();
+  await expect(page.locator('.g1-anchor-nav [aria-current]')).toHaveCount(1);
+  await expect(page.locator('.g1-anchor-nav [aria-current]')).toHaveAttribute('href','#development');
+  await expect.poll(()=>page.evaluate(()=>{
+   const top=document.querySelector('#development').getBoundingClientRect().top;
+   const bottom=document.querySelector('.g1-anchor-nav').getBoundingClientRect().bottom;
+   return Math.abs(top-bottom);
+  })).toBeLessThanOrEqual(1);
+  const refs=page.locator('#development .references a');
+  await expect(refs).toHaveCount(3);
+  for(const [i,url] of expected.entries()){
+   const state=()=>page.evaluate(()=>[location.href,scrollY,document.querySelector('#configuration').value,document.querySelector('#quantity').value]);
+   const before=await state();
+   const [popup]=await Promise.all([context.waitForEvent('page'),refs.nth(i).click()]);
+   await expect(popup).toHaveURL(url);
+   expect(await popup.evaluate(()=>window.opener===null)).toBe(true);
+   await popup.close();
+   expect(await state()).toEqual(before);
+  }
+  const link=page.locator('.plan a.primary');
+  const target=new URL(await link.getAttribute('href'),BASE);
+  expect(target.searchParams.get('product')).toBe('Unitree Go2 R&D');
+  expect(target.searchParams.get('message')).toContain('3台');
+  await link.click();
+  await expect(page.locator('#contact-form [name="product"]')).toHaveValue('Unitree Go2 R&D');
+ });
+}

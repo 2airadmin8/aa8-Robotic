@@ -1,77 +1,864 @@
 <!doctype html>
-<html lang="ja">
-<head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Unitree Go2 EDU 日本導入｜四足ロボット研究・SDK・価格｜AirAdmin8 Robotics</title>
-  <meta name="description" content="Unitree Go2 EDUの日本導入、研究用四足ロボットとしての用途、SDK・ROS2、価格・納期、巡回点検PoC、大学購買条件を整理します。">
-  <link rel="canonical" href="https://robotics.air-admin8.co.jp/products/unitree-go2.html">
-  <link rel="stylesheet" href="../assets/css/site.css?v=20260802-1"><link rel="stylesheet" href="../assets/css/product-detail-v2.css?v=20260716-1">
-<link rel="stylesheet" href="/assets/css/shared-layout.css?v=20260803-1">
-<link rel="stylesheet" href="/assets/css/product-standard-v31.css">
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unitree Go2｜AIR・PRO・R&amp;D の仕様比較・見積｜AirAdmin8 Robotics</title><meta name="description" content="Unitree Go2 の AIR、PRO、R&amp;D を23項目で比較。走行速度、バッテリー駆動時間、二次開発への対応と見積条件をご案内します。">
+<link rel="canonical" href="https://robotics.air-admin8.co.jp/products/unitree-go2.html">
+<meta property="og:type" content="website"><meta property="og:title" content="Unitree Go2｜AIR・PRO・R&amp;D の仕様比較・見積｜AirAdmin8 Robotics">
+<meta property="og:description" content="Unitree Go2 の AIR、PRO、R&amp;D を23項目で比較。走行速度、バッテリー駆動時間、二次開発への対応と見積条件をご案内します。"><meta property="og:url" content="https://robotics.air-admin8.co.jp/products/unitree-go2.html">
+<meta property="og:image" content="https://robotics.air-admin8.co.jp/assets/img/products/unitree/catalog/22_go2.png">
+
+<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/shared-layout.css">
+<link rel="stylesheet" href="/assets/css/g1-product.css">
+<link rel="stylesheet" href="/assets/css/g1-factory-v1.css">
+<style data-sheet="selection.css">.selection{--c:var(--aa8-corp-deep);--t:var(--aa8-corp-ink);--s:var(--g1-muted);--rule:var(--aa8-v33-spec-border);--mist:var(--aa8-corp-footer);--w:min(1200px,calc(100% - 44px));font-size:16px}
+.selection :is(h1,h2,h3,p,figure,dl,dd){margin:0}
+/* The header and section strip share one scroll offset. */
+html:has(body > main.selection){scroll-padding-top:0}
+main.selection{--nav:36px;--bar:73px}
+@media(max-width:1023px){main.selection{--bar:61px}}
+@media(max-width:780px),(pointer:coarse){main.selection{--nav:44px}}
+main.selection :is(section,details,[id]){scroll-margin-top:calc(var(--bar) + var(--nav)) !important}
+.selection :is(h1,h2,h3){color:var(--t);line-height:1.42;text-wrap:balance}
+.selection :is(.guide,.plan,.pitch,.reviewbox) p{line-height:1.95;color:var(--g1-muted);max-width:54em}
+.selection :is(.guide,.references,.g1-image-caption) a:not(.choose){color:var(--c);font-weight:700}
+.selection :is(.guide,.references,.g1-image-caption) a:not(.choose):hover{text-decoration:underline;text-underline-offset:5px}
+.selection :focus-visible{outline:3px solid var(--c);outline-offset:4px}
+.selection .over,.selection article small{display:flex;align-items:center;gap:12px;font:bold 13px/1.3 Arial,sans-serif;letter-spacing:.14em;color:var(--c);margin-bottom:16px}
+.selection .over:before{content:"";width:30px;height:3px;background:var(--aa8-corp-primary)}
+.selection .buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px;align-items:center}
+.selection .numbers{display:grid;grid-template-columns:repeat(3,1fr);padding:24px 0;border-top:2px solid var(--aa8-corp-primary);border-bottom:1px solid var(--rule)}
+.selection .numbers div{text-align:center;color:var(--s);font-size:14px}
+.selection .numbers div+div{border-left:1px solid var(--rule)}
+.selection dd{color:var(--t);font-size:clamp(19px,2vw,28px);font-weight:700}
+.selection .guide{padding:var(--aa8-corp-space-section) 0}
+.selection .guide h2{font-size:clamp(24px,2.4vw,34px);margin-bottom:22px}
+.selection .three{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:30px}
+.selection article{border-top:1px solid #b8cedc;padding:22px 0 0}
+.selection article h3{font-size:20px;margin-bottom:10px}
+.selection article p{font-size:15px}
+.selection .split{display:grid;grid-template-columns:1fr 1.65fr;gap:5%;align-items:start}
+
+.selection table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.6}
+.selection :is(td,th){border-bottom:1px solid var(--rule);padding:14px 12px;text-align:left}
+.selection .guide .note{font-size:14px;margin-top:17px}
+.selection .guide .note+table{margin-top:30px}
+.selection .references{display:flex;gap:18px;flex-wrap:wrap;margin-top:20px}
+.selection .plan{padding:26px;background:#fff;border:1px solid var(--rule);border-radius:12px}
+.selection select{display:block;border:1px solid #92acbe;padding:12px;width:100%;font-size:16px;margin:8px 0 20px;background:white;color:#18354e;border-radius:6px}
+.selection fieldset{border:0;margin:0;padding:0;min-width:0}
+.selection legend{font-weight:700}
+.selection fieldset label{display:inline-flex;align-items:center;gap:6px;margin:10px 14px 0 0;min-height:36px}
+.selection input{accent-color:var(--c);width:19px;height:19px}
+.selection details{border-bottom:1px solid var(--rule);padding:18px 0}
+.selection summary{cursor:pointer;color:var(--t);font-weight:700;font-size:17px}
+.selection details p{margin-top:12px}
+.selection .reviewbox{width:min(500px,93%);border:none;border-radius:16px;padding:30px;color:var(--t);max-height:88vh}
+.selection dialog::backdrop{background:rgba(17,39,63,.45)}
+.selection dialog label{display:block;font-size:14px;margin-top:10px}
+.selection dialog :is(input,textarea){width:100%;height:auto;font:inherit;padding:10px;border:1px solid #bfd0da;border-radius:5px}
+.selection dialog textarea{height:88px}
+/* Product selection components use the corporate shell and V3.3 table surfaces. */
+.selection .model-name{font-size:26px;line-height:1.3;font-weight:700;color:var(--c);margin:20px 0 6px}
+.selection article:has(>img){display:flex;flex-direction:column;border:0;padding:0}
+.selection article>img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px}
+.selection article [data-pick],.selection .filters button{cursor:pointer;font:inherit;min-height:44px;border:0;color:var(--c);font-weight:bold;background:transparent}
+.selection article [data-pick]{margin-top:18px;padding:8px 22px;border:1px solid var(--c);align-self:flex-start;font-size:14px}
+.selection .spec-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:24px}
+.selection .spec-heading h2{margin:0}
+.selection .filters{display:flex;gap:3px;background:var(--mist);border-radius:28px;padding:4px}
+.selection .filters button{border-radius:24px;padding:8px 20px;font-size:14px}
+.selection .filters button[aria-pressed=true]{background:var(--c);color:white}
+.selection .compare table{table-layout:fixed;border-collapse:separate;border-spacing:0}
+.selection .compare thead{position:sticky;top:calc(var(--bar) + var(--nav));z-index:2}
+.selection .compare thead th{box-shadow:inset 0 1px var(--rule),inset 0 -1px var(--rule);font-size:14px;vertical-align:middle}
+.selection .compare thead strong{font-size:20px;line-height:1.6}
+.selection .compare tr>:not(:first-child){text-align:center}
+.selection .compare :is(td,th){overflow-wrap:anywhere;line-height:1.7}
+.selection .compare td{text-wrap:balance}
+.selection .compare thead th{text-wrap:balance}
+.selection .compare tbody th{text-wrap:pretty}
+.selection .compare td,.selection .compare th{vertical-align:middle}
+.selection .compare tbody tr:not(.long) td{padding-inline:4px}
+.selection .numbers div{min-width:0}
+.selection .compare tr:last-child td{font-size:13px}
+.selection .compare td b{display:none}
+.selection .plan select{font-family:inherit}
+@media(max-width:1023px){
+.selection .compare table{font-size:14px}
+.selection .compare :is(th,td){padding:12px 6px}
+.selection .compare thead th{font-size:12px}
+}
+@media(max-width:900px){
+.selection .split{grid-template-columns:1fr;gap:20px}
+.selection .three{grid-template-columns:1fr;gap:25px}
+.selection article:has(>img){display:grid;grid-template-columns:38% 1fr;column-gap:20px;align-items:start}
+.selection article>img{grid-row:1/5;align-self:center}
+.selection .model-name{margin-top:0}
+.selection article [data-pick]{justify-self:start}
+.selection .buttons{gap:8px}
+}
+@media(max-width:760px){
+.selection{--w:calc(100% - 44px)}
+.selection .over{font-size:11px;margin:0 0 10px}
+.selection .buttons{margin:16px 0 0}
+.selection .numbers{padding:15px 0}
+.selection .numbers dt{font-size:clamp(11px,3vw,12px)}
+.selection .numbers dd{font-size:clamp(12px,3.95vw,22px)}
+.selection .guide{padding:36px 0}
+.selection .plan{padding:18px}
+.selection .guide h2{margin-bottom:14px}
+.selection :is(td,th){padding:12px 7px;font-size:14px}
+}
+
+@media(max-width:760px){
+.selection .spec-heading{margin-bottom:16px}
+.selection .spec-heading h2{margin:0;font-size:clamp(20px,6vw,26px)}
+.selection .compare :is(thead,tbody){display:block}
+.selection .compare tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.selection .compare th:first-child{grid-column:1/-1;text-align:center}
+.selection .compare thead th:first-child{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0}
+.selection .compare thead th{font-size:11px;line-height:1.45;padding:9px 2px;word-break:normal}
+.selection .compare thead strong{font-size:17px}
+.selection .compare tbody th{border:0;padding:12px 4px 2px;font-size:14px}
+.selection .compare tbody td{padding:5px 2px 14px;font-size:clamp(12px,3.35vw,15px)}
+.selection .compare .same td:nth-child(2){grid-column:1/-1;font-size:14px}
+.selection .compare .same td:nth-child(n+3){display:none}
+.selection .compare .long td{grid-column:1/-1;text-align:left;position:relative;padding:10px 0 10px 21%;font-size:clamp(12px,3.35vw,14px)}
+.selection .compare .long td b{display:block;position:absolute;left:2%;top:10px}
+.selection .guide .note{font-size:13px}
+}
+@media(max-width:560px){
+.selection article:has(>img){display:flex;gap:0}
+.selection .model-name{margin-top:16px}
+.selection .three{gap:32px}
+}
+
+.selection :is(.guide,.numbers){width:var(--w);margin-inline:auto}
+.selection .g1-button.primary:hover{background:#00518b}
+.selection .g1-button:hover{text-decoration:none}
+.selection .g1-button{cursor:pointer}
+.selection .guide:has(.three),.selection #specifications{border-bottom:1px solid var(--rule)}
+.selection #contact-product{padding:var(--aa8-corp-space-section) 0;text-align:left;box-shadow:inset 0 0 0 100vmax rgba(0,50,90,.48)}
+.selection .pitch{align-self:center}
+.selection .pitch :is(p,h2,.over){color:white;text-align:left}
+.selection .pitch h2{font-size:clamp(22px,2.2vw,32px);margin-bottom:12px}
+.selection .pitch .over:before{background:white}
+.selection .plan{color:var(--t)}
+.selection .plan .note{font-size:14px;margin-top:14px}
+.selection .plan label{color:var(--t)}
+@media(max-width:1100px) and (min-width:781px){
+.selection .summary .g1-button,.selection .buttons .g1-button{min-width:0;flex:1 1 auto;padding:10px}
+}
+@media(max-width:780px){
+.selection #contact-product{padding:36px 0}
+.selection .summary .g1-hero-ctas .g1-button{min-width:0;gap:3px}
+}
+/* Keep the viewport as sticky containing block for long mobile comparisons. */
+body.aa8-corporate-v1:has(> main.selection){overflow-x:clip}
+@media(max-width:360px){
+  .selection .summary.g1-hero-copy>.g1-hero-ctas>.g1-button:first-child{flex:1.42 1 0}
+  .selection .summary.g1-hero-copy>.g1-hero-ctas>.g1-button:last-child{flex:1 1 0}
+}
+/* Shared preview action geometry. Use the site's existing CTA rounding token. */
+main.selection{--action-radius:var(--aa8-corp-header-cta-radius,999px)}
+main.selection :is(.g1-button,[data-pick],.aa8-product-bridge__links a,.film-bar button){
+ border-radius:var(--action-radius);cursor:pointer;text-decoration:none
+}
+main.selection [data-pick]:hover{color:#fff;background:var(--c)}
+main.selection .g1-anchor-nav{
+ top:var(--bar);height:var(--nav);border:0;background:#fff;
+ box-shadow:inset 0 -1px var(--rule)
+}
+/* Cover the fractional pixel between independently composited sticky layers. */
+main.selection .g1-anchor-nav::before{
+ content:"";position:absolute;inset:-2px 0 auto;height:2px;background:inherit;pointer-events:none
+}
+main.selection .g1-anchor-nav .g1-shell{
+ justify-content:space-between;gap:24px;height:100%;min-height:0;overflow-y:hidden
+}
+main.selection .g1-anchor-nav .g1-shell > a{
+ display:inline-flex;align-items:center;height:100%;min-width:0;flex-shrink:0;
+ padding:0;line-height:1.35;border-bottom:2px solid transparent;transition:color .15s
+}
+main.selection .g1-anchor-nav .g1-shell > a[aria-current="location"]{
+ border-bottom-color:var(--g1-blue);color:var(--c)
+}
+main.selection .g1-anchor-nav .g1-shell > a:hover{color:var(--c)}
+main.selection .g1-anchor-nav .g1-shell > a:focus-visible{outline-offset:-3px}
+.selection .play-demo{display:block;position:relative;width:100%;border:0;padding:0;cursor:pointer;border-radius:12px;background:#152635;overflow:hidden}
+.selection .demo-frame{aspect-ratio:16/9;margin-bottom:20px}
+.selection .play-demo>img{width:100%;height:100%;object-fit:cover}
+.selection .play-dot{position:absolute;display:grid;place-items:center;width:46px;height:46px;bottom:14px;left:14px;border-radius:50%;background:rgba(0,35,60,.77);border:1px solid rgba(255,255,255,.9)}
+.selection .play-dot:after{content:"";margin-left:3px;border:7px solid transparent;border-left:11px solid #fff;border-right:none}
+.selection .g1-hero-video .play-dot{width:72px;height:72px;bottom:50%;left:50%;transform:translate(-50%,50%);background:rgba(0,105,160,.87)}
+.selection .g1-hero-video .play-dot:after{border-width:12px 0 12px 20px;margin-left:6px}
+.selection .play-demo:hover .play-dot{background:var(--c)}
+main.selection .g1-hero-media>.g1-hero-image{order:3;max-height:400px}
+main.selection .g1-hero-copy>.g1-hero-note{font-size:12px}
+.selection .evidence article{padding:0;border:0;min-width:0}
+.selection .evidence .three+.three{margin-top:36px}
+.selection .evidence .note{margin-top:28px}
+.selection .tech,.selection .scenarios{border-bottom:1px solid var(--rule)}
+.selection .sensor-lead,.selection .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:40px}
+.selection .tech img{display:block;width:100%;object-fit:cover;aspect-ratio:16/9;border-radius:12px}
+.selection .duo{align-items:start}
+.selection .duo img{margin-bottom:18px;aspect-ratio:2.2/1}
+.selection .tech .duo{margin-top:36px}
+.selection .duo>div:nth-child(2) img{object-fit:contain;background:#f5f7f9}
+.selection :is(.duo,.sensor-lead) h3{font-size:clamp(18px,1.65vw,24px);margin:0 0 12px}
+.selection .sensor-lead p+p{margin-top:14px}
+.selection .scenarios .duo>div{border-left:3px solid var(--g1-blue);padding-left:24px}
+.selection .scenarios small{display:block;font-size:14px;color:var(--c);font-weight:bold;margin-bottom:10px}
+.selection .cinema{width:min(94vw,1000px);max-height:94dvh;border:none;border-radius:16px;padding:0;background:#101c25;color:#fff}
+.selection .cinema::backdrop{background:rgba(6,21,32,.84)}
+.selection .film-bar{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;gap:10px}
+.selection .film-bar h2{font-size:18px;color:#fff;text-wrap:pretty}
+.selection .film-bar button{font-size:13px;font-weight:bold;padding:8px 14px;border:1px solid #8b9eac;color:white;background:transparent;white-space:nowrap;min-height:44px}
+.selection .cinema video{display:block;width:100%;max-height:68dvh;aspect-ratio:16/9;background:#000;object-fit:contain}
+.selection .cinema p{padding:14px 20px;font-size:15px;line-height:1.7;color:#fff}
+@media(max-width:900px){
+ .selection .evidence .three{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+ .selection .evidence h3{font-size:17px}
+ .selection .sensor-lead,.selection .duo{gap:24px}
+}
+@media(max-width:780px){
+ main.selection .g1-anchor-nav .g1-shell{justify-content:flex-start;gap:25px}
+ main.selection .g1-hero-media>.g1-hero-image{height:216px}
+ .selection .g1-hero-video .play-dot{width:54px;height:54px}
+ .selection .g1-hero-video .play-dot:after{border-width:9px 0 9px 15px}
+ .selection .sensor-lead,.selection .duo{grid-template-columns:100%;gap:22px}
+ .selection .scenarios .duo>div{padding-left:15px}
+ .selection .evidence .three{grid-template-columns:100%;gap:26px}
+ .selection .evidence .three+.three{margin-top:26px}
+ .selection .demo-frame{margin-bottom:13px}
+ .selection .cinema h2{font-size:15px}
+ .selection .film-bar{padding:10px 12px}
+ .selection .cinema p{font-size:14px;padding:12px}
+}
+
+@media(min-width:1101px){main.selection[data-product-id="unitree-go2-edu"]>.g1-hero{min-height:555px}}
+.selection .body-figure{margin-top:36px}
+.selection .body-figure img{object-fit:contain;max-height:285px}
+.selection .metrics{display:flex;gap:22px;padding-top:18px;margin-top:auto;flex-wrap:wrap}
+.selection .metrics dt{font-size:12px;color:var(--s)}
+.selection .metrics dd{font-size:18px;font-weight:700}
+@media(min-width:561px) and (max-width:900px){
+ .selection article>img{grid-row:1/6}
+ .selection .metrics{padding-top:10px}
+}
+@media(max-width:780px){
+ .selection .body-figure img{order:-1;max-height:220px}
+ .selection .metrics{gap:24px}
+}
+/* A single narrower measure for the Japan quadruped preview. */
+main.selection[data-product-family]{
+ --w:min(1040px,86vw);
+}
+main.selection .g1-shell{width:var(--w)}
+main.selection .guide h2{font-size:clamp(22px,2.15vw,29px);margin-bottom:26px}
+main.selection .guide{padding-block:52px}
+main.selection .guide :is(h3,summary){text-wrap:pretty}
+main.selection .guide :is(p,dd,dt,td,th){letter-spacing:normal}
+main.selection .guide p{font-size:15px;line-height:1.85}
+main.selection .evidence h3{font-size:17px;text-align:center;margin:0}
+main.selection .evidence .three{gap:30px 28px;margin-top:0}
+main.selection .demo-frame{margin-bottom:13px}
+main.selection .demo-frame .play-dot{width:36px;height:36px;bottom:10px;left:10px}
+main.selection .demo-frame .play-dot:after{border-width:6px 0 6px 9px}
+main.selection .hardware-pair img{height:clamp(155px,18vw,234px);background:white;object-fit:contain}
+main.selection .hardware-pair>div:nth-child(2) img{object-fit:cover;background:#10151a}
+main.selection .app-row{display:grid;grid-template-columns:34% 1fr;gap:44px;align-items:center;margin-top:36px}
+main.selection .app-row img{object-fit:contain;width:100%;height:auto}
+main.selection .tech .duo{margin-top:0}
+main.selection .tech h3,main.selection .duo h3{font-size:20px;margin-bottom:9px}
+main.selection #models .three{gap:32px;margin-top:0}
+main.selection #models article{display:flex;flex-direction:column;align-items:flex-start;border-top:2px solid var(--aa8-corp-primary);padding-top:18px}
+main.selection #models .model-name{margin:0 0 10px;font-size:24px}
+main.selection #models article h3{font-size:18px}
+main.selection #models .metrics{gap:18px}
+main.selection .numbers{border-top:1px solid var(--rule);padding-block:18px}
+main.selection .numbers dd{font-size:21px}
+main.selection .tech .numbers{width:100%;margin-bottom:24px}
+main.selection .spec-heading h2{margin:0}
+main.selection .compare table{font-size:14px}
+main.selection .compare tr:last-child td{font-size:12px}
+main.selection .guide .note{font-size:13px}
+main.selection #contact-product .plan{padding:26px}
+main.selection .buttons{gap:12px}
+main.selection .buttons a{min-width:0;padding-inline:22px}
+main.selection .plan fieldset label{font-size:14px}
+main.selection summary{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;font-size:16px}
+main.selection summary::-webkit-details-marker{display:none}
+main.selection summary::after{content:'+';color:var(--c);font-weight:400;font-size:20px}
+main.selection details[open] summary::after{content:'−'}
+main.selection .g1-hero-video{height:auto;aspect-ratio:16/10}
+main.selection .g1-hero-copy>.g1-hero-description{max-width:28em}
+main.selection .g1-hero-copy>.g1-hero-ctas .g1-button{min-width:0;flex:0 1 196px}
+@media(min-width:781px){
+ main.selection .g1-hero-grid{grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr);gap:4%}
+ main.selection .g1-hero-copy>.g1-hero-ctas{flex-wrap:nowrap;gap:12px}
+ main.selection .g1-hero-copy>.g1-hero-ctas .g1-button{padding-inline:10px}
+ main.selection .g1-hero-copy>.g1-hero-lead{font-size:clamp(24px,2.24vw,31px)}
+ main.selection .g1-hero{display:flex;align-items:center}
+ main.selection .g1-hero .g1-breadcrumb{margin-bottom:34px}
+ main.selection .g1-hero-video{height:auto;aspect-ratio:16/10}
+}
+@media(max-width:1100px){
+ main.selection[data-product-family]{--w:min(90vw,calc(100% - 68px))}
+ main.selection .guide{padding-block:42px}
+ main.selection .evidence .three{gap:26px 18px}
+ main.selection #models .three{gap:22px}
+}
+@media(min-width:781px) and (max-width:900px){
+ main.selection #models .three{grid-template-columns:repeat(3,minmax(0,1fr))}
+ main.selection .guide p{font-size:14px}
+}
+@media(max-width:780px){
+ main.selection[data-product-family]{--w:calc(100% - clamp(44px,15vw,80px))}
+ main.selection .guide{padding-block:34px}
+ main.selection .guide h2{margin-bottom:19px}
+ main.selection .evidence .three{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}
+ main.selection .evidence h3{font-size:clamp(13px,3.55vw,16px)}
+ main.selection .demo-frame{margin-bottom:9px}
+ main.selection .demo-frame .play-dot{bottom:7px;left:7px;width:29px;height:29px}
+ main.selection .guide p{font-size:14px}
+ main.selection .tech h3,main.selection .duo h3{font-size:17px}
+ main.selection .app-row{grid-template-columns:100%;gap:14px;margin-top:26px}
+ main.selection .app-row img{height:135px}
+ main.selection .hardware-pair img{height:auto;aspect-ratio:2/1;margin-bottom:14px}
+ main.selection .numbers{display:flex;flex-direction:column;gap:8px}
+ main.selection .numbers div{display:flex;align-items:center;justify-content:space-between;border:0;gap:4px}
+ main.selection .numbers dt{font-size:12px}
+ main.selection .numbers dd{font-size:14px}
+ main.selection #models .model-name{font-size:21px;margin:0 0 4px}
+ main.selection #models article h3{font-size:16px;margin:0 0 4px}
+ main.selection #models article{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;align-items:center}
+ main.selection #models article p,main.selection #models article dl{grid-column:1/-1}
+ main.selection #models .metrics{padding-top:4px}
+ main.selection #models [data-pick]{grid-column:1/-1;margin-top:4px}
+ main.selection .spec-heading h2{margin-bottom:0}
+ main.selection #contact-product .plan{padding:18px}
+ main.selection .g1-hero-copy>.g1-hero-ctas .g1-button{flex:1 1 auto;padding-inline:5px}
+ main.selection .g1-hero-copy>.g1-hero-lead{font-size:clamp(21px,6.1vw,26px)}
+ main.selection .g1-hero-media>.g1-hero-video{height:auto;aspect-ratio:16/9}
+ main.selection .g1-hero-copy>.g1-hero-description{font-size:14px}
+ main.selection .g1-hero-copy>.g1-hero-ctas{margin-bottom:10px}
+ main.selection .guide.split{gap:6px}
+}
+
+/* One model selection for the product, comparison and inquiry paths. */
+main.selection #contact-product:has(#quantity){padding-block:38px}
+main.selection #contact-product .plan:has(#quantity){padding:22px}
+main.selection .plan:has(#quantity) .inquiry-grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(132px,1fr);gap:14px}
+main.selection .inquiry-grid>div{min-width:0}
+main.selection .inquiry-grid .purpose{grid-column:1/-1}
+main.selection .plan:has(#quantity) :is(select,.count-wrap){margin:5px 0 0;height:46px;background:white;padding:0 12px;border:1px solid #a8bdca;border-radius:8px;color:var(--t);font:inherit;font-size:16px}
+main.selection .count-wrap{display:flex;align-items:center;gap:6px}
+main.selection .count-wrap:focus-within{outline:2px solid var(--c)}
+main.selection .count-wrap #quantity{width:100%;min-width:0;height:42px;border:none;background:transparent;font:inherit;color:inherit;outline:none}
+main.selection .plan:has(#quantity) fieldset{display:grid;grid-template-columns:1fr 1fr;margin-top:14px}
+main.selection .plan:has(#quantity) fieldset label{margin:0;cursor:pointer;min-width:0}
+main.selection .plan:has(#quantity) fieldset input{margin:0;flex:none}
+main.selection .plan:has(#quantity) fieldset label:has(:disabled){color:#536672;cursor:default}
+main.selection .model-back{display:inline-block;margin-top:18px;color:#fff;text-decoration:underline;text-underline-offset:4px;font-weight:600;font-size:14px}
+main.selection #models button[aria-pressed=true]{background:var(--c);color:white}
+main.selection #contact-product .plan:has(#quantity) .buttons{margin-top:16px}
+main.selection #contact-product .plan:has(#quantity) .buttons a{padding:10px 14px;min-height:46px}
+@media(max-width:560px){
+ main.selection .plan:has(#quantity) .inquiry-grid{grid-template-columns:100%;gap:10px}
+ main.selection .plan:has(#quantity) .buttons a{flex:1 0 100%}
+ main.selection .plan:has(#quantity) fieldset label{min-height:40px;font-size:13px;letter-spacing:0}
+ main.selection #contact-product:has(#quantity){padding-block:24px}
+ main.selection #contact-product .plan:has(#quantity){padding:16px}
+ main.selection #contact-product:has(#quantity) .pitch p{font-size:14px}
+ main.selection .model-back{margin-top:8px}
+}
+
+@media(min-width:901px) and (max-height:650px){
+ main.selection #contact-product:has(#quantity){padding-block:16px}
+ main.selection #contact-product .plan:has(#quantity){padding:16px 22px}
+ main.selection .plan:has(#quantity) .inquiry-grid{gap:8px 14px}
+ main.selection .plan:has(#quantity) fieldset{margin-top:8px}
+ main.selection #contact-product .plan:has(#quantity) .buttons{margin-top:8px}
+}
+@media(max-width:365px){
+ main.selection #contact-product:has(#quantity) .pitch p{display:none}
+ main.selection #contact-product:has(#quantity) .pitch h2{margin-bottom:0}
+ main.selection .plan:has(#quantity) fieldset{grid-template-columns:1fr 1fr;gap:4px}
+ main.selection .plan:has(#quantity) fieldset label{font-size:12px;line-height:1.5}
+ main.selection .plan:has(#quantity) fieldset label input{flex-shrink:0;margin:0}
+}
+
+/* Movement and accessory previews share the same source as the expanded player. */
+main.selection .inline-film{position:relative;isolation:isolate;overflow:hidden;border-radius:12px;background:#102332;width:100%;aspect-ratio:16/9}
+main.selection .inline-film .play-demo{height:100%;width:100%;margin:0;padding:0;aspect-ratio:16/9;display:block}
+main.selection .inline-film>video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;opacity:0;pointer-events:none}
+main.selection .inline-film.has-frame>video{opacity:1}
+main.selection .inline-film.has-frame .play-demo>img{visibility:hidden}
+main.selection .inline-film :is(.motion-toggle,.expand-label){
+ position:absolute;bottom:10px;z-index:2;display:grid;place-items:center;min-height:44px;min-width:44px;
+ color:white;border:1px solid #ffffffad;background:rgba(9,31,45,.8);border-radius:24px;cursor:pointer
+}
+main.selection .motion-toggle{left:10px;padding:0}
+main.selection .motion-toggle span{width:0;height:0;border:7px solid transparent;border-left:11px solid white;border-right:none;margin-left:3px}
+main.selection .playing .motion-toggle span{margin:0;width:12px;height:14px;border:0;border-inline:4px solid white}
+main.selection .expand-label{right:10px;padding-inline:16px;line-height:1.2;font-family:inherit;font-size:13px;font-weight:700}
+main.selection .inline-film .play-demo:hover .expand-label,main.selection .inline-film .motion-toggle:hover{background:var(--c)}
+main.selection .inline-film button:focus-visible{outline:3px solid white;outline-offset:-5px}
+main.selection .motion-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+main.selection .equipment-grid{display:grid;grid-template-columns:minmax(0,2.18fr) minmax(0,1fr);gap:24px;margin-top:32px;align-items:start}
+main.selection .sensing-grid{display:grid;gap:18px}
+main.selection .equipment-grid .demo-frame{margin-bottom:6px}
+main.selection .chapter{display:flex;align-items:center;justify-content:space-between;gap:5px 10px;flex-wrap:wrap;margin-top:8px}
+main.selection .chapter button{border:0;background:none;color:var(--c);font:inherit;font-size:14px;font-weight:700;min-height:44px;cursor:pointer;padding:0}
+main.selection .chapter button:before{content:"";display:inline-block;border:5px solid transparent;border-left:8px solid currentColor}
+main.selection .chapter button:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:780px){
+ main.selection .motion-grid{gap:18px 14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ main.selection .motion-grid article:first-child{grid-column:1/-1}
+ main.selection .equipment-grid{grid-template-columns:100%;gap:18px;margin-top:22px}
+ main.selection .sensing-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+ main.selection .chapter{flex-direction:column;gap:0;margin-top:10px}
+ main.selection .chapter button{font-size:13px}
+ main.selection .inline-film :is(.motion-toggle,.expand-label){bottom:6px}
+ main.selection .inline-film .motion-toggle{left:6px}
+ main.selection .inline-film .expand-label{right:6px;padding-inline:13px;font-size:12px}
+}
+</style><link rel="stylesheet" href="/assets/css/product-standard-v31.css">
 </head><body>
-<!-- 共通ヘッダー：このファイルを唯一の管理元とする -->
-<!-- 共通ヘッダー：TOP・下層・build成果物の唯一の管理元 -->
+<!-- 共通ヘッダー：PC/SP共通の唯一の管理元 -->
 <header class="site-header" data-shared-layout="header">
   <div class="wrap header-inner">
-    <a class="brand" href="/" aria-label="AirAdmin8 Robotics ホーム">
-      <img class="brand-logo brand-logo-pc" src="/assets/img/airadmin8-robotics-logo-pc.svg" alt="AirAdmin8 Robotics" width="180" height="42">
-      <img class="brand-logo brand-logo-sp" src="/assets/img/airadmin8-robotics-logo-sp.svg" alt="AirAdmin8 Robotics" width="135" height="35">
+    <a class="brand" href="/index.html" aria-label="AirAdmin8 Robotics ホームへ戻る">
+      <img class="brand-logo brand-logo-pc" src="/assets/img/airadmin8-robotics-logo-pc.svg?v=20260805-1" alt="AirAdmin8 Robotics" width="193" height="40">
+      <img class="brand-logo brand-logo-sp" src="/assets/img/airadmin8-robotics-logo-sp.svg?v=20260805-1" alt="AirAdmin8 Robotics" width="154" height="32">
     </a>
     <button class="menu" type="button" aria-expanded="false" aria-controls="nav">メニュー</button>
     <nav id="nav" class="nav" aria-label="グローバルナビゲーション">
       <a href="/products.html" data-nav-key="products">製品を探す</a>
       <a href="/use-cases.html" data-nav-key="use-cases">用途から探す</a>
-      <a href="/support.html" data-nav-key="support">導入支援</a>
+      <a href="/support.html" data-nav-key="support">ソリューション</a>
       <a href="/cases.html" data-nav-key="cases">導入事例</a>
       <a href="/resources.html" data-nav-key="resources">資料・SDK</a>
-      <a class="nav-cta" href="/contact.html" data-nav-key="contact">製品・導入を相談する</a>
+      <a class="nav-cta" href="/contact.html" data-nav-key="contact">導入を相談する</a>
     </nav>
   </div>
 </header>
-<main data-aa8-product-standard="3.1" data-product-id="unitree-go2-edu" data-product-family="quadruped">
-<section class="product-detail-hero"><div class="wrap product-detail-hero-grid"><div><div class="breadcrumb"><a href="../index.html">ホーム</a> / <a href="../products.html">製品</a> / Unitree Go2 EDU</div><p class="eyebrow">UNITREE / QUADRUPED ROBOT</p><h1>Unitree Go2 EDUを、<br>日本の研究・巡回PoCへ。</h1><p class="lead">四足移動、ナビゲーション、遠隔操作、巡回点検、教育研究を想定し、SDK・ROS2、価格、納期、搭載条件を案件ごとに確認します。</p><div class="product-detail-meta"><span class="is-status">比較・見積対応</span><span class="is-tag">四足ロボット</span><span class="is-tag">教育研究</span><span class="is-tag">SDK・ROS2</span><span class="is-tag">巡回・点検</span></div><div class="product-detail-summary"><article><span>POSITION</span><strong>研究用四足ロボット</strong></article><article><span>PRICE</span><strong>構成別に正式確認</strong></article><article><span>LEAD TIME</span><strong>在庫・輸送で確認</strong></article></div><div class="actions"><a class="button primary" href="../contact.html?product=Unitree%20Go2%20EDU&theme=inspection&maker=Unitree">価格・構成を相談する</a><a class="button secondary" href="../products.html?filter=quadruped#lineup">四足製品を比較</a></div></div><figure class="product-detail-visual"><img src="../assets/img/products/unitree/catalog/22_go2.png" alt="Unitree Go2 シリーズのメーカー製品本体写真（EDU仕様は見積で確認）"><figcaption><span>メーカー公式写真（<a href="https://www.unitree.com/go2/" target="_blank" rel="noopener noreferrer">Unitree 出典</a>）</span><span>Go2シリーズ本体画像。EDU搭載構成は正式見積時に確認</span></figcaption></figure></div></section>
-<section class="section"><div class="wrap product-detail-main-grid"><div>
-<section class="product-detail-section" id="go2-model-guidance" aria-labelledby="go2-model-heading">
-<p class="eyebrow">MODEL SELECTION / 仕様の読み方</p>
-<h2 id="go2-model-heading">Go2 EDUとR&amp;D／R&amp;D Plusを混同しないために。</h2>
-<p>メーカーが公開するGo2 AIR／PRO／EDUのシリーズ比較仕様と、日本向けに個別確認するGo2 R&amp;D／R&amp;D Plusの提案構成は同一とは限りません。掲載画像やシリーズ参考値だけで、納入機の演算装置・SDK・センサー・付属品を確定しません。</p>
-<div class="product-use-grid">
-<article><h3>Go2 EDU（メーカー公開モデル）</h3><p>研究・教育向けの公開仕様を確認する入口です。正式な購入構成と保証条件は、販売先・地域・オプションごとに照合します。</p></article>
-<article><h3>Go2 R&amp;D／R&amp;D Plus（提案構成の確認）</h3><p>研究用途・演算機・SDK範囲などを見積時に個別確認します。AIR／PRO／EDUの比較数値を、そのままR&amp;D／Plusの保証値として転用しません。</p></article>
+
+<main data-aa8-product-standard="3.1" data-product-id="unitree-go2-edu" data-product-family="quadruped" id="main-content" class="g1-page selection" data-product-factory="g1-v1">
+<section class="g1-hero lineup" aria-labelledby="product-name"><div class="g1-shell">
+<div class="g1-breadcrumb"><a href="/products.html">製品一覧</a> / Unitree Go2</div>
+<div class="g1-hero-grid"><div class="g1-hero-copy summary">
+<p class="g1-kicker">四足歩行ロボット</p><h1 id="product-name">Unitree Go2</h1>
+<p class="g1-hero-lead">不整地を歩き、<br>周囲を3次元で捉える。</p><p class="g1-hero-description">LiDARと広角カメラを搭載した四足歩行ロボット。歩行制御の研究や巡回点検の実証実験に活用できます。</p>
+<div class="g1-hero-ctas">
+<a class="choose g1-button primary" href="#contact-product">見積もりを依頼する</a><a href="#specifications" class="choose g1-button secondary">仕様を比較する</a>
 </div>
-<div class="actions"><a class="button primary" href="../contact.html?product=Unitree%20Go2%20R%26D&maker=Unitree&theme=research">Go2 R&amp;D構成を相談する</a><a class="button secondary" href="../contact.html?product=Unitree%20Go2%20R%26D%20Plus&maker=Unitree&theme=research">R&amp;D Plus構成を相談する</a></div>
-<p class="product-detail-note">カタログPDFは仕様・写真・公開承認が完了した版のみ掲載します。未承認の資料は公開していません。</p>
+</div><div class="g1-hero-media"><div class="inline-film"><button type="button" class="play-demo g1-hero-video" data-demo="agility" data-movie="/assets/img/products/unitree/go2/film/agility.mp4" data-caption="走行中に進行方向を切り替える動作です。" data-title="走行と旋回" aria-label="走行と旋回の動画を再生" aria-haspopup="dialog"><img alt="走行と旋回" src="/assets/img/products/unitree/go2/film/agility.webp"><span class="expand-label" aria-hidden="true">拡大再生</span></button><video preload="none" muted loop playsinline aria-hidden="true" tabindex="-1"></video><button type="button" class="motion-toggle" aria-label="走行と旋回のプレビューを再生"><span aria-hidden="true"></span></button></div>
+</div></div></div></section>
+<nav class="g1-anchor-nav" aria-label="Unitree Go2 のページ内メニュー"><div class="g1-shell">
+<a href="#capabilities">特長・動画</a><a href="#hardware">機体・センサー</a><a href="#applications">活用例</a><a href="#models">モデル選択</a><a href="#specifications">仕様比較</a><a href="#development">開発環境</a><a href="#faq">FAQ</a><a href="#contact-product">見積もり</a>
+</div></nav>
+<section class="g1-section guide evidence" id="capabilities" aria-labelledby="features-title">
+<h2 id="features-title">Go2の動きを動画で見る</h2>
+<div class="motion-grid" id="media"><article><button type="button" class="play-demo demo-frame" data-demo="terrain" data-movie="/assets/img/products/unitree/go2/film/terrain.mp4" data-caption="凹凸のある河原を歩く際の脚の運びと機体の姿勢を確認できます。" data-title="不整地歩行" aria-label="不整地歩行の動画を再生" aria-haspopup="dialog"><img alt="不整地歩行" src="/assets/img/products/unitree/go2/film/terrain.webp"><span class="play-dot" aria-hidden="true"></span></button><h3>不整地歩行</h3></article><article><button type="button" class="play-demo demo-frame" data-demo="follow" data-movie="/assets/img/products/unitree/go2/film/follow.mp4" data-caption="PRO・R&amp;Dは人物追従機能（ISS 2.0）に対応。歩く人に合わせて移動します。" data-title="人物追従" aria-label="人物追従の動画を再生" aria-haspopup="dialog"><img alt="人物追従" src="/assets/img/products/unitree/go2/film/follow.webp"><span class="play-dot" aria-hidden="true"></span></button><h3>人物追従</h3></article><article><button type="button" class="play-demo demo-frame" data-demo="gait" data-movie="/assets/img/products/unitree/go2/film/gait.mp4" data-caption="前脚だけで機体を支えるバランス動作のデモです。" data-title="姿勢制御" aria-label="姿勢制御の動画を再生" aria-haspopup="dialog"><img alt="姿勢制御" src="/assets/img/products/unitree/go2/film/gait.webp"><span class="play-dot" aria-hidden="true"></span></button><h3>姿勢制御</h3></article></div>
+<div class="equipment-grid">
+<article class="expansion"><div class="inline-film"><button type="button" class="play-demo demo-frame" data-demo="payload" data-movie="/assets/img/products/unitree/go2/film/payload.mp4" data-caption="演算ユニット、深度カメラ、3Dセンサー、小型ロボットアームの搭載例と充電ステーションを紹介します。アームは追加機器です。" data-title="小型ロボットアームなどの搭載例" aria-label="小型ロボットアームなどの搭載例の動画を再生" aria-haspopup="dialog"><img alt="小型ロボットアームなどの搭載例" src="/assets/img/products/unitree/go2/film/payload.webp"><span class="expand-label" aria-hidden="true">拡大再生</span></button><video preload="none" muted loop playsinline aria-hidden="true" tabindex="-1"></video><button type="button" class="motion-toggle" aria-label="小型ロボットアームなどの搭載例のプレビューを再生"><span aria-hidden="true"></span></button></div>
+<div class="chapter"><h3>小型ロボットアームなどの搭載例</h3>
+<button type="button" data-arm-scene aria-haspopup="dialog">アームの場面をスロー再生</button></div>
+</article>
+<div class="sensing-grid"><article><button type="button" class="play-demo demo-frame" data-demo="lidar" data-movie="/assets/img/products/unitree/go2/film/lidar.mp4" data-caption="LiDARで取得した点群を色分けし、機体周辺の地形を可視化します。" data-title="LiDARによる環境認識" aria-label="LiDARによる環境認識の動画を再生" aria-haspopup="dialog"><img alt="LiDARによる環境認識" src="/assets/img/products/unitree/go2/film/lidar.webp"><span class="play-dot" aria-hidden="true"></span></button><h3>LiDARによる環境認識</h3></article><article><button type="button" class="play-demo demo-frame" data-demo="mapping" data-movie="/assets/img/products/unitree/go2/film/mapping.mp4" data-caption="移動しながら取得した点群を重ね、周囲の3次元地図を作成します。" data-title="3Dマッピング" aria-label="3Dマッピングの動画を再生" aria-haspopup="dialog"><img alt="3Dマッピング" src="/assets/img/products/unitree/go2/film/mapping.webp"><span class="play-dot" aria-hidden="true"></span></button><h3>3Dマッピング</h3></article></div>
+</div>
 </section>
-<section class="product-detail-section"><p class="eyebrow">BEFORE PURCHASE</p><h2>日本導入前に確認する4点。</h2><div class="product-use-grid"><article><h3>EDU構成</h3><p>搭載コンピュータ、センサー、バッテリー、通信、開発権限を確認。</p></article><article><h3>SDK・ROS2</h3><p>公開Repositoryの存在と、対象構成で利用できる制御範囲を分けて確認。</p></article><article><h3>現場条件</h3><p>屋内外、段差、路面、搭載重量、通信、稼働時間を確認。</p></article><article><h3>価格・納期</h3><p>本体、オプション、輸送、初期設定、PoC支援を分けて正式見積。</p></article></div></section>
-<section class="product-detail-section"><p class="eyebrow">SUITABLE USES</p><h2>適した研究・用途。</h2><div class="product-use-grid"><article><h3>巡回・点検</h3><p>屋内外巡回、遠隔確認、センサー搭載、自律移動のPoC。</p></article><article><h3>移動・歩容研究</h3><p>四足歩行、姿勢制御、段差、経路計画、ナビゲーション研究。</p></article><article><h3>教育・実習</h3><p>SDK、ROS2、センサー、制御、AI開発の導入教材。</p></article><article><h3>企業PoC</h3><p>路面、通信、稼働時間、遠隔介入率、安全条件を評価。</p></article></div></section>
-<section class="product-detail-section"><p class="eyebrow">CHECK POINTS</p><h2>Unitree Go2 EDUの価格・SDK・導入条件。</h2><table class="product-detail-table"><tbody><tr><th>対象構成</th><td>EDU構成、搭載コンピュータ、センサー、バッテリー、充電器を確認。</td></tr><tr><th>価格</th><td>本体、オプション、センサー、輸送、設定、PoC費用を分けて提示。</td></tr><tr><th>納期</th><td>在庫、構成、輸送、日本向け条件により確認。</td></tr><tr><th>SDK・ROS2</th><td>対象構成、OS、Driver、通信方式、制御APIの範囲を確認。</td></tr><tr><th>現場条件</th><td>屋内外、段差、路面、通路幅、通信、稼働時間、防塵・防水要件を確認。</td></tr><tr><th>保守</th><td>一次切り分け、メーカー問い合わせ、部品・修理受付範囲を確認。</td></tr><tr><th>大学購買</th><td>製品名、型番、メーカー、数量、税込総額、納期、検収条件を整理。</td></tr></tbody></table></section>
-<section class="product-detail-section"><p class="eyebrow">FAQ</p><h2>よくある確認。</h2><div class="product-related-grid"><article><h3>日本で購入できますか。</h3><p>対象構成、在庫、輸送条件、見積時点の販売条件を確認して案内します。</p></article><article><h3>価格は固定ですか。</h3><p>EDU構成、センサー、予備品、輸送、設定、PoC範囲により変わります。</p></article><article><h3>SDKがあれば自律巡回できますか。</h3><p>SDKだけでなく、センサー、地図、通信、ナビゲーション実装、現場条件の確認が必要です。</p></article><article><h3>大学の二社見積に対応できますか。</h3><p>大学・部局の規定を確認し、必要項目を整理します。</p></article></div></section>
-<section class="product-detail-section"><p class="eyebrow">RELATED INFORMATION</p><h2>関連する支援・資料。</h2><div class="product-related-grid"><a href="../use-cases.html#inspection"><h3>巡回・点検用途</h3><p>路面、段差、通信、センサー、自律・遠隔条件を整理。</p></a><a href="../support.html#poc"><h3>ロボットPoC支援</h3><p>KPI、安全、評価方法、終了条件を設計。</p></a><a href="../resources.html?maker=unitree&type=ros#resource-search"><h3>Unitree SDK・ROS2</h3><p>公式Repositoryと対象環境を確認。</p></a><a href="../checklist.html"><h3>導入前チェックリスト</h3><p>価格、SDK、現場、安全、保守条件を整理。</p></a></div></section>
-<p class="product-detail-note">実際の走破性・自律性は、路面、段差、搭載重量、センサー、通信、ソフトウェア構成によって変わります。デモ映像だけで導入可否を判断しません。</p>
-</div><aside><div class="product-detail-sidebox"><p class="eyebrow">DISCOVERY CHECKLIST</p><h3>相談時に確認すること。</h3><ul><li>屋内・屋外</li><li>段差、傾斜、路面</li><li>搭載センサー・重量</li><li>通信・充電環境</li><li>自律・遠隔の比率</li><li>SDK・ROS2要件</li><li>予算と納期</li></ul><div class="actions"><a class="button primary" href="../contact.html?product=Unitree%20Go2%20EDU&theme=inspection&maker=Unitree">巡回・研究用途を相談</a><a class="button secondary" href="../manufacturers/unitree.html">Unitree情報を見る</a></div></div></aside></div></section>
+<section class="g1-section guide tech" id="hardware">
+<h2>機体とセンサー</h2>
+<dl class="numbers" aria-label="Unitree Go2 基本仕様"><div><dt>本体重量（バッテリー込み）</dt><dd>約15kg</dd></div><div><dt>立位時の寸法</dt><dd>70 × 31 × 40cm</dd></div><div><dt>関節モーター数</dt><dd>12基</dd></div></dl>
+<div class="duo hardware-pair">
+<div><img title="Unitree メーカー公式写真" src="../assets/img/products/unitree/catalog/22_go2.png" alt="Unitree Go2 四足歩行ロボット"><h3>可搬重量と関節トルク</h3>
+<p>PRO・R&amp;Dの可搬重量は約8kg、最大関節トルクは約45 N·mです。機体上部にはカメラや演算ユニットなどを搭載できます。</p></div>
+<div><img alt="Go2 の前部に搭載されたセンサー" src="/assets/img/products/unitree/go2/film/sensor.jpeg"><h3>LiDARと広角カメラ</h3>
+<p>LiDARで障害物までの距離や路面の形状を計測。広角カメラの映像と点群を見比べながら、周囲の状況を把握できます。</p></div>
+</div>
+<div class="app-row"><img alt="ブロックを組み合わせるアプリの操作例" src="/assets/img/products/unitree/go2/film/app.webp"><div><h3>専用アプリでの操作</h3>
+<p>スマートフォンから機体を操作できます。アプリには、ブロックを組み合わせて動作を指定する機能や、無線でソフトウェアを更新する機能（OTA）があります。</p></div></div>
+</section>
+<section id="applications" class="g1-section guide scenarios">
+<h2>研究・実証での活用例</h2>
+<div class="duo"><div><small>大学・研究機関</small><h3>歩容と接地状態の評価</h3><p>R&amp;Dの足先力センサーで接地時の力を計測し、路面の違いが歩容や姿勢に与える影響を調べます。</p></div>
+<div><small>企業・開発部門</small><h3>巡回点検の実証実験</h3><p>実際の巡回ルートを走行し、段差の通過や点検箇所の見え方、通信が途切れる区間を確認します。</p></div></div>
+</section>
+<dialog class="cinema" aria-labelledby="film-name">
+<div class="film-bar"><h2 id="film-name"></h2><button type="button" aria-label="動画を閉じる">閉じる</button></div>
+<video controls playsinline preload="none" aria-describedby="film-info"></video>
+<p id="film-info"></p>
+</dialog>
+
+<div><section class="g1-section guide" id="models" aria-labelledby="go2-model-heading"><h2 id="go2-model-heading">Go2の選び方</h2><div class="three"><article><div class="model-name">AIR</div><h3>基本操作</h3><p>歩行や旋回など、四足歩行ロボットの基本操作を体験できます。</p><dl class="metrics"><div><dt>最高速度</dt><dd>2.5m/s</dd></div><div><dt>駆動時間</dt><dd>約1〜2時間</dd></div></dl><button type="button" data-pick="0">AIR を選ぶ</button></article><article><div class="model-name">PRO</div><h3>人物追従</h3><p>追跡モジュールを搭載。歩く人に合わせて移動する追従機能を利用できます。</p><dl class="metrics"><div><dt>最高速度</dt><dd>3.5m/s</dd></div><div><dt>駆動時間</dt><dd>約1〜2時間</dd></div></dl><button type="button" data-pick="1">PRO を選ぶ</button></article><article><div class="model-name">R&amp;D</div><h3>研究・開発</h3><p>二次開発に対応。足先力センサーを使った接地状態の計測や歩行制御の研究に適しています。</p><dl class="metrics"><div><dt>最高速度</dt><dd>3.7m/s</dd></div><div><dt>駆動時間</dt><dd>約2〜4時間</dd></div></dl><button type="button" data-pick="2">R&amp;D を選ぶ</button></article></div></section></div>
+
+<section class="g1-section guide" id="specifications"><div class="spec-heading"><h2>Go2のモデルと仕様</h2><div class="filters"><button aria-pressed="true">全23項目</button><button aria-pressed="false">違いのみ</button></div></div>
+<div class="scroll compare" role="region" aria-label="機種別スペックの比較表"><table><thead><tr><th scope="col">モデル</th><th scope="col"><strong>AIR</strong><br>二次開発不可</th><th scope="col"><strong>PRO</strong><br>二次開発不可</th><th scope="col"><strong>R&amp;D</strong><br>二次開発可</th></tr></thead><tbody><tr class="same"><th scope="row">立位時の寸法</th><td>70 × 31 × 40cm</td><td>70 × 31 × 40cm</td><td>70 × 31 × 40cm</td></tr><tr class="same"><th scope="row">折りたたみ時の寸法</th><td>76 × 31 × 20cm</td><td>76 × 31 × 20cm</td><td>76 × 31 × 20cm</td></tr><tr class="same"><th scope="row">本体重量（バッテリー込み）</th><td>約15kg</td><td>約15kg</td><td>約15kg</td></tr><tr class="same"><th scope="row">材質</th><td>アルミニウム合金<br>高強度エンジニアリングプラスチック</td><td>アルミニウム合金<br>高強度エンジニアリングプラスチック</td><td>アルミニウム合金<br>高強度エンジニアリングプラスチック</td></tr><tr class="same"><th scope="row">定格電圧</th><td>28V〜33.6V</td><td>28V〜33.6V</td><td>28V〜33.6V</td></tr><tr class="same"><th scope="row">最大消費電力</th><td>約3000W</td><td>約3000W</td><td>約3000W</td></tr><tr class="diff"><th scope="row">可搬重量</th><td>約7kg</td><td>約8kg</td><td>約8kg</td></tr><tr class="diff"><th scope="row">走行速度</th><td>0〜2.5m/s</td><td>0〜3.5m/s</td><td>0〜3.7m/s</td></tr><tr class="diff"><th scope="row">乗り越え可能な段差</th><td>約15cm</td><td>約16cm</td><td>約16cm</td></tr><tr class="diff"><th scope="row">最大登坂角</th><td>30°</td><td>40°</td><td>40°</td></tr><tr class="diff"><th scope="row">搭載コンピューター</th><td>–</td><td>8コアの高性能CPU</td><td>8コアの高性能CPU</td></tr><tr class="diff"><th scope="row">最大関節トルク</th><td>–</td><td>約45 N·m</td><td>約45 N·m</td></tr><tr class="same"><th scope="row">関節モーター数</th><td>12基</td><td>12基</td><td>12基</td></tr><tr class="same"><th scope="row">関節可動範囲</th><td>胴体：-48〜48°<br>大腿部：-200°〜90°<br>下腿部：-156°〜-48°</td><td>胴体：-48〜48°<br>大腿部：-200°〜90°<br>下腿部：-156°〜-48°</td><td>胴体：-48〜48°<br>大腿部：-200°〜90°<br>下腿部：-156°〜-48°</td></tr><tr class="same"><th scope="row">ヒートパイプ冷却</th><td>〇</td><td>〇</td><td>〇</td></tr><tr class="same"><th scope="row">超広角3D LiDAR</th><td>〇</td><td>〇</td><td>〇</td></tr><tr class="diff"><th scope="row">無線測位・追跡モジュール</th><td>–</td><td>〇</td><td>〇</td></tr><tr class="same"><th scope="row">HD広角カメラ</th><td>〇</td><td>〇</td><td>〇</td></tr><tr class="diff"><th scope="row">足先力センサー</th><td>–</td><td>–</td><td>〇</td></tr><tr class="diff"><th scope="row">リモコン</th><td>オプション</td><td>オプション</td><td>〇</td></tr><tr class="diff"><th scope="row">搭載バッテリー容量</th><td>8000mAh / 236.8Wh</td><td>8000mAh / 236.8Wh</td><td>15000mAh / 432Wh</td></tr><tr class="diff"><th scope="row">バッテリー駆動時間（※1）</th><td>約1〜2時間</td><td>約1〜2時間</td><td>約2〜4時間</td></tr><tr class="long"><th scope="row">充電器</th><td><b aria-hidden="true">AIR</b>標準充電器<br>入力：100〜240 V、50/60Hz 350VA<br>出力：34.0V, 3.5A, 119.0W</td><td><b aria-hidden="true">PRO</b>標準充電器<br>入力：100〜240 V、50/60Hz 350VA<br>出力：34.0V, 3.5A, 119.0W</td><td><b aria-hidden="true">R&amp;D</b>急速充電器<br>入力：100〜240 V、50/60Hz 350VA<br>出力：33.6V, 9.0A, 302.4W</td></tr></tbody></table></div>
+<p class="note">※1 駆動時間は路面状況や搭載重量、動作条件によって変わります。</p>
+
+</section>
+<div><section class="g1-section guide split" id="development"><div><h2>SDK・ROS 2</h2></div><div><p>R&amp;Dでは、独自のプログラムで機体を制御できます。関節制御や点群データの取得など、研究に必要な機能に合わせてSDKとROS 2の対応範囲をご案内します。</p>
+<div class="references"><a href="https://www.unitree.com/go2/" target="_blank" rel="noopener noreferrer" aria-label="Unitree Go2（新しいタブで開きます）">Unitree Go2</a><a href="https://github.com/unitreerobotics/unitree_sdk2" target="_blank" rel="noopener noreferrer" aria-label="Unitree SDK2（新しいタブで開きます）">Unitree SDK2</a><a href="https://github.com/unitreerobotics/unitree_ros2" target="_blank" rel="noopener noreferrer" aria-label="Unitree ROS 2（新しいタブで開きます）">Unitree ROS 2</a></div>
+<div class="buttons"><a data-product-cta class="choose g1-button secondary" href="/contact.html?product=Unitree+Go2&amp;maker=Unitree&amp;product_id=unitree-go2-edu&amp;service=technical-review&amp;request_type=technical-review&amp;source_page=https%3A%2F%2Frobotics.air-admin8.co.jp%2Fproducts%2Funitree-go2.html">技術相談</a> <a data-product-cta class="choose g1-button secondary" href="/contact.html?product=Unitree+Go2&amp;maker=Unitree&amp;product_id=unitree-go2-edu&amp;service=multi-brand-comparison&amp;request_type=catalog&amp;source_page=https%3A%2F%2Frobotics.air-admin8.co.jp%2Fproducts%2Funitree-go2.html">比較資料を請求する</a></div></div></section></div>
+<section class="g1-section guide split" id="faq"><div><h2>よくあるご質問</h2></div><div><details><summary>ソフトウェアを開発できるモデルはどれですか？</summary><p>二次開発に対応しているのはR&amp;Dです。AIRとPROは二次開発に対応していません。</p></details><details><summary>動画に登場するアームも付属しますか？</summary><p>アームは追加機器です。ご希望の用途に合わせて、対応機種や取り付け方法をご案内します。</p></details><details><summary>リモコンは付属しますか？</summary><p>R&amp;Dには付属します。AIRとPROではオプションです。</p></details><details><summary>納期はどのくらいですか？</summary><p>モデル、台数、納入先をお知らせください。在庫と輸送日程を確認し、納期の目安をご案内します。</p></details><details><summary>大学指定の書式で見積書を発行できますか？</summary><p>指定の書式、宛名、提出期限をお知らせください。検収条件も含めて対応可否を確認します。</p></details></div></section>
+<section class="g1-final-cta" id="contact-product"><div class="g1-shell split"><div class="pitch"><h2>見積もり・導入相談</h2><p>機種が未定でもご相談いただけます。</p><a class="model-back" href="#models">モデル選択に戻る</a></div>
+<div class="plan"><div class="inquiry-grid"><div><label for="configuration"><b>ご希望のモデル</b></label><select id="configuration"><option value="" selected>未定（選定を相談する）</option><option>Unitree Go2 AIR</option><option>Unitree Go2 PRO</option><option>Unitree Go2 R&amp;D</option></select></div><div data-inquiry-fields><label for="quantity"><b>希望台数</b>（任意）</label><div class="count-wrap"><input id="quantity" type="number" inputmode="numeric" min="1" step="1" placeholder="未定" aria-label="希望台数（台）"><span>台</span></div></div>
+<div class="purpose"><label for="purpose"><b>ご利用目的</b>（任意）</label>
+<select id="purpose"><option value="">未定・フォームで入力</option><option>研究・開発</option><option>授業・実習</option><option>巡回・点検</option><option>展示・デモ</option><option>その他</option></select></div>
+</div><fieldset><legend>追加のご相談（任意）</legend><label><input type="checkbox" value="リモコン">リモコン</label><label><input type="checkbox" value="予備バッテリー">予備バッテリー</label><label><input type="checkbox" value="初期設定・操作説明">初期設定・操作説明</label><label><input type="checkbox" value="開発環境">開発環境</label></fieldset><div class="buttons"><a data-product-cta class="choose g1-button primary" href="/contact.html?product=Unitree+Go2&amp;maker=Unitree&amp;product_id=unitree-go2-edu&amp;service=university-procurement&amp;request_type=quote&amp;source_page=https%3A%2F%2Frobotics.air-admin8.co.jp%2Fproducts%2Funitree-go2.html">見積もりフォームへ</a> <a data-product-cta class="choose g1-button secondary" href="/contact.html?product=Unitree+Go2&amp;maker=Unitree&amp;product_id=unitree-go2-edu&amp;service=poc&amp;request_type=poc&amp;source_page=https%3A%2F%2Frobotics.air-admin8.co.jp%2Fproducts%2Funitree-go2.html">実証実験の相談</a></div></div></div></section>
+
+<script>
+(()=>{
+const main=document.querySelector('.selection'), config=main.querySelector('select'),filters=main.querySelectorAll('.filters button');
+const header=document.querySelector('header.site-header'), nav=main.querySelector('.g1-anchor-nav');
+const anchors=Array.from(nav.querySelectorAll('a'));
+const targets=anchors.map(a=>document.getElementById(a.hash.slice(1)));
+function mark(){
+ const edge=header.getBoundingClientRect().height+nav.getBoundingClientRect().height;
+ let index=0;
+ targets.forEach((section,i)=>{if(section.getBoundingClientRect().top<=edge+2)index=i});
+ // At the end of a short page, multiple links can share the last scroll position.
+ if(window.scrollY+innerHeight>=document.documentElement.scrollHeight-2){
+  const chosen=anchors.findIndex(a=>a.hash===location.hash);
+  index=chosen>=index && targets[chosen].getBoundingClientRect().top<innerHeight ? chosen : anchors.length-1;
+ }
+ const active=anchors[index];
+ if(active.getAttribute('aria-current')==='location')return;
+ anchors.forEach(a=>a.removeAttribute('aria-current'));
+ active.setAttribute('aria-current','location');
+ const strip=active.parentElement;
+ if(strip.scrollWidth>strip.clientWidth)strip.scrollLeft=active.offsetLeft-strip.offsetLeft-(strip.clientWidth-active.offsetWidth)/2;
+}
+function measure(){
+ main.style.setProperty('--bar',header.getBoundingClientRect().height+'px');
+ mark();
+}
+const sizes=new ResizeObserver(measure);
+sizes.observe(header);sizes.observe(nav);sizes.observe(main);measure();
+window.addEventListener('scroll',mark,{passive:true});
+window.addEventListener('hashchange',mark);
+window.addEventListener('load',measure);
+const cinema=main.querySelector('.cinema');
+if(cinema){
+ const film=cinema.querySelector('video');
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ const connection=navigator.connection;
+ const previews=[];
+ function sync(){
+  const visible=previews.filter(p=>p.ratio>=0.25 && !p.stopped && (p.explicit||!(reduce.matches||connection?.saveData)));
+  visible.sort((a,b)=>Number(b.explicit)-Number(a.explicit)||b.ratio-a.ratio);
+  const next=document.hidden||cinema.open?null:visible[0];
+  for(const p of previews){
+   if(p!==next){p.video.pause();continue}
+   if(!p.video.hasAttribute('src'))p.video.src=p.button.dataset.movie;
+   if(!p.video.paused)continue;
+   p.video.muted=true;
+   p.video.play().catch(error=>{
+    if(error.name!=='AbortError'){p.stopped=true;p.explicit=false;p.paint()}
+   });
+  }
+ }
+ for(const box of main.querySelectorAll('.inline-film')){
+  const video=box.querySelector('video'),button=box.querySelector('[data-demo]'),toggle=box.querySelector('.motion-toggle');
+  const p={video,button,stopped:false,explicit:false,ratio:0};
+  previews.push(p);
+  p.paint=()=>{
+   const playing=!video.paused;
+   box.classList.toggle('playing',playing);
+   toggle.setAttribute('aria-label',button.dataset.title+'のプレビューを'+(playing?'一時停止':'再生'));
+  };
+  video.addEventListener('playing',()=>{box.classList.add('has-frame');p.paint()});
+  video.addEventListener('pause',p.paint);
+  video.addEventListener('error',()=>{p.stopped=true;box.classList.remove('has-frame');p.paint()});
+  toggle.onclick=()=>{
+   p.stopped=!video.paused;
+   previews.forEach(other=>other.explicit=false);
+   p.explicit=!p.stopped;
+   if(p.explicit)p.ratio=Math.max(.25,p.ratio);
+   sync();
+  };
+  if('IntersectionObserver' in window){
+   new IntersectionObserver(([e])=>{
+    p.ratio=e.intersectionRatio;
+    if(!e.isIntersecting)p.explicit=false;
+    sync();
+   },{threshold:[0,.25,.5,.75,1]}).observe(box);
+  }
+ }
+ document.addEventListener('visibilitychange',sync);
+ window.addEventListener('pageshow',sync);
+ window.addEventListener('pagehide',()=>previews.forEach(p=>p.video.pause()));
+ reduce.addEventListener?.('change',sync);
+ connection?.addEventListener?.('change',sync);
+ let armOnly=false,armUrl=null,loadId=0;
+ async function openFilm(button,arm=false){
+  const id=++loadId;
+  armOnly=arm;
+  cinema.querySelector('h2').textContent=arm?'小型ロボットアームの搭載例':button.dataset.title;
+  cinema.querySelector('p').textContent=arm?'スロー再生（0.5倍速）　アームは追加機器です。':button.dataset.caption;
+  film.setAttribute('aria-label',cinema.querySelector('h2').textContent);
+  cinema.showModal();
+  sync();
+  let src=button.dataset.movie;
+  // Only the short accessory clip needs frame seeking. A complete local
+  // blob is seekable even on static hosts that ignore HTTP Range requests.
+  if(arm && !src.startsWith('data:')){
+   try{
+    const response=await fetch(src,{mode:'same-origin',cache:'force-cache'});
+    if(!response.ok)throw new Error('video unavailable');
+    const blob=await response.blob();
+    if(id!==loadId || !cinema.open)return;
+    armUrl=URL.createObjectURL(blob);
+    src=armUrl;
+   }catch{
+    if(id!==loadId || !cinema.open)return;
+    armOnly=arm=false;
+    cinema.querySelector('h2').textContent=button.dataset.title;
+    cinema.querySelector('p').textContent='全編を再生します。アームは約4秒後に登場します。';
+   }
+  }
+  film.muted=arm;
+  film.src=src;
+  film.defaultPlaybackRate=film.playbackRate=arm?0.5:1;
+  if(arm)film.currentTime=4.16;
+  film.play().catch(error=>{
+   if(cinema.open && error.name!=='AbortError')cinema.querySelector('p').textContent='再生ボタンを押してください。';
+  });
+ }
+ // Pause on the arm before the manufacturer film cuts to the charging station.
+ film.addEventListener('timeupdate',()=>{
+  if(armOnly && film.currentTime>=5.10){armOnly=false;film.pause();film.currentTime=4.8}
+ });
+ film.addEventListener('play',()=>{
+   if(!armOnly && film.defaultPlaybackRate===0.5){
+    film.defaultPlaybackRate=film.playbackRate=1;
+    cinema.querySelector('p').textContent=main.querySelector('.expansion [data-demo]').dataset.caption;
+   }
+ });
+ main.querySelectorAll('[data-demo]').forEach(button=>button.onclick=()=>openFilm(button));
+ main.querySelector('[data-arm-scene]').onclick=()=>openFilm(main.querySelector('.expansion [data-demo]'),true);
+ cinema.querySelector('button').onclick=()=>cinema.close();
+ cinema.addEventListener('click',e=>{if(e.target===cinema)cinema.close()});
+ cinema.addEventListener('close',()=>{
+  loadId++;armOnly=false;film.pause();film.removeAttribute('src');film.load();
+  if(armUrl){URL.revokeObjectURL(armUrl);armUrl=null}
+  sync();
+ });
+}
+const body=main.querySelector('.compare tbody');
+const rows=body?Array.from(body.rows):[];
+filters.forEach((btn,index)=>btn.onclick=()=>{
+  body.replaceChildren(...rows.filter(row=>!index||!row.classList.contains('same')));
+  filters.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+});
+main.querySelectorAll('[data-pick]').forEach(btn=>btn.onclick=()=>{
+  config.selectedIndex=1+Number(btn.dataset.pick);
+  config.dispatchEvent(new Event('change',{bubbles:true}));
+  location.hash='contact-product';
+  config.focus({preventScroll:true});
+});
+const incoming=new URLSearchParams(location.search);
+const plan=main.querySelector('.plan'), quantity=plan.querySelector('#quantity'), purpose=plan.querySelector('#purpose');
+const extra=Array.from(plan.querySelectorAll('fieldset input'));
+const canonical=document.querySelector('link[rel="canonical"]').href;
+const isFile=location.protocol==='file:';
+const site='https://robotics.air-admin8.co.jp';
+const siteLinks=[];
+function restore(){
+ if(!quantity)return;
+ const state=history.state?.aa8Inquiry;
+ if(state && state.page===canonical){
+  if([...config.options].some(o=>o.value===state.model))config.value=state.model;
+  if([...purpose.options].some(o=>o.value===state.purpose))purpose.value=state.purpose;
+  quantity.value=state.count;
+  extra.forEach(i=>i.checked=state.extra.includes(i.value));
+ }
+}
+function save(){
+ if(!quantity)return;
+ const data={page:canonical,model:config.value,count:quantity.validity.valid?quantity.value:'',purpose:purpose.value,extra:extra.filter(i=>i.checked).map(i=>i.value)};
+ try{ history.replaceState({...history.state,aa8Inquiry:data},'') }catch{ /* Some file viewers restrict session history. */ }
+}
+function focusPlan(){
+ if(location.hash==='#contact-product')config.focus({preventScroll:true});
+}
+if(quantity){
+ window.addEventListener('DOMContentLoaded',()=>{
+  siteLinks.push(...document.querySelectorAll('header a[href*="contact.html"],footer a[href*="contact.html"]'));
+  update();
+ });
+ restore();
+ window.addEventListener('pageshow',()=>{restore();update()});
+ window.addEventListener('hashchange',focusPlan);
+ main.querySelectorAll('a[href="#contact-product"]').forEach(a=>a.addEventListener('click',()=>{if(location.hash===a.hash)focusPlan()}));
+ plan.addEventListener('input',()=>{save();update()});
+}
+
+function update(){
+ const target=config.value||main.querySelector("h1").textContent;
+ if(quantity){
+  const included=config.value.endsWith(' R&D');
+  const remote=extra.find(input=>input.value==='リモコン');
+  remote.disabled=included;
+  if(included)remote.checked=false;
+  remote.parentElement.lastChild.textContent=included?'リモコン（付属）':remote.value;
+
+  main.querySelectorAll('[data-pick]').forEach(btn=>btn.setAttribute('aria-pressed',String(config.selectedIndex===1+Number(btn.dataset.pick))));
+ }
+ const choices=extra.filter(i=>i.checked&&!i.disabled).map(i=>i.value);
+ for(const a of [...document.querySelectorAll('[data-product-cta]'),...siteLinks]){
+   const u=new URL(a.getAttribute('href'),site);
+   u.searchParams.set('product',target);
+   u.searchParams.set('configuration',target);
+   if(quantity){
+    if(siteLinks.includes(a)){
+     u.searchParams.set('maker','Unitree');
+     u.searchParams.set('product_id',main.dataset.productId);
+     u.searchParams.set('source_page',canonical);
+    }
+    const intent=u.searchParams.get('request_type');
+    const request={quote:'見積もりと納期を教えてください。',poc:'実証実験について相談したいです。','technical-review':'開発環境について相談したいです。',catalog:'モデルの比較資料を希望します。'}[intent]||'導入について相談したいです。';
+    const message=[request,config.value?'':'機種選びも相談したいです。'];
+    if(quantity.value && quantity.validity.valid)message.push('希望台数：'+quantity.valueAsNumber+'台');
+    if(choices.length)message.push('相談項目：'+choices.join('、'));
+    u.searchParams.set('message',message.filter(Boolean).join('\n'));
+    if(purpose.value)u.searchParams.set('use_case',purpose.value);
+    else u.searchParams.delete('use_case');
+   }else u.searchParams.set('use_case',a.textContent.trim()+'　'+target+(choices.length?' ／ '+choices.join('、'):''));
+   for(const k of ['utm_source','utm_medium','utm_campaign']){
+    const v=incoming.get(k);
+    if(v && /^[a-z0-9_-]{1,64}$/i.test(v))u.searchParams.set(k,v)
+   }
+   if(isFile && quantity){a.target='_blank';a.rel='noopener noreferrer'}
+   a.setAttribute('href',(isFile && quantity?site:'')+u.pathname+u.search+(quantity?'#contact-form':''));
+ }
+}
+if(quantity){
+ document.addEventListener('click',e=>{
+  const a=e.target.closest('a');
+  if(!a||(!siteLinks.includes(a)&&!a.matches('[data-product-cta]')))return;
+  if(!quantity.checkValidity()){
+   e.preventDefault();quantity.scrollIntoView({block:'center'});quantity.reportValidity();return;
+  }
+  update();save();
+ });
+
+}
+main.addEventListener('change',()=>{update();save()});update();
+})();
+</script>
 
 <!-- AA8_PRODUCT_STANDARD_BRIDGE_START -->
 <section class="aa8-product-bridge" aria-label="この製品の技術資料・導入支援"><div class="aa8-product-bridge__inner"><h2>研究・導入の次に確認すること</h2><p>四足移動・歩容研究・巡回点検PoCを評価。機体構成・SDK対応・見積・納期・支援範囲は、用途に合わせて確認します。</p><div class="aa8-product-bridge__links"><a href="/resources.html?maker=unitree&amp;product=quadruped&amp;type=sdk">技術資料・SDK情報を確認する →</a><a href="/support.html#poc">研究・PoC・導入支援を見る →</a></div></div></section>
 <!-- AA8_PRODUCT_STANDARD_BRIDGE_END -->
 </main>
-<!-- 共通フッター：このファイルを唯一の管理元とする -->
-<!-- 共通フッター：TOP・下層ページの唯一の管理元 -->
+<!-- Shared Robotics Footer V3.3 | sole HTML owner: mother corporate layout,
+     Robotics product navigation; no inherited unverified address/ISMS claims. -->
 <footer class="footer" data-shared-layout="footer">
-  <div class="wrap footer-grid">
-    <div>
-      <a class="aa8-footer-brand" href="/" aria-label="AirAdmin8 Robotics ホーム">
-        <img class="aa8-main-logo" src="/assets/img/airadmin8-robotics-logo-pc.svg" alt="AirAdmin8 Robotics" width="180" height="42">
-      </a>
-      <p>研究・教育・PoC向けAIロボット導入支援。</p>
+  <div class="footer-shell">
+    <div class="footer-grid">
+      <div class="footer-brand-block">
+        <a class="aa8-footer-brand" href="/index.html" aria-label="AirAdmin8 Robotics ホームへ戻る">
+          <img class="aa8-main-logo" src="/assets/img/airadmin8-robotics-logo-footer.svg?v=20260805-3" alt="AirAdmin8 Robotics" width="240" height="50">
+        </a>
+        <p class="footer-company-name">株式会社AirAdmin8</p>
+        <p class="footer-company-intro">研究・教育・PoC向けAIロボットの選定、導入、開発環境構築を支援します。</p>
+      </div>
+      <nav class="footer-links" aria-label="フッターナビゲーション">
+        <div class="footer-links__column">
+          <p class="footer-links__title">製品・サービス</p>
+          <ul class="footer-links__list">
+            <li><a href="/products.html">製品を探す</a></li>
+            <li><a href="/use-cases.html">用途から探す</a></li>
+          </ul>
+        </div>
+        <div class="footer-links__column">
+          <p class="footer-links__title">導入・事例</p>
+          <ul class="footer-links__list">
+            <li><a href="/support.html">ソリューション</a></li>
+            <li><a href="/cases.html">導入事例</a></li>
+          </ul>
+        </div>
+        <div class="footer-links__column">
+          <p class="footer-links__title">研究・サポート</p>
+          <ul class="footer-links__list">
+            <li><a href="/resources.html">資料・SDK</a></li>
+            <li><a href="/glossary.html">用語集</a></li>
+          </ul>
+        </div>
+        <div class="footer-links__column">
+          <p class="footer-links__title">会社情報</p>
+          <ul class="footer-links__list">
+            <li><a href="/about.html">会社情報</a></li>
+            <li><a href="/contact.html">導入を相談する</a></li>
+          </ul>
+        </div>
+      </nav>
     </div>
-    <nav class="footer-links" aria-label="フッターナビゲーション">
-      <a href="/products.html">製品</a>
-      <a href="/use-cases.html">用途</a>
-      <a href="/support.html">導入支援</a>
-      <a href="/cases.html">導入事例</a>
-      <a href="/resources.html">資料・SDK</a>
-      <a href="/contact.html">相談</a>
-    </nav>
+    <div class="footer-bottom">
+      <nav class="footer-utility-links" aria-label="フッター補助ナビゲーション">
+        <a href="/index.html">ホーム</a>
+        <a href="/products.html">製品</a>
+        <a href="/use-cases.html">用途</a>
+        <a href="/resources.html">資料・SDK</a>
+        <a href="/glossary.html">用語集</a>
+        <a href="/about.html">会社情報</a>
+        <a href="/contact.html">相談</a>
+      </nav>
+      <small>© AirAdmin8 Inc. All rights reserved.</small>
+    </div>
   </div>
-</footer><script src="../assets/js/site.js?v=20260716-11" defer></script>
+</footer>
+
+<script data-aa8-menu-runtime="true">
+(() => {
+  if (window.__AA8_SHARED_MENU_READY__) return;
+  window.__AA8_SHARED_MENU_READY__ = true;
+
+  const closeMenu = () => {
+    const header = document.querySelector('.site-header');
+    const button = header?.querySelector('.menu');
+    const navigation = header?.querySelector('.nav');
+    navigation?.classList.remove('open');
+    button?.setAttribute('aria-expanded', 'false');
+  };
+
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    const button = target.closest('.site-header .menu');
+    if (button instanceof HTMLButtonElement) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      const navigation = button.closest('.site-header')?.querySelector('.nav');
+      if (!(navigation instanceof HTMLElement)) return;
+      const isOpen = navigation.classList.toggle('open');
+      button.setAttribute('aria-expanded', String(isOpen));
+      return;
+    }
+
+    if (target.closest('.site-header .nav a')) {
+      closeMenu();
+    }
+  }, true);
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    const header = document.querySelector('.site-header');
+    const navigation = header?.querySelector('.nav');
+    const button = header?.querySelector('.menu');
+    const wasOpen = navigation?.classList.contains('open') === true;
+    const focusInNav = navigation?.contains(document.activeElement) === true;
+    closeMenu();
+    if (wasOpen && focusInNav && button instanceof HTMLButtonElement) button.focus();
+  });
+})();
+</script>
+
+<script src="/assets/js/site.js" defer></script>
 </body></html>
