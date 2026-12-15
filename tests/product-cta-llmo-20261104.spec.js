@@ -77,6 +77,9 @@ for (const width of [1440,390,360]) {
   ];
   for (const url of expected) await context.route(url, route => route.fulfill({contentType:'text/html',body:'<title>Reference</title>'}));
   await page.goto(BASE+'/products/unitree-go2.html');
+  await expect(page).toHaveTitle(/Unitree Go2.*AIR.*PRO.*R&D/);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content",/22_go2\.png$/);
+  await expect(page.locator("head")).not.toContainText("Go2 EDU");
   await page.locator('#configuration').selectOption({label:'Unitree Go2 R&D'});
   await page.locator('#quantity').fill('3');
   await page.locator('.g1-anchor-nav a[href="#development"]').click();

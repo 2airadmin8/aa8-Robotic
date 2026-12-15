@@ -1,6 +1,6 @@
 {
   "schemaVersion": 3,
-  "updatedAt": "2026-10-31",
+  "updatedAt": "2026-12-16",
   "rules": {
     "onePrimaryKeywordPerPage": true,
     "avoidDuplicateIntent": true,
@@ -94,7 +94,7 @@
         "宇樹科技",
         "Unitree G1",
         "Unitree G1-D",
-        "Unitree Go2 EDU",
+        "Unitree Go2",
         "AirAdmin8 Unitree",
         "AirAdmin8 ユニツリー",
         "airadmin8 ユニツリー"
@@ -144,7 +144,7 @@
     {
       "path": "products/unitree-go2.html",
       "pageType": "product-detail",
-      "primaryKeyword": "Unitree Go2 EDU",
+      "primaryKeyword": "Unitree Go2",
       "secondaryKeywords": [
         "四足ロボット 研究用",
         "Unitree Go2 SDK",
