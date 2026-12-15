@@ -21,7 +21,10 @@ class Go2ResearchGuidance(unittest.TestCase):
   for name in ("AIR","PRO","R&amp;D"):
    self.assertEqual(self.html.count('<option>Unitree Go2 '+name+'</option>'),1)
    self.assertIn('<strong>'+name+'</strong><br>二次開発'+('可' if name=='R&amp;D' else '不可'),self.html)
-  for old in ("Go2 EDU","Go2%20EDU","Go2+EDU","R&amp;D Plus","TechShare"):
+  self.assertNotIn('<option>Unitree Go2 R&amp;D Plus',self.html)
+  self.assertNotIn('<strong>R&amp;D Plus</strong>',self.html)
+  self.assertEqual(self.html.count('class="model-name"'),3)
+  for old in ("Go2 EDU","Go2%20EDU","Go2+EDU","TechShare"):
    self.assertNotIn(old,self.html)
  def test_sales_model_queries_distinct_and_encoded(self):
   links=[a for a in self.a.anchors if "data-product-cta" in a]
@@ -48,3 +51,11 @@ class Go2ResearchGuidance(unittest.TestCase):
   self.assertIn('data-product-id="unitree-go2-edu"',self.html)
   self.assertNotIn('download=',self.html)
   self.assertNotIn('data-document-type="product-catalog"',self.html)
+
+ def test_rd_plus_only_as_separate_inquiry(self):
+  links=[a for a in self.a.anchors if a.get("class")=="go2-plus"]
+  self.assertEqual(len(links),1)
+  self.assertIn("hidden",links[0])
+  url=urlsplit(links[0]["href"])
+  self.assertEqual(url.path,"/contact.html")
+  self.assertEqual(parse_qs(url.query),dict(product=["Unitree Go2 R&D Plus"],maker=["Unitree"],theme=["research"]))
