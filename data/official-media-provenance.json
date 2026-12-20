@@ -32,12 +32,12 @@
     },
     {
       "id": "unitree-go2-edu",
-      "productName": "Unitree Go2 EDU",
+      "productName": "Unitree Go2",
       "localPath": "assets/img/products/unitree/catalog/22_go2.png",
       "sourcePage": "https://www.unitree.com/go2/",
       "sourceAssetUrl": "https://www.unitree.com/go2/",
       "sha256": "36c38c06130c92ae329650a2337ad43900e62808daabddd78cf38a5eab71b16f",
-      "modelDisclosure": "既存のUnitree公式カタログ写真を再利用。EDUの装備と通常Go2の差は別途確認。"
+      "modelDisclosure": "Unitree公式のGo2シリーズ共通写真。"
     },
     {
       "id": "tianji-marvin",

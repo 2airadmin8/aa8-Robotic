@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="assets/css/contact.css?v=20260716-1">
   <link rel="stylesheet" href="assets/css/contact-v2.css?v=20260716-2">
 <link rel="stylesheet" href="/assets/css/shared-layout.css?v=20260803-1">
+<link rel="stylesheet" href="/assets/css/go2-accessories.css?v=20261216-2">
 </head>
 <body>
 <!-- 共通ヘッダー：このファイルを唯一の管理元とする -->
@@ -46,6 +47,10 @@
         <section class="form-section" aria-labelledby="form-section-1"><div class="form-section-heading"><span class="form-section-number">01</span><div><h3 id="form-section-1">相談したい内容</h3><p>製品未定でも問題ありません。</p></div></div>
           <label>相談区分 <span>必須</span><select name="category" required><option value="">選択してください</option><option>導入条件整理</option><option>製品比較・選定</option><option>見積・大学購買</option><option>PoC設計</option><option>VLA・模倣学習データ収集</option><option>SDK・ROS・開発環境</option><option>初期設定・保守</option><option>会社・協業相談</option><option>その他</option></select></label>
           <label>検討中の製品・メーカー <small>未定でも可</small><input type="text" name="product" placeholder="例：Unitree G1-D、AgiBot G2、未定"></label>
+          <div data-go2-options class="go2-options" hidden>
+  <button class="go2-open" type="button" aria-haspopup="dialog"><span>オプションを選ぶ</span><b aria-hidden="true">＋</b></button>
+  <div class="go2-summary" aria-live="polite"></div>
+</div>
           <label>研究・業務用途 <span>必須</span><textarea name="use_case" rows="4" required placeholder="何を認識・移動・操作したいか、研究テーマや対象タスクをご記入ください。"></textarea></label>
         </section>
         <section class="form-section" aria-labelledby="form-section-2"><div class="form-section-heading"><span class="form-section-number">02</span><div><h3 id="form-section-2">ご連絡先</h3><p>回答に必要な基本情報です。</p></div></div><div class="form-grid two-columns"><label>大学・会社名 <span>必須</span><input type="text" name="organization" autocomplete="organization" required></label><label>お名前 <span>必須</span><input type="text" name="name" autocomplete="name" required></label><label>メールアドレス <span>必須</span><input type="email" name="email" autocomplete="email" inputmode="email" required></label><label>電話番号 <small>任意</small><input type="tel" name="phone" autocomplete="tel" inputmode="tel"></label></div></section>
@@ -79,6 +84,7 @@
   </div>
 </footer>
   <script src="assets/js/site.js?v=20260716-11" defer></script>
-  <script src="assets/js/contact-v2.js?v=20260808-1" defer></script>
+  <script src="assets/js/contact-v2.js?v=20261216-2" defer></script>
+  <script src="/assets/js/go2-accessories.js?v=20261216-2" defer></script>
 </body>
 </html>

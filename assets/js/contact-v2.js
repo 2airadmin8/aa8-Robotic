@@ -42,7 +42,7 @@
   };
 
   const caseLabels = {
-    'keio-selection': '慶應義塾大学向け選定・見積支援事例',
+    'keio-selection': '大学研究向け選定・納品支援事例',
   };
 
   // Legacy versions retained a token even after a completed submission.
@@ -302,6 +302,8 @@
     if (status) status.textContent = message;
   }
 
+  // Product Factory CTA preserves the canonical source_page, not merely
+  // the preview/referrer address. Never accept arbitrary external URL values.
   function applyPrefill() {
     const productField = form.elements.namedItem('product');
     const categoryField = form.elements.namedItem('category');
@@ -362,7 +364,10 @@
       useCaseField.value = `${caseLabels[source.caseId] || source.caseId}を参考に、同様の条件整理を希望`;
     }
 
-    const labels = [source.product, source.maker, config?.label, caseLabels[source.caseId]].filter(Boolean);
+    const isQuote = source.service === 'university-procurement' && params.get('request_type') === 'quote';
+    const label = isQuote ? 'お見積もり' : config?.label;
+    const maker = source.maker && !source.product.startsWith(source.maker + ' ') ? source.maker : '';
+    const labels = [source.product, maker, label, caseLabels[source.caseId]].filter(Boolean);
     if (labels.length && prefillNotice) {
       prefillNotice.hidden = false;
       prefillNotice.textContent = `前のページから「${labels.join('・')}」を引き継ぎました。内容は自由に変更できます。`;
