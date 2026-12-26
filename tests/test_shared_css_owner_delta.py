@@ -127,6 +127,9 @@ class GeneratedStylesheetGateTests(unittest.TestCase):
         scripts.mkdir()
         self.gate = scripts / "verify_asset_fingerprints.py"
         self.gate.write_bytes((ROOT / "scripts" / self.gate.name).read_bytes())
+        # Reproduce the same per-page asset map as the production verifier.
+        helper = ROOT / "scripts" / "apply_site_assets.py"
+        (scripts / helper.name).write_bytes(helper.read_bytes())
         self.site = self.root / "_site"
         self.refs = {}
         for asset in (
@@ -152,6 +155,33 @@ class GeneratedStylesheetGateTests(unittest.TestCase):
             encoding="utf-8",
         )
         return subprocess.run([sys.executable, str(self.gate)], capture_output=True, text=True)
+
+    def test_r3_top_rejects_missing_css_or_stale_hikari_and_recovers(self):
+        from apply_site_assets import PAGE_ASSETS
+        tags = []
+        for asset in (*self.refs, *PAGE_ASSETS["index.html"]):
+            path = self.site / asset
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(asset, encoding="utf-8")
+            version = hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+            ref = f"{asset}?v={version}"
+            tags.append(f'<link rel="stylesheet" href="{ref}">' if asset.endswith(".css")
+                        else f'<script src="{ref}" defer></script>')
+
+        def verify(markup):
+            (self.site / "index.html").write_text(
+                "<html><head>" + markup + "</head><body></body></html>", encoding="utf-8")
+            return subprocess.run([sys.executable, str(self.gate)], capture_output=True, text=True)
+
+        valid = "".join(tags)
+        self.assertEqual(verify(valid).returncode, 0)
+        for asset in ("home-hero.css", "product-cards-v2.css", "hikari-v2.css", "hikari-top.js"):
+            tag = next(t for t in tags if asset in t)
+            invalid = valid.replace(tag, "") if asset.endswith(".css") else valid.replace(tag, tag.replace("?v=", "?v=old"))
+            rejected = verify(invalid)
+            self.assertEqual(rejected.returncode, 1)
+            self.assertIn(asset, rejected.stdout)
+        self.assertEqual(verify(valid).returncode, 0)
 
     def test_complete_reference_passes_and_regains_pass_after_negative(self):
         good = f'<link rel="stylesheet" href="{self.shared}">'
