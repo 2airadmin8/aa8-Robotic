@@ -94,6 +94,15 @@ for (const width of [1440,390,360]) {
     }
     await expect(specs.locator('td[data-model="A2"]').filter({hasText:'IP56'})).toHaveCount(1);
     await expect(specs.locator('td[data-model="A2-PRO"]').filter({hasText:'IP56～IP67'})).toHaveCount(1);
+    const interfaces=specs.getByRole('row').filter({
+      has: page.getByRole('rowheader', { name: '外部インターフェース', exact: true }),
+    });
+    await expect(interfaces).toHaveCount(1);
+    for (const model of ['A2', 'A2-PRO']) {
+      const interfaceCell=interfaces.locator('td[data-model="'+model+'"]');
+      await expect(interfaceCell).toContainText('USB 3.0 Type-C（8コアCPU側）×2');
+      await expect(interfaceCell).toContainText('Intel Core i7側：USB 3.0 Type-C×1、USB 2.0 Type-C（DP対応）×1');
+    }
     // Model choice must survive the existing contact CTA, not silently default to A2.
     const a2Consult=page.locator('[data-model-inquiry="A2"]');
     const proConsult=page.locator('[data-model-inquiry="A2-PRO"]');

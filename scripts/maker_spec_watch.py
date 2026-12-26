@@ -136,12 +136,51 @@ def fetch(url: str, *, contract: dict | None = None) -> bytes:
         return blob
 
 
+def direct_children(node: Node, tag: str, cls: str | None = None) -> list[Node]:
+    return [child for child in node.kids if isinstance(child, Node) and child.matches(tag, cls)]
+
+
+def parse_unitree_a2_current(table: Node) -> dict:
+    """Read the official A2 table after the manufacturer's layout migration."""
+    model_lists = direct_children(table, "ul", "versionList")
+    parameter_lists = direct_children(table, "div", "paramsList")
+    if len(model_lists) != 1 or len(parameter_lists) != 1:
+        raise ValueError("SOURCE_HOLD: official A2 table is incomplete or ambiguous")
+
+    headers = [direct_children(li, "p", "name") for li in direct_children(model_lists[0], "li")]
+    if any(len(names) != 1 for names in headers) or [
+        norm(names[0].text()) for names in headers
+    ] != ["Model", "A2", "A2-PRO"]:
+        raise ValueError("SOURCE_HOLD: maker model columns changed")
+    models = ["A2", "A2-PRO"]
+
+    categories = []
+    for group in direct_children(parameter_lists[0], "div", "item"):
+        names = direct_children(group, "div", "category")
+        values = direct_children(group, "ul", "valuespart")
+        if len(names) != 1 or len(values) != 1 or not norm(names[0].text()):
+            raise ValueError("SOURCE_HOLD: manufacturer group structure changed")
+        rows = []
+        for row in direct_children(values[0], "li"):
+            cells = [norm(cell.text()) for cell in direct_children(row, "div", "row")]
+            if len(cells) != 3 or any(not cell for cell in cells):
+                raise ValueError("SOURCE_HOLD: manufacturer row no longer has 2 model values")
+            rows.append({"source_label": cells[0], "models": dict(zip(models, cells[1:]))})
+        categories.append({"name": norm(names[0].text()), "rows": rows})
+    if len(categories) != 4 or any(not group["rows"] for group in categories):
+        raise ValueError("SOURCE_HOLD: official group count changed or group is empty")
+    return {"models": models, "categories": categories}
+
+
 def parse_unitree_a2(blob: bytes):
     tree = Tree()
     tree.feed(blob.decode("utf-8", "replace"))
     ds = tree.root.find("div", "decompose")
-    if len(ds) != 1:
+    current = [table for table in tree.root.find("div", "ParamTable") if table.matches("div", "A2")]
+    if len(ds) + len(current) != 1:
         raise ValueError("SOURCE_HOLD: unique official A2 comparison missing")
+    if current:
+        return parse_unitree_a2_current(current[0])
     d = ds[0]
     models = [norm(p.text()) for versions in d.find("ul", "versions")
               for li in versions.find("li") for p in li.kids

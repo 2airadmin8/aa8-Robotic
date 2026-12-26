@@ -42,6 +42,7 @@
       <p class="eyebrow" data-contact-receipt-eyebrow>INQUIRY STATUS</p>
       <h1 data-contact-receipt-heading>受付結果を確認できません。</h1>
       <p data-contact-receipt-detail>このページを開いただけでは送信完了を確認できません。フォームからご確認ください。</p>
+      <p data-contact-receipt-number hidden>受付番号　<bdi></bdi></p>
       <p><a class="button primary" data-contact-receipt-link href="/contact.html">お問い合わせフォームへ戻る</a></p>
     </div>
   </section>
@@ -98,10 +99,16 @@
     document.querySelector('[data-contact-receipt-eyebrow]').textContent = 'INQUIRY RECEIVED';
     document.querySelector('[data-contact-receipt-heading]').textContent = 'お問い合わせを受け付けました。';
     document.querySelector('[data-contact-receipt-detail]').textContent = '内容を確認のうえ、担当よりご連絡します。';
+    var number = document.querySelector('[data-contact-receipt-number]');
+    number.querySelector('bdi').textContent = inquiryId;
+    number.hidden = false;
     var link = document.querySelector('[data-contact-receipt-link]');
     link.href = '/';
     link.textContent = 'AirAdmin8 Robotics トップへ戻る';
 
+    if (!freshReceipt) {
+      document.querySelector('[data-contact-receipt-heading]').textContent = '直近のお問い合わせの受付内容です。';
+    }
     if (freshReceipt && typeof window.gtag === 'function') {
       window.gtag('event', 'generate_lead', {
         form_name: 'robotics_contact',

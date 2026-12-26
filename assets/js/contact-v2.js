@@ -24,7 +24,20 @@
     message: params.get('message') || '',
   };
 
+  if (params.get('from_hikari') === '1') {
+    // Read only the confirmed, short-lived handoff in this tab. No chat transcript or URL payload.
+    try {
+      const h = JSON.parse(sessionStorage.getItem('aa8-selected-task') || 'null');
+      const catalog = {'unitree-g1-d':'Unitree G1-D','agibot-g2':'AgiBot G2'};
+      if(h && h.confirmed === true && Date.now() >= h.at && Date.now()-h.at < 900000
+          && Array.isArray(h.ids) && h.ids.length <= 2 && h.ids.every(id=>Object.hasOwn(catalog,id))) {
+        source.product = [...new Set(h.ids)].map(id=>catalog[id]).join(' / ');
+        source.useCase = String(h.summary||'').trim().slice(0,400);
+      }
+    } catch { /* Manual consultation is always available. */ }
+  }
   const sourceConfig = {
+    'after-sales': {category:'初期設定・保守', label:'購入後のご相談'},
     poc: { category: 'PoC設計', label: 'PoC設計' },
     'university-procurement': { category: '見積・大学購買', label: '大学購買支援' },
     'vla-data-collection': { category: 'VLA・模倣学習データ収集', label: 'VLA・模倣学習データ収集' },
@@ -51,7 +64,9 @@
   restoreDraft();
   applyPrefill();
   installDraftControls();
-  updateCopy();
+  const confirmError = dialog.querySelector('[data-confirm-error]');
+  const backButton = dialog.querySelector('[data-confirm-back]');
+  let submitted = false;
 
   form.addEventListener('input', debounce(saveDraft, 350));
   form.addEventListener('change', saveDraft);
@@ -62,22 +77,29 @@
     if (!validateForm()) return;
     saveDraft();
     renderSummary();
+    if (confirmError) confirmError.hidden = true;
     dialog.showModal();
   }, true);
 
-  dialog.querySelector('[data-confirm-back]')?.addEventListener('click', () => dialog.close());
+  // Do not enable the native form before its submit handler is installed.
+  form.querySelector('.contact-submit')?.removeAttribute('disabled');
+  dialog.addEventListener('cancel', (event) => {
+    if (inquiryInFlight) event.preventDefault();
+  });
+  backButton?.addEventListener('click', () => dialog.close());
   dialog.querySelector('[data-confirm-send]')?.addEventListener('click', submitInquiry);
 
   dialog.addEventListener('click', (event) => {
     const box = dialog.getBoundingClientRect();
     const outside = event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
-    if (outside) dialog.close();
+    if (outside && !inquiryInFlight) dialog.close();
   });
 
   let inquiryInFlight = false;
 
   function submitInquiry() {
-    if (inquiryInFlight) return;
+    if (inquiryInFlight || submitted) return;
+    if (confirmError) confirmError.hidden = true;
     const sendButton = dialog.querySelector('[data-confirm-send]');
     if (!validateForm()) {
       dialog.close();
@@ -87,6 +109,9 @@
     const submissionToken = getOrCreateSubmissionToken();
     const responseToken = createToken('response');
     const payload = { ...buildPayload(submissionToken), response_token: responseToken };
+    // Never show the previous receipt for a new, still pending request.
+    try { sessionStorage.removeItem('airadmin8-confirmed-inquiry-receipt-v1'); }
+    catch (_) { /* The receipt cache is optional. */ }
     inquiryInFlight = true;
     setSendingState(sendButton, true);
 
@@ -125,11 +150,14 @@
       if (completed) return;
       completed = true;
       cleanup();
-      if (errorBox) {
-        errorBox.hidden = false;
-        errorBox.textContent = message;
+      // A modal makes the page-level error inert. Report in the visible layer.
+      const alert = (dialog.open && confirmError) || errorBox;
+      if (alert) {
+        alert.hidden = false;
+        alert.textContent = message;
+        alert.scrollIntoView({ block: 'nearest' });
       }
-      // Preserve draft and submission token: retries are idempotent.
+      // Keep the pending draft and token. Only a receipt confirms success.
     };
     const onResponse = (event) => {
       // Only accept a response from the iframe created for this submission.
@@ -140,12 +168,15 @@
       const data = event.data;
       if (!data || data.type !== 'aa8-inquiry-response' ||
           data.responseToken !== responseToken) return;
-      if (!data.ok || !data.inquiryId) {
+      if (data.ok !== true || !['string', 'number'].includes(typeof data.inquiryId) ||
+          !String(data.inquiryId || '').trim()) {
         fail('送信を確認できませんでした。入力内容を保持しています。時間をおいて再試行してください。');
         return;
       }
       if (completed) return;
       completed = true;
+      submitted = true;
+      if (params.get('from_hikari') === '1') sessionStorage.removeItem('aa8-selected-task');
       cleanup();
       sessionStorage.removeItem(submissionKey);
       localStorage.removeItem(draftKey);
@@ -154,7 +185,7 @@
       destination.searchParams.set('inquiry_id', data.inquiryId);
       window.location.assign(destination.toString());
     };
-    const timeout = setTimeout(() => fail('送信結果を確認できませんでした。再送しても同じ受付IDで処理されます。'), 20000);
+    const timeout = setTimeout(() => fail('送信結果を確認できませんでした。入力内容を保持しています。時間をおいて再試行してください。'), 20000);
     window.addEventListener('message', onResponse);
     document.body.appendChild(iframe);
     document.body.appendChild(postForm);
@@ -215,27 +246,11 @@
   }
 
   function setSendingState(button, sending) {
+    if (backButton) backButton.disabled = sending;
     if (!button) return;
     button.disabled = sending;
     button.setAttribute('aria-busy', String(sending));
     button.textContent = sending ? '送信中…' : 'この内容で送信する';
-  }
-
-  function updateCopy() {
-    const headingText = document.querySelector('.contact-form-heading p:last-child');
-    if (headingText) headingText.textContent = '入力後に確認画面を表示し、内容を確認してから送信します。';
-
-    const progressItems = document.querySelectorAll('.contact-progress li');
-    if (progressItems[2]) progressItems[2].innerHTML = '<strong>3</strong>確認して送信';
-
-    const submitExplanation = document.querySelector('.submit-explanation');
-    if (submitExplanation) submitExplanation.textContent = 'この時点では送信されません。次の確認画面から送信します。';
-
-    const confirmText = dialog.querySelector('.confirm-dialog-header p');
-    if (confirmText) confirmText.textContent = '内容を確認後、「この内容で送信する」を押してください。';
-
-    const confirmSend = dialog.querySelector('[data-confirm-send]');
-    if (confirmSend) confirmSend.textContent = 'この内容で送信する';
   }
 
   function installDraftControls() {
@@ -266,6 +281,7 @@
   }
 
   function saveDraft() {
+    if (submitted) return; // Ignore a delayed input event after acknowledgement.
     const payload = {};
     [...form.elements].forEach((field) => {
       if (!field.name || field.type === 'hidden' || field.name === 'privacy' || field.disabled) return;
@@ -279,7 +295,7 @@
       return;
     }
 
-    localStorage.setItem(draftKey, JSON.stringify({ savedAt: Date.now(), values: payload }));
+    localStorage.setItem(draftKey, JSON.stringify({ savedAt: Date.now(), values: payload, context: JSON.stringify(source) }));
     updateDraftStatus('この端末に保存しました。');
   }
 
@@ -288,6 +304,13 @@
       const raw = localStorage.getItem(draftKey);
       if (!raw) return;
       const draft = JSON.parse(raw);
+      // A saved product draft must not seed another model, service or explicit handoff.
+      if (source.product || source.service || source.useCase || source.message || params.has('from_hikari')) {
+        if (draft.context !== JSON.stringify(source)) {
+          sessionStorage.removeItem(submissionKey);
+          return;
+        }
+      }
       Object.entries(draft.values || {}).forEach(([name, value]) => {
         const field = form.elements.namedItem(name);
         if (field && typeof value === 'string') field.value = value;
@@ -345,7 +368,33 @@
     if (useCaseField && source.useCase) useCaseField.value = source.useCase;
     if (messageField && source.message) messageField.value = source.message;
 
-    const config = sourceConfig[source.service] || sourceConfig[source.theme];
+    // An ordinary quote has no university service. Preserve the established
+    // wire category for intake; never infer an edition from the legacy catalog ID.
+    if (params.get('from_hikari') === '1' && categoryField) {
+      categoryField.value = '製品比較・選定';
+      const reset = document.createElement('button');
+      reset.type = 'button';
+      reset.textContent = '引き継いだ機種と用途を取り消す';
+      reset.addEventListener('click', () => {
+        productField.value = ''; useCaseField.value = ''; categoryField.value = '';
+        form.elements.namedItem('source_product').value = '';
+        if(prefillNotice) prefillNotice.hidden = true;
+        sessionStorage.removeItem('aa8-selected-task');
+        history.replaceState(null,'',location.pathname);
+        source.product='';source.useCase='';
+        saveDraft();reset.remove();productField.focus();
+      });
+      if (!form.querySelector('[data-handoff-clear]')) {
+        reset.dataset.handoffClear = 'true';
+        productField.closest('label').after(reset);
+      }
+    }
+    const plainQuote = !source.service && params.get('request_type') === 'quote';
+    const requestOption = categoryField?.querySelector('option[value="見積・大学購買"]');
+    if(requestOption) requestOption.textContent = source.service === 'university-procurement' ? '大学購買の見積依頼' : '見積依頼';
+    const config = plainQuote
+      ? { category: '見積・大学購買', label: 'お見積もり' }
+      : sourceConfig[source.service] || sourceConfig[source.theme];
     if (categoryField && config?.category) categoryField.value = config.category;
     // Product-only consultation links have no service code. Preselect a reversible
     // default without replacing an existing user-selected draft category.
@@ -357,7 +406,9 @@
       useCaseField.value = `${caseLabels[source.caseId] || source.caseId}を参考に、同様の条件整理を希望`;
     }
 
-    const labels = [source.product, source.maker, config?.label, caseLabels[source.caseId]].filter(Boolean);
+    const label = config?.label;
+    const maker = source.maker && !source.product.startsWith(source.maker + ' ') ? source.maker : '';
+    const labels = [source.product, maker, label, caseLabels[source.caseId]].filter(Boolean);
     if (labels.length && prefillNotice) {
       prefillNotice.hidden = false;
       prefillNotice.textContent = `前のページから「${labels.join('・')}」を引き継ぎました。内容は自由に変更できます。`;
@@ -396,7 +447,7 @@
   function renderSummary() {
     const values = new FormData(form);
     const rows = [
-      ['相談区分', values.get('category')],
+      ['相談区分', form.elements.namedItem('category')?.selectedOptions?.[0]?.textContent || values.get('category')],
       ['製品・メーカー', values.get('product') || '未定'],
       ['研究・業務用途', values.get('use_case')],
       ['大学・会社名', values.get('organization')],

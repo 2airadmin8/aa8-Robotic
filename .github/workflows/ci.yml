@@ -3,10 +3,7 @@ name: PR CI
 on:
   pull_request:
     branches: [main]
-  # Independent policy runs from trusted main, never candidate PR source.
-  pull_request_target:
     types: [opened, synchronize, reopened, edited, ready_for_review]
-    branches: [main]
   issue_comment:
     types: [created]
   # Trusted-main-only opt-in CEO issue READY intake, not a new workflow.
@@ -18,6 +15,18 @@ on:
     types: [vercel.deployment.ready]
   workflow_dispatch:
     inputs:
+      policy_pr:
+        description: 'Independent policy only: internal PR number'
+        type: string
+        required: false
+      policy_head:
+        description: 'Independent policy only: exact candidate HEAD'
+        type: string
+        required: false
+      policy_base:
+        description: 'Independent policy only: exact protected main SHA'
+        type: string
+        required: false
       autofix_pr:
         description: 'Original Draft PR number for verified AI retry'
         type: string
@@ -46,7 +55,7 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
 
 concurrency:
-  group: pr-ci-${{ github.event_name }}-${{ github.event.client_payload.id || github.event.pull_request.number || github.event.issue.number || github.ref }}
+  group: pr-ci-${{ github.event_name }}-${{ github.event.client_payload.id || github.event.pull_request.number || github.event.issue.number || inputs.policy_pr || github.ref }}
   # CEO comment events for one PR are serialized; no duplicate dispatch races.
   cancel-in-progress: ${{ github.event_name != 'issue_comment' && github.event_name != 'issues' && github.event_name != 'repository_dispatch' }}
 
@@ -99,37 +108,69 @@ jobs:
           # only the trusted entry cannot silently start arbitrary AI edits.
           echo 'READY_CLAIM_PREPARED_WRITER_HOLD: single issue lease recorded; no commit, no dispatch.' >> "$GITHUB_STEP_SUMMARY"
 
-  # POLICY-TRUSTED: BASE branch only, never untrusted candidate code.
-  # Require this status in branch protection after its first live execution.
+  # POLICY-TRUSTED: protected main only, never untrusted candidate code.
+  # Publish the existing required context to
+  # the validated PR commit. Its own job check must NOT share that context.
   policy-independent-gate:
-    if: ${{ github.event_name == 'pull_request_target' }}
+    name: Validate independent policy from main
+    if: >-
+      ${{ github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' &&
+          github.actor == '2airadmin8' && github.triggering_actor == '2airadmin8' &&
+          (inputs.policy_pr != '' || inputs.policy_head != '' || inputs.policy_base != '') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     permissions:
       contents: read
       pull-requests: read
+      statuses: write
     steps:
-      - name: Checkout approved main policy ONLY
+      - name: Checkout immutable trusted main only
         uses: actions/checkout@v6
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - name: Check live PR metadata, design documents and changed files
+      - name: Check live exact PR and publish its independent policy status
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           set -euo pipefail
-          python scripts/hp_governance_quality_gate.py audit
-          python -m unittest discover -s tests -p 'test_hp_governance_quality_gate.py' -q
-          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files?per_page=100" > /tmp/aa8_policy_changed_files.json
-          python scripts/hp_governance_quality_gate.py pr --event "$GITHUB_EVENT_PATH" --files /tmp/aa8_policy_changed_files.json
-          echo "Trusted main policy passed; technical QA and release approval remain separate." >> "$GITHUB_STEP_SUMMARY"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          pol=scripts/hp_governance_quality_gate.py
+          pol_dir="$(mktemp -d)"
+          trap 'rm -rf "$pol_dir"' EXIT
+          python "$pol" independent-target --event "$GITHUB_EVENT_PATH" \
+            --trigger "$GITHUB_EVENT_NAME" --trusted-sha "$GITHUB_SHA" \
+            --trusted-ref "$GITHUB_REF" --out "$pol_dir/target.json"
+          read -r pr head < <(python -c 'import json,sys;t=json.load(open(sys.argv[1]));print(t["number"],t["head"])' "$pol_dir/target.json")
+          endpoint="repos/$GITHUB_REPOSITORY/pulls/$pr"
+          gh api "$endpoint" > "$pol_dir/pr.json"
+          python "$pol" independent-bind --target "$pol_dir/target.json" --live-pr "$pol_dir/pr.json"
+
+          publish_policy_status() {
+            gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$head" \
+              -f state="$1" -f context=policy-independent-gate \
+              -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+              -f description="$2" --silent
+          }
+          publish_policy_status pending 'Trusted main policy check running'
+          result=failure
+          if python "$pol" audit &&
+             python -m unittest discover -s tests -p 'test_hp_governance_quality_gate.py' -q &&
+             gh api --paginate --slurp "$endpoint/files?per_page=100" > "$pol_dir/files.json" &&
+             python "$pol" independent-check --target "$pol_dir/target.json" \
+               --live-pr "$pol_dir/pr.json" --files "$pol_dir/files.json"; then
+            result=success
+          fi
+          gh api "$endpoint" > "$pol_dir/latest.json"
+          python "$pol" independent-bind --target "$pol_dir/target.json" \
+            --live-pr "$pol_dir/latest.json" --prior-pr "$pol_dir/pr.json"
+          publish_policy_status "$result" 'Independent policy on trusted main; not release approval'
+          test "$result" = success
 
   # Trusted default-branch router; never check out untrusted PR code with a write token.
   feedback-router:
@@ -345,7 +386,10 @@ jobs:
           echo 'Verified exact SHA manifest vs actual deployed files; not CEO or Production approval.' >> "$GITHUB_STEP_SUMMARY"
 
   build-and-verify:
-    if: ${{ github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' }}
+    if: >-
+      ${{ github.event_name == 'pull_request' ||
+          (github.event_name == 'workflow_dispatch' &&
+           inputs.policy_pr == '' && inputs.policy_head == '' && inputs.policy_base == '') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     permissions:

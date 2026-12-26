@@ -176,8 +176,11 @@
               <p class="use-labels">${useLabels.join('・')}</p>
               ${note}
               <div class="product-card-actions">
-                <a class="product-link" href="${item.detailPage}" aria-label="${item.name}の製品詳細を見る">詳細を見る →</a>
-                <a class="product-consult-link" href="contact.html?product=${encodeURIComponent(item.name)}">研究用途を相談</a>
+                <a class="product-link" href="${item.detailPage}" aria-label="${item.name}の製品詳細を見る">詳細を見る${item.inquirySection ? '' : ' →'}</a>
+                ${item.inquirySection === 'contact-product'
+                  ? `<a class="product-consult-link" href="${item.detailPage}#contact-product">見積もり・導入相談</a>`
+                  : `<a class="product-consult-link" href="contact.html?product=${encodeURIComponent(item.name)}">研究用途を相談</a>`}
+
               </div>
             </div>
           </article>
@@ -502,4 +505,56 @@
     ];
     return lines.join('\n');
   }
+})();
+
+if (new URLSearchParams(location.search).get('compare') === 'unitree-g1-d,agibot-g2') {
+  const panel = document.getElementById('research-pair');
+  if (panel) { panel.hidden = false; panel.scrollIntoView(); }
+}
+
+// TOP V1.3 R3. Use the same paths that the catalog renders.
+(() => {
+  const home=document.querySelector('main.r3');
+  if (!home) return;
+  const tabs=[...home.querySelectorAll('.r-tabs button')];
+  function choose(tab) {
+    for(const t of tabs) {
+      t.setAttribute('aria-pressed',String(t===tab));
+      document.getElementById(t.getAttribute('aria-controls')).hidden=t!==tab;
+    }
+  }
+  for(const t of tabs) t.onclick=()=>choose(t);
+  choose(tabs[location.hash==='#cost-g1d'?1:0]);
+  const modal=home.querySelector('.r-screen');
+  const video=modal.querySelector('video');
+  for(const button of home.querySelectorAll('[data-clip]')) {
+    button.addEventListener('click',()=>{
+      video.src='assets/img/products/unitree/go2/film/'+button.dataset.clip+'.mp4';
+      video.muted=true;
+      modal.querySelector('p').textContent=button.getAttribute('aria-label').replace('の動画を再生','')+'　／　Unitree Go2';
+      modal.showModal();
+      video.play().catch(()=>{ if(video.error) modal.querySelector('p').textContent='再生できませんでした。Go2 の製品ページからご確認ください。'; });
+    });
+  }
+  modal.onclose=()=>{video.pause();video.removeAttribute('src');video.load()};
+  const search=home.querySelector('#r-search'),results=home.querySelector('#r-results');
+  const simplify=v=>v.normalize('NFKC').toLowerCase().replace(/(unitree|agibot|[\s‐ｰ–ー-])/g,'').replaceAll('plus','+');
+  search.onsubmit=async e=>{
+    e.preventDefault();
+    const key=simplify(search.elements.model.value);
+    const cards=Array.from(home.querySelectorAll('.home-product-grid article')).map(card=>({name:card.querySelector('h3').textContent,detailPage:card.querySelector('.product-link').getAttribute('href')}));
+    let catalog=cards;
+    if(!cards.some(x=>simplify(x.name)===key)){
+      try{catalog=(await (await fetch('data/products.json')).json()).products.filter(x=>x.visibility==='public');}catch{}
+    }
+    const exact=catalog.find(x=>simplify(x.name)===key);
+    if(exact){location.href=exact.detailPage;return;}
+    const matches=catalog.filter(x=>key&&simplify(x.name).includes(key));
+    results.hidden=false;
+    results.replaceChildren(document.createTextNode(matches.length?'候補　':key?'該当する型番がありません。':'型番を入力してください。'));
+    for(const row of [...matches,{name:'製品一覧に戻る',detailPage:'products.html'},{name:'担当者に相談する',detailPage:'contact.html'}]){
+      const link=document.createElement('a');link.href=row.detailPage;link.textContent=row.name+' →';results.append(link);
+    }
+  };
+  search.oninput=()=>{results.hidden=true};
 })();

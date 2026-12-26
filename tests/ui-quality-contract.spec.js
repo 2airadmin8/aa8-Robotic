@@ -119,7 +119,7 @@ for(const width of contract.mandatoryViewports){
      if(item.category==='home'){
       expect(m.homeBackgrounds.every(bg=>bg===expectedBg),'home must use mother-site white').toBe(true);
       const cards=page.locator('.home-product-grid .research-product-card');
-      await expect(cards,'home must show 3 SSOT cards').toHaveCount(3);
+      await expect(cards,'home must show 4 SSOT cards').toHaveCount(4);
       const badges=await page.evaluate(collectBadges);
       expect(badges.map(x=>x.id),'unexpected homepage models').toEqual(contract.makerBadges.cardIds);
       expect(badges.map(x=>x.maker),'wrong maker').toEqual(contract.makerBadges.expectedMakers);
@@ -144,6 +144,7 @@ for(const width of contract.mandatoryViewports){
       if(width<=640){
        expect(buttonBounds.every(x=>x.h>=contract.mobileHeroMinCtaHeightPx),'mobile hero CTA too small').toBe(true);
       }
+      if(width>640) expect(buttonBounds.every(x=>x.h>=contract.desktopHeroMinCtaHeightPx)).toBe(true);
       const caseCTA=page.locator('main .case-feature .text-link');
       await expect(caseCTA).toBeVisible();
       const cr=await caseCTA.evaluate(e=>({foreground:getComputedStyle(e).color,background:getComputedStyle(e).backgroundColor}));
@@ -185,7 +186,7 @@ for(const width of contract.mandatoryViewports){
 test('QG-V1 negative probe detects intentional SP maker collision',async({page})=>{
  await page.setViewportSize({width:390,height:900});
  await page.goto(rootUrl+'/index.html',{waitUntil:'networkidle'});
- await expect(page.locator('.home-product-grid .research-product-card')).toHaveCount(3);
+ await expect(page.locator('.home-product-grid .research-product-card')).toHaveCount(4);
  const before=await page.evaluate(collectBadges);
  expect(before.every(x=>x.overlappingArea<=contract.makerBadges.maxOverlapAreaPx2)).toBe(true);
  await page.addStyleTag({content:

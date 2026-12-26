@@ -19,6 +19,7 @@ HOME_PAGE_PATHS = frozenset({
     "index.html",
     "assets/css/home-hero.css",
     "assets/css/hero-lineup.css",
+    "assets/img/top/agility.jpg", "assets/img/top/lidar.jpg", "assets/img/top/terrain.jpg",
     "assets/img/robot-category-lineup.svg",
     "tests/hub-pages-visual.spec.js",
 })
@@ -27,6 +28,12 @@ SHARED_UI_PATHS = frozenset({
     "assets/js/product-cards-v2.js",
     "assets/css/main-site-experience.css",
     "assets/js/seo.js",
+    "assets/css/hikari-v2.css", "assets/js/hikari-top.js",
+    "assets/js/contact-v2.js", "contact.html", "contact-thanks.html",
+    "scripts/prerender_product_cards.py", "tests/hp-shared-governance.spec.js",
+    "guides/unitree-g1-d-price.html", "guides/unitree-go2-price.html",
+    "support/robot-introduction-cost.html", "use-cases/inspection-patrol.html",
+    "use-cases/research-education.html",
     "assets/css/corporate-header.css",
     "tests/ui-quality-contract.spec.js",
 })
@@ -88,6 +95,7 @@ def discover(root, paths):
     # Shared CSS/header/footer changes fan out across EVERY public Product
     # Master page, not merely the one from a CEO screenshot.
     contract_file = root / "docs/governance/hp-ui-quality-contract-v1.json"
+    r3_routes = {}
     if scope in ("UI_SHARED", "HOME_PAGE", "GLOBAL_FACTORY"):
         check(contract_file.is_file(), "UI_QUALITY_CONTRACT_MISSING")
         quality = json.loads(contract_file.read_text(encoding="utf8"))
@@ -95,6 +103,12 @@ def discover(root, paths):
               "UI_QUALITY_CONTRACT_INVALID")
         check(len(quality.get("pageMatrix", [])) >= 10 and quality.get("rules"),
               "UI_QUALITY_RULES_INCOMPLETE")
+        r3_routes = quality.get("r3Routes", {})
+        required = {f"S{i:03}" for i in range(1, 88)} | {"N01", "N02", "N03", "N05", "N06"}
+        check(set(r3_routes) == required and len(set(r3_routes.values())) == 92 and
+              r3_routes["S001"] == "/" and r3_routes["S087"] == "/index.html" and
+              all(re.fullmatch(r"/(?:[A-Za-z0-9_/-]+[.]html)?", path) and "//" not in path
+                  for path in r3_routes.values()), "R3_REGRESSION_MATRIX_INVALID")
         hubs = [item["path"] for item in quality["pageMatrix"]]
         if scope == "HOME_PAGE":
             affected_pages = ["index.html", "products.html"]
@@ -142,6 +156,8 @@ def discover(root, paths):
             "work_scope": scope, "pilot_fact_quality": facts,
             "quality_contract": "docs/governance/hp-ui-quality-contract-v1.json",
             "quality_rule_ids": quality_rule_ids,
+            "r3_regression_required": bool(r3_routes),
+            "r3_regression_paths": r3_routes,
             "affected_pages": affected_pages,
             "affected_page_count": len(affected_pages),
             "home_ui_regression_required": home_change or shared_ui_change,

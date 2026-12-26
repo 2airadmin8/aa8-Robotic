@@ -103,7 +103,7 @@
   outline-offset: 3px;
 }
 
-@media (max-width:1240px) and (min-width:981px) {
+@media (max-width:1240px) and (min-width:1024px) {
   .site-header[data-shared-layout="header"] .header-inner {
     width: min(100% - 40px,1180px);
     grid-template-columns: 164px minmax(0,1fr);
@@ -120,7 +120,7 @@
   .site-header[data-shared-layout="header"] .nav-cta { padding-inline: 11px; }
 }
 
-@media (max-width:980px) {
+@media (max-width:1023px) {
   .site-header[data-shared-layout="header"] {
     overflow: visible !important;
     backdrop-filter: none;
@@ -194,7 +194,7 @@
 }
 
 /* 最終PCヘッダー規則：旧main-site-experience.cssの!important上書きを無効化 */
-@media (min-width:981px) {
+@media (min-width:1024px) {
   body > .site-header[data-shared-layout="header"] > .header-inner,
   .site-header[data-shared-layout="header"] .header-inner {
     display: grid !important;
@@ -350,8 +350,8 @@ body.aa8-corporate-menu-open { overflow: hidden; }
     gap: 12px !important;
   }
   body.aa8-corporate-v1 .site-header[data-shared-layout="header"] .brand {
-    width: 190px !important; height: 38px !important;
-    flex: 0 0 190px !important;
+    width: clamp(128px, 41vw, 174px) !important; height: 38px !important;
+    flex: 0 1 clamp(128px, 41vw, 174px) !important;
   }
   body.aa8-corporate-v1 .site-header[data-shared-layout="header"] .menu {
     display: inline-flex !important;
@@ -625,4 +625,43 @@ body.aa8-corporate-menu-open { overflow: hidden; }
   .footer[data-shared-layout="footer"] .footer-utility-links a { font-size:12.5px; line-height:1.55; }
   .footer[data-shared-layout="footer"] .footer-utility-links a::after { display:none !important; }
   .footer[data-shared-layout="footer"] .footer-bottom small { font-size:12px; line-height:1.55; }
+}
+
+/* Keep both mobile controls inside the Go2 header at 320px. */
+@media (max-width: 359px) {
+  body.aa8-corporate-v1:has(> main.selection) .site-header[data-shared-layout="header"] .brand {
+    width: 154px !important;
+    flex-basis: 154px !important;
+    height: 32px !important;
+  }
+}
+
+/* V1.3 R3. Common utility navigation has one source on every page. */
+.site-header[data-shared-layout] .header-inner {position:relative}
+.site-header[data-shared-layout] .aa8-utility {display:flex;align-items:center;gap:24px;position:absolute;right:0;top:0;z-index:2}
+.site-header[data-shared-layout] .aa8-utility a {font-size:13px;font-weight:600;line-height:28px;color:#333;text-decoration:none}
+.site-header[data-shared-layout] .aa8-utility a:hover {text-decoration:underline}
+body .site-header[data-shared-layout=header] .nav > a.nav-cta {background:#0069b5;color:white}
+@media(min-width:1024px){
+ body.aa8-corporate-v1 .site-header[data-shared-layout=header] .header-inner{min-height:96px;padding-top:18px}
+ body .site-header[data-shared-layout=header] .nav{gap:clamp(12px,2.3vw,42px)}
+ body .site-header[data-shared-layout=header] .nav > a:not(.nav-cta){font-size:clamp(12px,1.13vw,16px);padding-inline:0}
+}
+@media(max-width:1023px){
+ .site-header[data-shared-layout] .aa8-utility{position:static;margin-left:auto;margin-right:6px}
+ .site-header[data-shared-layout] .aa8-utility a {font-size:12px;line-height:44px;white-space:nowrap}
+ .site-header[data-shared-layout] .aa8-utility a+a{display:none}
+}
+@media(max-width:375px){.site-header[data-shared-layout] .aa8-utility a{font-size:11px}}
+
+@media(max-width:1023px){
+ body.aa8-corporate-v1 .site-header[data-shared-layout="header"] button.menu{font-size:0;min-width:44px;width:44px;padding:0;gap:0;overflow:visible}
+ body.aa8-corporate-v1 .site-header[data-shared-layout="header"] .header-inner{gap:5px!important}
+ .site-header[data-shared-layout] .aa8-utility{margin-right:0}
+}
+body:has(.r3) .footer[data-shared-layout=footer]{background:#fff;border-top:1px solid #d6d9dc}
+body:has(.r3) .footer[data-shared-layout=footer] .footer-shell{box-shadow:none;border:0;border-radius:0}
+@media(max-width:640px){
+ body:has(.r3) .footer[data-shared-layout] .footer-links{display:grid;grid-template-columns:1fr 1fr;text-align:left}
+ body:has(.r3) .footer[data-shared-layout] .footer-company-intro{display:none}
 }

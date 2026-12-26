@@ -45,7 +45,7 @@ class QualityContractTests(unittest.TestCase):
         rules=c["rules"]
         self.assertEqual([r["id"] for r in rules],["QG-%02d"%i for i in range(1,9)])
         self.assertEqual(c["maxAutoRepair"],3)
-        self.assertEqual(c["mobileHeroMinCtaHeightPx"],44)
+        self.assertEqual(c["mobileHeroMinCtaHeightPx"],54)
         self.assertGreaterEqual(c["caseCtaMinContrast"],4.5)
         self.assertEqual(c["maxHorizontalOverflowPx"],1)
 
@@ -53,12 +53,13 @@ class QualityContractTests(unittest.TestCase):
         c=self.contract
         names=c["makerBadges"]["cardIds"]
         actual=c["makerBadges"]["expectedMakers"]
-        self.assertEqual(len(names),3)
-        self.assertEqual(len(set(names)),3)
+        self.assertEqual(names,["unitree-g1-d","unitree-go2-edu","agibot-g2","agibot-x2-edu"])
+        self.assertEqual(c["topPrice"],"個別見積り")
+        self.assertEqual(len(set(names)),4)
         master=json.loads((ROOT/"data/products.json").read_text("utf-8"))
         found={p["id"]:p for p in master["products"]}
         self.assertTrue(set(names)<=set(found))
-        self.assertEqual(actual,["Unitree","AgiBot","Unitree"])
+        self.assertEqual(actual,["Unitree","Unitree","AgiBot","AgiBot"])
 
     def test_shared_ui_changes_cannot_silently_skip_independent_qa(self):
         tests=["assets/css/product-cards-v2.css","assets/js/product-cards-v2.js",

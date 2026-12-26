@@ -2,6 +2,10 @@
 """Verify generated HTML references shared assets with current content hashes."""
 from __future__ import annotations
 
+if __package__:
+    from .apply_site_assets import PAGE_ASSETS
+else:
+    from apply_site_assets import PAGE_ASSETS
 import hashlib
 import re
 from html.parser import HTMLParser
@@ -27,6 +31,7 @@ class StylesheetLinks(HTMLParser):
         super().__init__()
         self.in_head = False
         self.base_href = False
+        self.scripts = []
         self.inert: list[str] = []
         self.active: list[tuple[str, bool]] = []
 
@@ -42,6 +47,10 @@ class StylesheetLinks(HTMLParser):
             self.in_head = False
         elif tag == "base" and any(name == "href" for name, _ in attrs):
             self.base_href = True
+        elif tag == "script":
+            a = dict(attrs)
+            if len(a) == len(attrs) and "src" in a and (a.get("type") or "").lower() in ("", "text/javascript", "application/javascript", "module"):
+                self.scripts.append(a["src"] or "")
         elif tag == "link":
             fields = dict(attrs)
             if len(fields) != len(attrs) or "disabled" in fields:
@@ -103,7 +112,9 @@ def main() -> int:
             errors.append(f"base href is not allowed with generated relative references: {relative}")
         page_url = f"{SITE_ORIGIN}/{quote(relative.as_posix())}"
         prefix = "../" * (len(relative.parents) - 1)
-        for asset, version in expected.items():
+        targets = dict(expected)
+        targets.update((a, digest(a)) for a in PAGE_ASSETS.get(relative.as_posix(), ()))
+        for asset, version in targets.items():
             if asset.endswith(".css"):
                 href = f"{prefix}{asset}?v={version}"
                 count = links.active.count((href, True))
@@ -114,11 +125,9 @@ def main() -> int:
                         f"found {count} canonical and {total} references to its path: {relative}"
                     )
                 continue
-            name = re.escape(Path(asset).name)
-            pattern = re.compile(rf'{name}\?v={version}(?=["\'])')
-            if not pattern.search(text):
-                errors.append(f"stale or missing fingerprint for {asset}: {relative}")
-
+            wanted = f"{prefix}{asset}?v={version}"
+            if [u for u in links.scripts if same_asset_path(u, page_url, asset)] != [wanted]:
+                errors.append(f"stale, duplicate or missing fingerprint for {asset}: {relative}")
     if errors:
         for error in errors:
             print(f"ERROR: {error}")
