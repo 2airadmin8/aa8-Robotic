@@ -460,3 +460,14 @@ body:has(.product-page-hero) .research-product-card:is(#unitree-g1-d,#unitree-g1
 
 .r3 .home-product-grid .product-body h3 a{color:inherit;text-decoration:none;font:inherit}
 .r3 .home-product-grid .product-body .product-summary{overflow-wrap:anywhere;word-break:normal;max-width:100%;width:100%;display:block;overflow:visible;-webkit-line-clamp:unset}
+
+/* S002 | product choices stay explicit, including the fourth candidate. */
+.catalog-no-results:not([hidden]) { margin: 1rem 0; padding: 1rem; background: #fff; border-left: 3px solid #da5916; }
+.catalog-no-results .filter-button { min-height: 44px; margin: .5rem 1rem .5rem 0; }
+.catalog-replace { width: min(28rem, 92vw); max-height: 90dvh; padding: clamp(16px, 4vw, 28px); background:#fff; color:#182432; border: 0; border-radius: 12px; }
+.catalog-replace::backdrop { background: rgb(14 22 30 / 55%); }
+.catalog-replace h2 { font-size: 1.2rem; line-height: 1.5; }
+.catalog-replace p { margin: .8rem 0 1rem; font-size: .95rem; }
+.catalog-replace button { min-height: 44px; display: block; margin-top: .5rem; padding: .65rem; width: 100%; cursor: pointer; color: inherit; background: white; font: inherit; border: 1px solid #677584; border-radius: 6px; }
+.catalog-replace button:last-child { background: #182432; color: white; }
+.catalog-replace button:focus-visible { outline: 3px solid #da5916; outline-offset: 2px; }

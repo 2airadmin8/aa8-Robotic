@@ -68,7 +68,7 @@
       const checkbox = label.querySelector('input');
       checkbox.checked = selected.has(product.id);
       card.classList.toggle('is-compare-selected', checkbox.checked);
-      checkbox.addEventListener('change', () => toggleProduct(product.id, checkbox, card));
+      checkbox.addEventListener('change', () => toggleProduct(product.id, checkbox));
 
       const body = card.querySelector('.product-body');
       body?.insertBefore(label, body.querySelector('.product-card-actions'));
@@ -78,21 +78,65 @@
     openFromUrlWhenRequested();
   }
 
-  function toggleProduct(productId, checkbox, card) {
+  function toggleProduct(productId, checkbox) {
     if (checkbox.checked && selected.size >= 3) {
       checkbox.checked = false;
-      showLimitMessage('比較できる製品は3件までです。');
+      chooseReplacement(productId, checkbox);
       return;
     }
 
     if (checkbox.checked) selected.add(productId);
     else selected.delete(productId);
 
-    card.classList.toggle('is-compare-selected', checkbox.checked);
     updateInterface();
   }
 
+  function chooseReplacement(next, trigger) {
+    const candidate = products.find(item => item.id === next);
+    if (!candidate || typeof dialog.showModal !== 'function') {
+      showLimitMessage('3製品を選択中です。入れ替える製品のチェックを外してください。');
+      return;
+    }
+    const chooser = document.createElement('dialog');
+    chooser.className = 'catalog-replace';
+    chooser.setAttribute('aria-labelledby', 'replace-title');
+    chooser.innerHTML = '<h2 id="replace-title">どの製品と入れ替えますか？</h2><p></p>';
+    chooser.querySelector('p').textContent = candidate.name + ' を比較に追加します。比較できるのは3製品までです。';
+    for (const item of getSelectedProducts()) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.replaceId = item.id;
+      button.textContent = item.name + ' と入れ替える';
+      button.addEventListener('click', () => {
+        const ids = Array.from(selected, id => id === item.id ? next : id);
+        selected.clear();
+        ids.forEach(id => selected.add(id));
+        updateInterface();
+        chooser.close();
+      });
+      chooser.append(button);
+    }
+    const cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.textContent = 'キャンセル';
+    cancel.autofocus = true;
+    cancel.addEventListener('click', () => chooser.close());
+    chooser.append(cancel);
+    chooser.addEventListener('close', () => {
+      chooser.remove();
+      trigger.focus({preventScroll: true});
+    }, {once: true});
+    document.body.append(chooser);
+    chooser.showModal();
+  }
+
   function updateInterface() {
+    const pair = document.getElementById('research-pair');
+    if (pair) pair.hidden = !(selected.size === 2 && selected.has('unitree-g1-d') && selected.has('agibot-g2'));
+    productRoot.querySelectorAll('[data-compare-checkbox]').forEach(input => {
+      input.checked = selected.has(input.value);
+      input.closest('.research-product-card')?.classList.toggle('is-compare-selected', input.checked);
+    });
     const selectedProducts = getSelectedProducts();
     compareBar.classList.toggle('is-visible', selectedProducts.length > 0);
     compareBar.setAttribute('aria-hidden', String(selectedProducts.length === 0));
@@ -245,10 +289,6 @@
 
   function clearSelection() {
     selected.clear();
-    productRoot.querySelectorAll('[data-compare-checkbox]').forEach((checkbox) => {
-      checkbox.checked = false;
-      checkbox.closest('.research-product-card')?.classList.remove('is-compare-selected');
-    });
     updateInterface();
     dialog.close();
   }
@@ -256,8 +296,9 @@
   function restoreSelectionFromUrl() {
     const ids = query.get('compare');
     if (!ids) return;
-    ids.split(',').slice(0, 3).forEach((id) => {
-      if (products.some((item) => item.id === id)) selected.add(id);
+    const excluded = (productRoot.dataset.excludeProducts || '').split(/[\s,]+/);
+    ids.split(',').forEach((id) => {
+      if (selected.size < 3 && !excluded.includes(id) && products.some(item => item.id === id)) selected.add(id);
     });
   }
 

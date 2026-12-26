@@ -202,7 +202,18 @@
     productRoot.dataset.filterReady = 'true';
 
     const query = new URLSearchParams(window.location.search);
-    const maker = query.get('maker') || 'all';
+    let maker = query.get('maker') || 'all';
+    const filters = filterButtons[0].closest('.product-filter');
+    const empty = document.createElement('div');
+    empty.className = 'catalog-no-results';
+    empty.hidden = true;
+    empty.innerHTML = '<p role="status">条件に合う製品が見つかりません。メーカーやカテゴリを変えてお試しください。</p>'
+      + '<button type="button" class="filter-button" data-reset-catalog>条件をすべて解除</button> '
+      + '<a href="contact.html?service=multi-brand-comparison">製品を指定せずに相談する</a>';
+    const makers = document.createElement('a');
+    makers.href = 'manufacturers.html';
+    makers.textContent = 'メーカーから探す';
+    filters?.after(makers, empty);
     const requestedFilter = query.get('filter') || 'all';
     const availableFilters = filterButtons.map((button) => button.dataset.productFilter);
     const initialFilter = availableFilters.includes(requestedFilter) ? requestedFilter : 'all';
@@ -210,6 +221,7 @@
     const applyFilter = (selectedGroup, shouldTrack = false) => {
       filterButtons.forEach((button) => {
         button.classList.toggle('is-active', button.dataset.productFilter === selectedGroup);
+        button.setAttribute('aria-pressed', String(button.dataset.productFilter === selectedGroup));
       });
 
       productRoot.querySelectorAll('[data-product-groups]').forEach((card) => {
@@ -220,6 +232,11 @@
       });
 
       const url = new URL(window.location.href);
+      const count = productRoot.querySelectorAll('[data-product-groups]:not([hidden])').length;
+      empty.hidden = count !== 0;
+      const summary = document.querySelector('.product-list-summary strong');
+      if (summary) summary.textContent = count + '製品を比較';
+      if (maker === 'all') url.searchParams.delete('maker');
       if (selectedGroup === 'all') url.searchParams.delete('filter');
       else url.searchParams.set('filter', selectedGroup);
       window.history.replaceState({}, '', url);
@@ -233,6 +250,11 @@
       button.addEventListener('click', () => applyFilter(button.dataset.productFilter, true));
     });
 
+    empty.querySelector('button').addEventListener('click', () => {
+      maker = 'all';
+      applyFilter('all', true);
+      filterButtons.find(button => button.dataset.productFilter === 'all')?.focus();
+    });
     applyFilter(initialFilter);
   }
 

@@ -23,6 +23,8 @@ ASSETS = {
 
 # Preserve the declared cascade. Never silently restore a missing TOP stylesheet.
 PAGE_ASSETS = {
+    "products.html": ("assets/css/product-cards-v2.css", "assets/js/site.js",
+                      "assets/js/product-compare.js"),
     "index.html": ("assets/css/home-hero.css",
                    "assets/css/product-cards-v2.css", "assets/css/hikari-v2.css",
                    "assets/js/hikari-top.js", "assets/js/product-cards-v2.js", "assets/js/site.js"),
