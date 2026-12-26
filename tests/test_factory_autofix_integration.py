@@ -57,6 +57,53 @@ class TestIsolatedAutofixGit(unittest.TestCase):
                actor='2airadmin8',scope='PRODUCT',repo='2airadmin8/aa8-Robotic',
                history=git(root,'log','-n','30','--format=%B'))
    self.assertEqual(p['attempt'],2)
+ def test_r3_css_repair_resubmission_and_restart_on_isolated_origin(self):
+  from factory_gate_router import READY_DRAFTS
+  branch=READY_DRAFTS[203]
+  path="assets/css/home-hero.css"
+  good=(ROOT/path).read_bytes().replace(b"\r\n",b"\n")
+  token=b"padding-inline-end:64px;column-gap:8px"
+  self.assertEqual(good.count(token),1)
+  with tempfile.TemporaryDirectory() as tmp:
+   origin=Path(tmp)/"origin.git"
+   root=Path(tmp)/"checkout"
+   git(tmp,"init","-q","--bare",str(origin))
+   git(tmp,"init","-q","-b",branch,str(root))
+   git(root,"config","core.autocrlf","false")
+   git(root,"config","user.name","AA8-QA")
+   git(root,"config","user.email","qa@example.invalid")
+   git(root,"remote","add","origin",str(origin))
+   src=root/path
+   src.parent.mkdir(parents=True)
+   src.write_bytes(good.replace(token,b"padding-inline-end:0;column-gap:8px"))
+   git(root,"add","--",path)
+   git(root,"commit","-qm","isolated R3 failing CSS fixture")
+   git(root,"push","-q","origin","HEAD:refs/heads/"+branch)
+   before=git(root,"rev-parse","HEAD")
+   self.assertNotIn(token,src.read_bytes())
+   request=preflight(pr=203,sha=before,branch=branch,actor="github-actions[bot]",
+                     scope="UI_SHARED",history="",repo="2airadmin8/aa8-Robotic")
+   src.write_bytes(good)
+   patch=subprocess.check_output(["git","-C",str(root),"diff","--no-ext-diff","--",path])
+   self.assertEqual(validate_patch(patch,scope=request["scope"])["files"],[path])
+   git(root,"restore","--",path)
+   (Path(tmp)/"fix.patch").write_bytes(patch)
+   git(root,"apply","--check",str(Path(tmp)/"fix.patch"))
+   git(root,"apply","--index",str(Path(tmp)/"fix.patch"))
+   self.assertEqual(src.read_bytes(),good)
+   git(root,"diff","--cached","--check")
+   git(root,"commit","-qm","isolated R3 repair","-m","AA8-AUTOFIX-ATTEMPT: 1")
+   self.assertEqual(git(origin,"rev-parse","refs/heads/"+branch),before)
+   git(root,"push","-q","origin","HEAD:refs/heads/"+branch)
+   # Lose the original checkout. Resume using only the remote ref and trailers.
+   resume=Path(tmp)/"resume"
+   git(tmp,"-c","core.autocrlf=false","clone","-q","--no-local","-b",branch,str(origin),str(resume))
+   self.assertEqual(git(resume,"rev-parse","HEAD^"),before)
+   self.assertEqual((resume/path).read_bytes(),good)
+   self.assertEqual(attempt_count(git(resume,"log","--format=%B")),1)
+   self.assertEqual(git(resume,"rev-list","--count",before+"..HEAD"),"1")
+   with self.assertRaises(ValueError):
+    attempt_count("AA8-AUTOFIX-ATTEMPT: 1\nAA8-AUTOFIX-ATTEMPT: 1")
  def test_malicious_pages_patch_is_blocked(self):
   bad=(b'diff --git a/.github/workflows/pages.yml b/.github/workflows/pages.yml\n'
        b'--- a/.github/workflows/pages.yml\n+++ b/.github/workflows/pages.yml\n'

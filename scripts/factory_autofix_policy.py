@@ -38,7 +38,7 @@ def attempt_count(log_messages:str)->int:
     # Sum explicit repair commit trailers in the PR history; no silent retry reset.
     numbers=[int(x) for x in TRAILER_RE.findall(log_messages)]
     check(not numbers or all(1<=n<=MAX_ATTEMPTS for n in numbers),"Malformed or over-limit repair marker")
-    check(numbers == sorted(numbers,reverse=True),"Non-monotonic repair history") if len(numbers)>1 else None
+    check(numbers == sorted(set(numbers),reverse=True),"Non-monotonic repair history")
     return max(numbers,default=0)
 
 def preflight(*,pr:int,sha:str,branch:str,actor:str,scope:str,history:str,repo:str)->dict:

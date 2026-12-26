@@ -257,6 +257,54 @@ class TrustedReadyLeaseTests(unittest.TestCase):
     live={**self.event["issue"],"labels":[{"name":"READY"}],**changes}
     with self.assertRaisesRegex(ValueError,"live body/state/label"):
      ready_preflight(self.event,self.pr,[],1212001,self.now,live)
+ def test_r3_next_issue_requires_independent_receipt_and_non_replayed_live_scope(self):
+  from factory_gate_router import next_ready, READY_DRAFTS
+  from datetime import timedelta
+  self.pr.update(number=203)
+  self.pr["head"].update(ref=READY_DRAFTS[203])
+  issue=self.event["issue"]
+  issue.update(number=160,labels=[{"name":"READY"}],updated_at="2026-11-22T11:00:00Z",
+    body=("<!-- AA8-HP-READY-V1\npr=203\nhead="+self.sha+"\nowner=AA8-N-018\n"
+          "task=HP-CTA-160\npaths=tests/test_product_factory.py\n-->").replace("\n","\r\n"))
+  label=dict(event="labeled",actor=self.event["sender"],created_at=issue["updated_at"],label={"name":"READY"})
+  receipt=dict(pr=203,head=self.sha,run="123",state="TECHNICAL_QA_VERIFIED",release="HOLD",
+    jobs=["build-and-verify","separate-technical-qa"],widths=[1440,390,360],checks_per_job=276,
+    tracking=dict(governance=129,issue=200,W09="HOLD",writer=False,to="W08",next="HUMAN_REVIEW",**{"from":"W07"}))
+  def scan(rows=[issue],events=[label],leases=[],proof=receipt):
+   return next_ready(proof,self.pr,rows,events,leases,123,self.now)
+  self.assertEqual(scan([])["state"],"WAIT_READY")
+  self.assertEqual(scan([dict(issue,number=200)])["state"],"WAIT_READY")
+  self.assertEqual(scan()["next_issue"],160)
+  self.assertFalse(scan()["claimed"])
+  self.assertEqual(scan(events=[])["state"],"HOLD_REFRESH_READY")
+  self.assertEqual(scan(events=[label,dict(label,event="unlabeled")])["state"],"HOLD_REFRESH_READY")
+  self.assertEqual(scan(events=[dict(label,actor={"id":1})])["state"],"HOLD_INVALID_SCOPE")
+  self.assertEqual(scan([dict(issue,body=issue["body"].replace(self.sha,"9"*40))])["state"],"HOLD_INVALID_SCOPE")
+  for change in [dict(run="124"),dict(jobs=["build-and-verify"]),dict(head="b"*40),
+                 dict(state="HANDOFF_ACCEPTED"),dict(checks_per_job=275),dict(release="GO")]:
+   with self.assertRaises(ValueError):scan(proof=dict(receipt,**change))
+  proposal=self.claim()
+  self.assertTrue(proposal["verify_only"])
+  self.assertFalse(proposal["auto_commit"])
+  marker=proposal["lease_marker"]
+  self.assertEqual(scan(leases=[dict(body=marker.replace("issue=160","issue=200"))])["state"],"READY_LEASE_HELD")
+  self.now+=timedelta(hours=2)
+  self.assertEqual(scan(leases=[dict(body=marker)])["state"],"READY_ALREADY_CLAIMED")
+  issue["body"]=issue["body"].replace("tests/test_product_factory.py","assets/css/site.css")
+  with self.assertRaises(ValueError):self.claim()
+ def test_r3_trusted_claim_checks_latest_ci_and_fresh_job_attempt(self):
+  from factory_gate_router import completed_r3_run,READY_DRAFTS
+  run=dict(head_sha=self.sha,head_branch=READY_DRAFTS[203],event="pull_request",id=123,
+           path=".github/workflows/ci.yml",head_repository=self.pr["head"]["repo"],
+           pull_requests=[{"number":203}],status="completed",conclusion="success",run_attempt=1)
+  jobs=[dict(run_id=123,run_attempt=1,head_sha=self.sha,status="completed",conclusion="success",
+             name=name,steps=[dict(name="Recheck live R3 queue after independent QA (read only)",
+                                   conclusion="success")]) for name in ["build-and-verify","separate-technical-qa"]]
+  self.assertEqual(completed_r3_run(self.sha,[run],jobs),123)
+  for more,bad in [([dict(run,id=124,conclusion="failure")],jobs),
+                   ([],jobs[:1]),([],[jobs[0],dict(jobs[1],steps=[])]),
+                   ([],[jobs[0],dict(jobs[1],run_attempt=2)])]:
+   with self.assertRaises(ValueError):completed_r3_run(self.sha,[run]+more,bad)
  def test_workflow_bootstrap_is_separate_and_default_off(self):
   text=(ROOT/".github/workflows/ci.yml").read_text("utf8")
   if "factory-ready-wakeup:" not in text:

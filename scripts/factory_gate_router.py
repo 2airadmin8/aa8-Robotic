@@ -238,6 +238,21 @@ READY_BLOCKED = (
     "assets/js/analytics-events.js", "assets/js/contact-v2.js",
     "tests/fixtures/", ".github/", "data/", "secrets/")
 CEO_USER_ID = 211299962
+READY_DRAFTS = {198: "feat/hp-factory-b2-r1-preview-20261121",
+                203: "fix/issue-200-ui-factory-governance-20261124"}
+R3_TASKS = {200: ("HP-TOP-200", "assets/css/home-hero.css"),
+            160: ("HP-CTA-160", "tests/test_product_factory.py")}  # verify only
+
+
+def ready_scope(issue):
+    body = (issue.get("body") or "").replace("\r\n", "\n")
+    matches = list(READY_TAG_RE.finditer(body))
+    check(len(matches) == 1 and body.count("<!-- AA8-HP-READY-V1") == 1,
+          "READY issue needs one exact structured CEO scope")
+    scope = matches[0].groupdict()
+    check(scope["pr"] in {"198", "203"}, "READY unknown draft")
+    return scope
+
 
 
 def ready_preflight(event: dict, pr: dict, prior_comments: list[dict],
@@ -272,30 +287,34 @@ def ready_preflight(event: dict, pr: dict, prior_comments: list[dict],
           "READY issue live body/state/label changed after signed GitHub event")
     check(type(run_id) is int and run_id>0 and now.tzinfo is not None,
           "READY requires genuine run ID and timezone")
-    matches=list(READY_TAG_RE.finditer(issue.get("body") or ""))
-    check(len(matches)==1,"READY issue needs one exact structured CEO scope")
-    scope=matches[0].groupdict()
-    check(scope["pr"]=="198" and pr.get("number")==198
+    scope=ready_scope(issue)
+    target=int(scope["pr"])
+    check(pr.get("number")==target and not pr.get("auto_merge")
           and pr.get("state")=="open" and pr.get("draft") is True
           and pr.get("base",{}).get("ref")=="main"
           and pr.get("head",{}).get("repo",{}).get("full_name")
               =="2airadmin8/aa8-Robotic"
           and pr.get("head",{}).get("sha")==scope["head"],
-          "READY scope stale or does not match original Draft PR #198")
-    check(pr.get("head",{}).get("ref")==
-          "feat/hp-factory-b2-r1-preview-20261121",
+          "READY scope stale or does not match original Draft PR")
+    if target == 203:
+        check(R3_TASKS.get(issue["number"]) == (scope["task"], scope["paths"]),
+              "READY unregistered R3 task or paths")
+    check(pr.get("head",{}).get("ref")==READY_DRAFTS[target],
           "READY does not own the original protected draft branch")
     paths=scope["paths"].split(",")
     check(0<len(paths)<=5 and len(set(paths))==len(paths)
           and all(p and p.startswith(READY_SAFE_PREFIXES)
                   and not p.startswith(READY_BLOCKED)
-                  and ".." not in Path(p).parts
+                  and all(part not in ("", ".", "..") for part in p.split("/"))
                   and not p.endswith("/") and "\\" not in p
                   and Path(p).suffix in (".css",".js",".html",".py") for p in paths),
           "READY path list is unsafe or exceeds minimal allowed code scope")
     check(isinstance(prior_comments,list),"READY existing leases unreadable")
     for comment in prior_comments:
         for match in LEASE_RE.finditer(comment.get("body") or ""):
+            check(not (match["issue"] == str(issue["number"]) and match["head"] == scope["head"]
+                       and match["task"] == scope["task"] and target == 203),
+                  "READY_ALREADY_CLAIMED: recover the original run, do not reclaim")
             expiry=datetime.fromisoformat(match.group("expiry").replace("Z","+00:00"))
             check(expiry<=now, "READY_LEASE_HELD: existing task has active owner/run lease")
     expires=(now+timedelta(minutes=45)).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -303,7 +322,8 @@ def ready_preflight(event: dict, pr: dict, prior_comments: list[dict],
             f"task={scope['task']} head={scope['head']} run={run_id} "
             f"expires={expires} -->")
     return {"status":"READY_CLAIM_PREPARED_WRITER_HOLD",
-            "source_issue":issue["number"],"pr":198,
+            "source_issue":issue["number"],"pr":target,
+            "verify_only":target == 203 and issue["number"] == 160,
             "task":scope["task"],"owner":scope["owner"],
             "head_sha":scope["head"],"allowed_paths":paths,
             "run_id":run_id,"lease_marker":marker,
@@ -393,6 +413,112 @@ def consume():
             json.dumps(result, indent=2) + chr(10), encoding="utf8")
 
 
+def next_ready(verified, pr, issues, events, comments, run, now):
+    """Read-only discovery after W08. Only the serialized trusted job can reserve."""
+    check(pr.get("number") == verified["pr"] == 203 and pr["state"] == "open"
+          and pr["draft"] is True and not pr.get("auto_merge")
+          and pr["head"]["ref"] == READY_DRAFTS[203]
+          and pr["head"]["repo"]["full_name"] == "2airadmin8/aa8-Robotic"
+          and pr["base"]["ref"] == "main" and pr["head"]["sha"] == verified["head"]
+          and verified["run"] == str(run) and verified["release"] == "HOLD"
+          and verified["state"] == "TECHNICAL_QA_VERIFIED"
+          and verified["jobs"] == ["build-and-verify", "separate-technical-qa"]
+          and verified["checks_per_job"] == 276 and list(verified["widths"]) == [1440,390,360]
+          and verified["tracking"] == {"governance":129, "issue":200, "from":"W07",
+                                      "to":"W08", "next":"HUMAN_REVIEW",
+                                      "W09":"HOLD", "writer":False},
+          "READY previous receipt or live Draft mismatch")
+    result = dict(state="WAIT_READY", previous_issue=200, pr=203, head=verified["head"],
+                  run=run, claimed=False, auto_commit=False, release="HOLD", next_issue=None)
+    # #160 is the only approved type of follow-up check in the R3 draft.
+    candidates = [i for i in issues if i["number"] == 160 and not i.get("pull_request")]
+    if not candidates:
+        return result
+    check(len(candidates) == 1, "READY duplicate candidate")
+    issue = candidates[0]
+    labels = [e for e in events if e.get("event") in ("labeled", "unlabeled")
+              and (e.get("label") or {}).get("name") == "READY"]
+    # A REST snapshot is not the original issue payload. Never turn it into a
+    # signed action or authorize writes. Demand a fresh labeled event as well.
+    if not labels or labels[-1]["event"] != "labeled" or not labels[-1].get("created_at") or (
+            labels[-1]["created_at"] != issue.get("updated_at")):
+        return dict(result, state="HOLD_REFRESH_READY")
+    label = labels[-1]
+    try:
+        candidate = ready_preflight(
+            dict(action=label["event"], label=label["label"], sender=label.get("actor"),
+                 repository={"full_name":"2airadmin8/aa8-Robotic"}, issue=issue),
+            pr, comments, run, now, issue)
+    except ValueError as exc:
+        code = str(exc).split(":")[0]
+        return dict(result, state=code if code in ("READY_ALREADY_CLAIMED", "READY_LEASE_HELD")
+                    else "HOLD_INVALID_SCOPE")
+    return dict(result, state="ELIGIBLE_VERIFY_ONLY", next_issue=candidate["source_issue"])
+
+
+def scan_ready():
+    import subprocess
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--head", required=True)
+    parser.add_argument("--run", type=int, required=True)
+    parser.add_argument("--scope", required=True)
+    args = parser.parse_args(sys.argv[2:])
+    evidence = Path("separate-qa-evidence")
+    verified = verify_handoff(Path("incoming-factory"), args.head, 203, str(args.run),
+                              args.scope, discover(ROOT, ["index.html"])["r3_regression_paths"],
+                              evidence / "r3")
+
+    def api(endpoint, pages=False):
+        cmd = ["gh", "api"] + (["--paginate", "--slurp"] if pages else [])
+        data = json.loads(subprocess.check_output(cmd + ["repos/2airadmin8/aa8-Robotic/" + endpoint]))
+        return [item for page in data for item in page] if pages else data
+
+    issues = api("issues?labels=READY&state=open&per_page=100", True)
+    events = comments = []
+    if any(i["number"] == 160 for i in issues):
+        events = api("issues/160/events?per_page=100", True)
+        comments = api("issues/129/comments?per_page=100", True)
+        issues = [api("issues/160")]
+    result = next_ready(verified, api("pulls/203"), issues, events, comments,
+                        args.run, datetime.now(timezone.utc))
+    output = json.dumps(result, sort_keys=True)
+    (evidence / "ready-next.json").write_text(output + "\n", encoding="utf8")
+    print(output)
+
+
+def completed_r3_run(head, runs, jobs):
+    """The trusted intake uses GitHub run metadata, never a PR-provided executable."""
+    matches = [r for r in runs if r.get("head_sha") == head
+               and r.get("event") == "pull_request" and r.get("head_branch") == READY_DRAFTS[203]
+               and r.get("path") == ".github/workflows/ci.yml"
+               and (r.get("head_repository") or {}).get("full_name") == "2airadmin8/aa8-Robotic"
+               and any(p.get("number") == 203 for p in r.get("pull_requests", []))]
+    check(matches, "READY no R3 run for the current head")
+    latest = max(matches, key=lambda r:r["id"])
+    check(latest["status"] == "completed" and latest["conclusion"] == "success",
+          "READY latest R3 run has not passed")
+    required = {"build-and-verify", "separate-technical-qa"}
+    passed = {j["name"]:j for j in jobs if j.get("run_id") == latest["id"]
+              and j.get("run_attempt") == latest["run_attempt"] and j.get("head_sha") == head
+              and j.get("status") == "completed" and j.get("conclusion") == "success"}
+    check(required <= passed.keys() and any(
+        step.get("name") == "Recheck live R3 queue after independent QA (read only)"
+        and step.get("conclusion") == "success" for step in passed["separate-technical-qa"]["steps"]),
+        "READY separate R3 QA missing for current attempt")
+    return latest["id"]
+
+
+def trusted_r3_run(head):
+    import subprocess
+    def api(endpoint):
+        return json.loads(subprocess.check_output(["gh","api","repos/2airadmin8/aa8-Robotic/"+endpoint]))
+    check(re.fullmatch("[0-9a-f]{40}",head),"READY invalid head")
+    runs=api("actions/workflows/ci.yml/runs?event=pull_request&head_sha="+head+"&per_page=100")["workflow_runs"]
+    check(runs, "READY no completed CI")
+    latest=max(r["id"] for r in runs if r["head_branch"] == READY_DRAFTS[203])
+    return completed_r3_run(head,runs,api("actions/runs/"+str(latest)+"/jobs?per_page=100")["jobs"])
+
+
 def ready_main(argv: list[str]) -> int:
     parser=argparse.ArgumentParser()
     parser.add_argument("--event",type=Path,required=True)
@@ -411,9 +537,11 @@ def ready_main(argv: list[str]) -> int:
             comments=[item for page in comments for item in page]
         result=ready_preflight(event,pr,comments,args.run_id,
                                datetime.now(timezone.utc),issue)
+        if result["verify_only"]:
+            result["previous_run"]=trusted_r3_run(result["head_sha"])
         args.out.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",
                             encoding="utf8")
-        print(json.dumps({"state":result["status"],"pr":198,"release":"HOLD"}))
+        print(json.dumps({"state":result["status"],"pr":result["pr"],"release":"HOLD"}))
         return 0
     except (OSError,ValueError,KeyError,TypeError,json.JSONDecodeError) as exc:
         print("READY_HOLD "+str(exc),file=sys.stderr)
@@ -446,7 +574,11 @@ if __name__ == "__main__":
     if sys.argv[1:2] == ["ready-preflight"]:
         sys.exit(ready_main(sys.argv[2:]))
     try:
-        if sys.argv[1:2] == ["consume"]:
+        if sys.argv[1:2] == ["ready-target"]:
+            print(ready_scope(json.loads(Path(sys.argv[2]).read_text("utf8"))["issue"])["pr"])
+        elif sys.argv[1:2] == ["ready-next"]:
+            scan_ready()
+        elif sys.argv[1:2] == ["consume"]:
             consume()
         else:
             main()
