@@ -471,3 +471,14 @@ body:has(.product-page-hero) .research-product-card:is(#unitree-g1-d,#unitree-g1
 .catalog-replace button { min-height: 44px; display: block; margin-top: .5rem; padding: .65rem; width: 100%; cursor: pointer; color: inherit; background: white; font: inherit; border: 1px solid #677584; border-radius: 6px; }
 .catalog-replace button:last-child { background: #182432; color: white; }
 .catalog-replace button:focus-visible { outline: 3px solid #da5916; outline-offset: 2px; }
+
+/* Keep the focused control above the fixed comparison tray on S002. */
+html:has([data-compare-bar].is-visible) {
+  scroll-padding-block: 100px min(42dvh, 240px);
+  scroll-behavior: auto;
+}
+.compare-bar.is-visible {
+  max-height: min(36dvh, 200px);
+  overflow-y: auto;
+}
+.product-lineup-grid .product-compare-select { min-height:44px; }
