@@ -220,6 +220,7 @@
 }
 /* A 48px launcher sits at the trailing edge. Keep the complete case link readable. */
 @media(max-width:640px){
+ .r3 .r-finder>span{padding-inline-end:52px}
  .r3 a.r-news{padding-inline-end:64px;column-gap:8px}
  .r3 a.r-news span{white-space:nowrap}
 }

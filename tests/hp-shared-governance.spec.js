@@ -411,7 +411,9 @@ for (const width of [1440, 390, 360]) {
         '<script>parent.postMessage(' + JSON.stringify(receipt) + ', "' + ROOT + '")</script>';
       return route.fulfill({status:200,contentType:'text/html',body:mock});
     });
-    await page.clock.install();
+    // Exercise the production 20s timeout. A page-local virtual clock can
+    // put a valid receipt in the future on the next document.
+    test.setTimeout(60000);
     await page.goto(ROOT+'/contact-thanks.html?status=success');
     await expect(page.locator('[data-contact-receipt-number]')).toBeHidden();
     await expect(page.locator('[data-contact-receipt-heading]')).toContainText('確認できません');
@@ -445,8 +447,8 @@ for (const width of [1440, 390, 360]) {
     await page.keyboard.press('Escape');
     await expect(modal).toBeVisible();
     await send.evaluate(el => el.click());
-    await page.clock.fastForward(20500);
-    await expect(alert).toBeInViewport();
+    await expect(alert).toBeInViewport({timeout:23000});
+    await expect(alert).toContainText('送信結果を確認できませんでした');
     expect(attempts).toBe(2);
     expect(await page.evaluate(()=>localStorage.getItem('airadmin8-contact-draft-v1'))).toBeTruthy();
     await send.click();
@@ -518,7 +520,7 @@ for (const width of [1440,390,360]) {
     if (width <= 390) {
       const occluded=await page.locator('.r-news').evaluate(news=>{
         const box=document.getElementById('hk-launch').getBoundingClientRect();
-        return [...news.children].some(el=>{
+        return [...news.children,...document.querySelectorAll('.r-finder>span a')].some(el=>{
           const b=el.getBoundingClientRect();
           return b.right>box.left && b.left<box.right && b.bottom>box.top && b.top<box.bottom;
         });

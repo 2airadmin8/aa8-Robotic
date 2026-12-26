@@ -324,7 +324,8 @@ def summary(data):
         "State: " + data["state"] + " | Blocking: " + data["blocking_gate"],
         "Next owner: " + data["next_owner"],
         "Next: " + data["next_action"],
-        "Release: HOLD; no automatic AI worker or independent QA invoked.",
+        "Release: HOLD | CI handoff: " + data["executor"]["independent_qa_trigger"]
+        + " | AI writer: OFF. Acceptance requires a separate receipt.",
         "",
     ])
 
@@ -363,10 +364,15 @@ def verify_handoff(directory, head, pr, run, expected_scope, routes, independent
                       and row.get("badImgs") == [] and row.get("issues") == []
                       and row.get("noindex") is (key.startswith("N") or key == "S014"),
                       f"R3_ROW_INVALID {job} {key} {width}")
-    return {"head": head, "pr": pr, "run": run, "scope": expected_scope, "widths": widths,
+    result = {"head": head, "pr": pr, "run": run, "scope": expected_scope, "widths": widths,
             "checks_per_job": len(routes)*len(widths), "jobs": [job for job, _ in jobs],
             "state": "TECHNICAL_QA_VERIFIED" if independent is not None else "HANDOFF_ACCEPTED",
             "release": "HOLD"}
+    if pr == 203:
+        result["tracking"] = {"governance": 129, "issue": 200, "from": "W07", "to": "W08",
+                              "next": "HUMAN_REVIEW" if independent is not None else "RUN_INDEPENDENT_QA",
+                              "W09": "HOLD", "writer": False}
+    return result
 
 
 def consume():

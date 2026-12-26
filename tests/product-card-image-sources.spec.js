@@ -5,6 +5,12 @@ const originals={
   'unitree-g1-d':{file:'assets/img/products/unitree/catalog/unitree-g1-d.png',sha:'fe461d3c3195d5821c42fd5eca3731e0a36fd522bbe4b0b4b5c370dd7a8c2cc1',w:801,h:800},
   'unitree-g1':{file:'assets/img/products/unitree/catalog/28_g1.png',sha:'9d7cc68a7b6e53f337c7bf92ba942bd8d115d56cec63a7f79aaee8fee79ecbd7',w:500,h:500}
 };
+// TOP R3 uses the approved handling photo and X2 cutout. Keep the
+// catalog assertions and the original Master images independent.
+const topPhotos={
+  'unitree-g1-d':{file:'assets/img/products/unitree/unitree-g1-d/本体搬運.png',sha:'f0cc01a593674177ffbd4297d57608c74e62877664330b5562b626a46d442135',w:1960,h:1270,fit:'cover'},
+  'agibot-x2-edu':{file:'assets/x2-edu-body-clean.png',sha:'b7121c55aa0998d1c96c82bff18f71614f463ba9b6876fdf8198d661c8f4fe14',w:941,h:1672}
+};
 test('G1-D and G1 source images match approved Drive SHA256',async ({request})=>{
  const response=await request.get(base+'/data/products.json');
  expect(response.status()).toBe(200);
@@ -35,11 +41,18 @@ test('G1-D and G1 source images match approved Drive SHA256',async ({request})=>
 });
 for (const path of ['/index.html','/products.html']){
  for (const width of [1440,390]){
-   test('Original G1-D/G1 images in '+path+' at '+width+'px', async ({page})=>{
+   test('Approved catalog and TOP images in '+path+' at '+width+'px', async ({page})=>{
      await page.setViewportSize({width,height:900});
      await page.goto(base+path,{waitUntil:'networkidle'});
-     for (const id of Object.keys(originals)){
-       const expected=originals[id];
+     const isTop=path==='/index.html';
+     if(isTop){
+       const ids=await page.locator('[data-product-list] article.product-card').evaluateAll(cards=>cards.map(c=>c.id));
+       expect(ids).toEqual(['unitree-g1-d','unitree-go2-edu','agibot-g2','agibot-x2-edu']);
+     }
+     for(const [id,expected] of Object.entries(isTop?topPhotos:originals)){
+       const response=await page.request.get(base+'/'+expected.file);
+       expect(response.status()).toBe(200);
+       expect(createHash('sha256').update(await response.body()).digest('hex')).toBe(expected.sha);
        const image=page.locator('[data-product-list] #'+id+' .product-visual img');
        await expect(image).toHaveCount(1);
        await expect(image).toHaveAttribute('src',expected.file);
@@ -48,7 +61,7 @@ for (const path of ['/index.html','/products.html']){
        const details=await image.evaluate(i=>{const r=i.getBoundingClientRect(),s=getComputedStyle(i);
          return {height:r.height,width:r.width,fit:s.objectFit,opacity:s.opacity,naturalHeight:i.naturalHeight};});
        expect(details.naturalHeight).toBe(expected.h);
-       expect(details.fit).toBe('contain');
+       expect(details.fit).toBe(expected.fit||'contain');
        expect(details.opacity).toBe('1');
        expect(details.width).toBeGreaterThan(70);
        expect(details.height).toBeGreaterThan(80);
@@ -57,14 +70,14 @@ for (const path of ['/index.html','/products.html']){
      const result=await page.request.get(base+'/data/products.json');
      expect(result.status()).toBe(200);
      const products=(await result.json()).products;
-     // Home deliberately limits the public list to the first three products.
-     const visibleIds=path==='/index.html'?['agibot-g2']:['agibot-g2','agibot-x2-edu','unitree-go2-edu','tianji-marvin'];
+     const visibleIds=isTop?['agibot-g2','unitree-go2-edu']:['agibot-g2','agibot-x2-edu','unitree-go2-edu','tianji-marvin'];
      for(const id of visibleIds){
        const p=products.find(x=>x.id===id);
        expect(p.imageStatus).toBe('official');
        const img=page.locator('[data-product-list] #'+id+' .product-visual img');
        await expect(img).toHaveCount(1);
        await expect(img).toHaveAttribute('src',p.image);
+       if(isTop) await expect(img).toHaveCSS('opacity','1');
        await img.scrollIntoViewIfNeeded();
        await expect.poll(()=>img.evaluate(x=>x.naturalWidth),{timeout:15000}).toBeGreaterThan(0);
      }

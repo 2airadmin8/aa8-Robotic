@@ -659,11 +659,10 @@ body .site-header[data-shared-layout=header] .nav > a.nav-cta {background:#0069b
  body.aa8-corporate-v1 .site-header[data-shared-layout="header"] .header-inner{gap:5px!important}
  .site-header[data-shared-layout] .aa8-utility{margin-right:0}
 }
-body:has(.r3) .footer[data-shared-layout=footer]{background:#fff;border-top:1px solid #d6d9dc}
-body:has(.r3) .footer[data-shared-layout=footer] .footer-shell{box-shadow:none;border:0;border-radius:0}
-@media(max-width:640px){
- body:has(.r3) .footer[data-shared-layout] .footer-links{display:grid;grid-template-columns:1fr 1fr;text-align:left}
- body:has(.r3) .footer[data-shared-layout] .footer-company-intro{display:none}
+/* A preview without the corporate opt-in still needs the full menu label. */
+@media (max-width:359px) {
+ body:not(.aa8-corporate-v1) .site-header[data-shared-layout="header"] .header-inner{gap:4px}
+ body:not(.aa8-corporate-v1) .site-header[data-shared-layout="header"] button.menu{padding-inline:5px;font-size:14px;min-height:44px}
 }
 
 /* The embedded X2 stylesheet styles bare nav/footer elements. Scope that reset here. */
