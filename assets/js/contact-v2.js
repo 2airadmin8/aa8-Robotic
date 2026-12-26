@@ -110,7 +110,10 @@
     const responseToken = createToken('response');
     const payload = { ...buildPayload(submissionToken), response_token: responseToken };
     // Never show the previous receipt for a new, still pending request.
-    try { sessionStorage.removeItem('airadmin8-confirmed-inquiry-receipt-v1'); }
+    try {
+      sessionStorage.removeItem('airadmin8-confirmed-inquiry-receipt-v1');
+      sessionStorage.removeItem('aa8-new-receipt');
+    }
     catch (_) { /* The receipt cache is optional. */ }
     inquiryInFlight = true;
     setSendingState(sendButton, true);
@@ -181,6 +184,10 @@
       sessionStorage.removeItem(submissionKey);
       localStorage.removeItem(draftKey);
       const destination = new URL('/contact-thanks.html', window.location.origin);
+      // Only the acknowledged form can mark a fresh receipt in this tab.
+      sessionStorage.setItem('aa8-new-receipt', JSON.stringify({
+        id: String(data.inquiryId).trim(), at: Date.now()
+      }));
       destination.searchParams.set('status', 'success');
       destination.searchParams.set('inquiry_id', data.inquiryId);
       window.location.assign(destination.toString());

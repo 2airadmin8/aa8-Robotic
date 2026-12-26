@@ -60,7 +60,7 @@ test('failed request retains draft and token; retry uses same token', async ({ p
   await fillForm(page);
   await submit(page);
   await expect(page.locator('[data-confirm-send]')).toBeEnabled();
-  await expect(page.locator('[data-form-error]')).toBeVisible();
+  await expect(page.locator('[data-contact-confirm][open] [data-confirm-error]')).toBeVisible();
   expect(page.url()).toContain('contact.html');
   await submit(page);
   await expect(page).toHaveURL(/contact-thanks\.html/);
@@ -108,7 +108,7 @@ for (const entry of [
     await expect(page.locator('[data-contact-confirm]')).not.toHaveJSProperty('open',true);
   });
 }
-test('PM_PREFILL product-only context retains prior draft category',async({page})=>{
+test('PM_PREFILL product-only context isolates unrelated legacy drafts',async({page})=>{
   await page.addInitScript(()=>{
     if(!window.localStorage.getItem('airadmin8-contact-draft-v1')) {
       window.localStorage.setItem('airadmin8-contact-draft-v1',
@@ -116,7 +116,7 @@ test('PM_PREFILL product-only context retains prior draft category',async({page}
     }
   });
   await page.goto(pmPrefillBase+'/contact.html?product=Unitree%20G1',{waitUntil:'networkidle'});
-  await expect(page.locator('[name="category"]')).toHaveValue('見積・大学購買');
+  await expect(page.locator('[name="category"]')).toHaveValue('導入条件整理');
   await expect(page.locator('[name="product"]')).toHaveValue('Unitree G1');
 });
 
@@ -125,7 +125,7 @@ test('PM_PREFILL product-only context retains prior draft category',async({page}
 // Analytics requests are blocked: tests MUST NOT record fake conversions.
 const pmReceiptBase = (process.env.PM_RECEIPT_BASE_URL || BASE).replace(/\/$/, '');
 for (const width of [1440, 390]) {
-  for (const query of ['', '?status=success', '?status=success&id=OLD-KEY', '?inquiry_id=INQ-NO-STATUS']) {
+  for (const query of ['', '?status=success', '?status=success&id=OLD-KEY', '?inquiry_id=INQ-NO-STATUS','?status=success&inquiry_id=UNVERIFIED']) {
     test('PM_RECEIPT unverified arrival stays neutral '+width+' '+(query||'(direct)'), async ({page}) => {
       await page.setViewportSize({width,height:900});
       await page.route(/googletagmanager[.]com|google-analytics[.]com|google[.]com/, route=>route.abort());
@@ -141,7 +141,13 @@ for (const width of [1440, 390]) {
   test('PM_RECEIPT confirmed success uses inquiry_id and never an empty lead event '+width,async({page})=>{
     await page.setViewportSize({width,height:900});
       await page.route(/googletagmanager[.]com|google-analytics[.]com|google[.]com/, route=>route.abort());
-    await page.goto(pmReceiptBase+'/contact-thanks.html?status=success&inquiry_id=PM-QA-NOT-SUBMITTED',{waitUntil:'networkidle'});
+    await page.route(API, async route=>{
+      const data=new URLSearchParams(route.request().postData());
+      await route.fulfill({status:200,contentType:'text/html',body:reply(data.get('response_token'),'PM-QA-NOT-SUBMITTED')});
+    });
+    await fillForm(page,'receipt');
+    await submit(page);
+    await expect(page).toHaveURL(BASE+'/contact-thanks.html');
     await expect(page.locator('[data-contact-receipt-heading]')).toHaveText('お問い合わせを受け付けました。');
     await expect(page.locator('[data-contact-receipt-link]')).toHaveAttribute('href','/');
     const events=await page.evaluate(()=>(window.dataLayer||[]).map(x=>Array.from(x)).filter(x=>x[0]==='event'&&x[1]==='generate_lead'));
@@ -151,7 +157,7 @@ for (const width of [1440, 390]) {
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
     // Refresh after stripping query keeps the accepted screen but cannot create a second fake lead event.
     await page.reload({waitUntil:'networkidle'});
-    await expect(page.locator('[data-contact-receipt-heading]')).toHaveText('お問い合わせを受け付けました。');
+    await expect(page.locator('[data-contact-receipt-heading]')).toHaveText('直近のお問い合わせの受付内容です。');
     const secondEvents=await page.evaluate(()=>(window.dataLayer||[]).map(x=>Array.from(x)).filter(x=>x[0]==='event'&&x[1]==='generate_lead'));
     expect(secondEvents).toHaveLength(0);
   });

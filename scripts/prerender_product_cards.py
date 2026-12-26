@@ -29,7 +29,7 @@ def esc(value: object) -> str:
     return html.escape(str(value or ""), quote=True)
 
 
-def card(product: dict[str, object], prefix: str, *, homepage: bool = False) -> str:
+def card(product: dict[str, object], prefix: str, *, homepage: bool = False, order: int = 0) -> str:
     groups = " ".join(product.get("filterGroups") or [product.get("categoryId", "")])
     feature_labels = list(product.get("featureLabels") or [])[:4]
     use_labels = list(product.get("useLabels") or [])[:4]
@@ -58,13 +58,13 @@ def card(product: dict[str, object], prefix: str, *, homepage: bool = False) -> 
             "agibot-g2": ("G2", "移動を伴う双腕操作", ""),
             "agibot-x2-edu": ("X2 EDU", "教育・研究用の人型ロボット", "assets/x2-edu-body-clean.png"),
         }[pid]
-        return f"""<article id="{esc(pid)}" class="product-card research-product-card" data-product-maker="{esc(product.get('manufacturerId'))}">
+        return f"""<article id="{esc(pid)}" class="product-card research-product-card" data-product-order="{order}" data-product-maker="{esc(product.get('manufacturerId'))}">
           <a class="product-visual" href="{esc(detail_page)}" tabindex="-1" aria-label="{maker} {short} の詳細">
             <img src="{esc(image_override or image)}" alt="{maker} {short}" loading="lazy">
             {badge}<span class="product-priority-ribbon">{'四足' if short=='Go2' else '人型' if short=='X2 EDU' else '双腕'}</span>
           </a>
-          <div class="product-body"><h3>{short}</h3><p class="product-summary">{purpose}</p><span class="r-estimate">個別見積り</span>
-          <a class="product-link" href="{esc(detail_page)}" aria-label="{maker} {short} の製品詳細を見る">製品詳細を見る →</a></div>
+          <div class="product-body"><h3><a tabindex="-1" href="{esc(detail_page)}">{short}</a></h3><p class="product-summary">{purpose}</p><span class="r-estimate">個別見積り</span>
+          <a class="product-link" href="{esc(detail_page)}" aria-label="{maker} {short}の製品詳細を見る">製品詳細を見る →</a></div>
         </article>"""
     detail_text = "製品詳細を見る →" if homepage else "詳細を見る →"
 
@@ -125,7 +125,7 @@ def render_html(source: str, relative: Path, products: list[dict[str, object]]) 
             visible = [public_by_id[pid] for pid in ids]
         elif limit > 0:
             visible = visible[:limit]
-        cards = "\n".join(card(item, prefix, homepage=homepage) for item in visible)
+        cards = "\n".join(card(item, prefix, homepage=homepage, order=n) for n, item in enumerate(visible, 1))
         start = match.group(1)[:-1] + ' data-prerendered-products="true">'
         return f"{start}\n{cards}\n{match.group(4)}"
 

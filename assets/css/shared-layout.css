@@ -665,3 +665,8 @@ body:has(.r3) .footer[data-shared-layout=footer] .footer-shell{box-shadow:none;b
  body:has(.r3) .footer[data-shared-layout] .footer-links{display:grid;grid-template-columns:1fr 1fr;text-align:left}
  body:has(.r3) .footer[data-shared-layout] .footer-company-intro{display:none}
 }
+
+/* The embedded X2 stylesheet styles bare nav/footer elements. Scope that reset here. */
+html:has(#x2-site-bridge) footer.footer[data-shared-layout="footer"]{display:block}
+html:has(#x2-site-bridge) .footer[data-shared-layout="footer"] nav{position:static;inset:auto;padding:0;box-shadow:none;background:transparent;align-items:start}
+html:has(#x2-site-bridge) .footer[data-shared-layout="footer"] nav a{padding:0}

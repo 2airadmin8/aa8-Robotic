@@ -473,6 +473,18 @@ for (const width of [1440,390,360]) {
   test('R3 URL matrix ' + width, async ({page}, testInfo) => {
     test.setTimeout(240000);
     await page.setViewportSize({width,height:width===1440?900:844});
+    // S014 is an external privacy redirect. Verify both targets, then render
+    // its real noindex fallback locally without following the corporate site.
+    const policy='https://www.air-admin8.co.jp/privacy-policy/';
+    await page.route(ROOT+'/privacy.html',async route=>{
+      const response=await route.fetch({maxRedirects:0});
+      const html=await response.text();
+      expect(response.status()).toBe(200);
+      expect(html).toContain('content="0;url='+policy+'"');
+      expect(html).toContain('window.location.replace("'+policy+'")');
+      await route.fulfill({response,body:html.replace(/<meta http-equiv="refresh"[^>]*>/i,'')
+        .replace('window.location.replace("'+policy+'");','')});
+    });
     const audit=[], failures=[];
     const issues=[];
     page.on('pageerror', err=>issues.push(err.message));
@@ -490,8 +502,8 @@ for (const width of [1440,390,360]) {
       });
       const entry={id,path,width,status:r.status(),...facts,issues:[...issues]};
       audit.push(entry);
-      if(entry.status!==200 || !facts.title || facts.overflow>1 || facts.badImgs.length ||
-         issues.length || (id.startsWith('N')&&!facts.noindex)) failures.push(entry);
+      if(entry.status!==200 || !facts.title || facts.h1!==1 || facts.overflow>1 || facts.badImgs.length ||
+         issues.length || ((id.startsWith('N')||id==='S014')&&!facts.noindex)) failures.push(entry);
     }
     const body=JSON.stringify(audit,null,2);
     await testInfo.attach('r3-'+width+'.json',{body,contentType:'application/json'});
@@ -502,6 +514,16 @@ for (const width of [1440,390,360]) {
   test('R3 TOP to quote and HIKARI consent '+width, async ({page})=>{
     await page.setViewportSize({width,height:width===1440?900:844});
     await page.goto(ROOT+'/');
+    if (width <= 390) {
+      const occluded=await page.locator('.r-news').evaluate(news=>{
+        const box=document.getElementById('hk-launch').getBoundingClientRect();
+        return [...news.children].some(el=>{
+          const b=el.getBoundingClientRect();
+          return b.right>box.left && b.left<box.right && b.bottom>box.top && b.top<box.bottom;
+        });
+      });
+      expect(occluded).toBe(false);
+    }
     const cards=page.locator('article.research-product-card');
     await expect(cards).toHaveCount(4);
     for(const card of await cards.all()) await expect(card).toContainText('個別見積り');

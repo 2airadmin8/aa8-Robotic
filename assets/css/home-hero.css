@@ -218,3 +218,15 @@
  .r3 .r-assist{font-size:11px}.r3 .r-assist a{font-size:12px}
  .r3 .r-price .solid{font-size:14px}
 }
+/* A 48px launcher sits at the trailing edge. Keep the complete case link readable. */
+@media(max-width:640px){
+ .r3 a.r-news{padding-inline-end:64px;column-gap:8px}
+ .r3 a.r-news span{white-space:nowrap}
+}
+@media(max-width:349px){
+ .r3 a.r-news{font-size:13px;column-gap:4px}
+}
+
+.r3 .r-categories{display:flex;align-items:center;gap:clamp(10px,4vw,48px);flex-wrap:wrap;margin-top:20px}
+.r3 .r-categories a{display:inline-flex;align-items:center;min-height:44px;color:var(--blue);font-size:clamp(12px,3.4vw,15px)}
+.r3 .r-steps li{background:var(--paper)}
