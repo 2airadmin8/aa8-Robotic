@@ -9,6 +9,43 @@ SHA="fdbe59ac855b738276dd8841027a68fa29be938e"
 class UniversalGateTest(unittest.TestCase):
  def outcomes(self,**kwargs):
   r={k:"success" for k in STEPS};r.update(kwargs);return r
+ def test_same_run_exact_head_handoff_and_reject_replayed_or_partial_reports(self):
+  import json
+  from factory_gate_router import verify_handoff
+  scope=discover(ROOT,["scripts/factory_gate_router.py"])
+  routes=scope["r3_regression_paths"]
+  original=route(203,SHA,self.outcomes(),scope,"date")
+  original["run_id"]="123"
+  with tempfile.TemporaryDirectory() as tmp:
+   root=Path(tmp)
+   qa=root/"independent"
+   gate=root/"gate-handoff.json"
+   def verify():
+    return verify_handoff(root,SHA,203,"123","GLOBAL_FACTORY",routes,qa)
+   for folder,job in ((root/"r3","build-and-verify"),(qa,"separate-technical-qa")):
+    folder.mkdir()
+    for width in [1440,390,360]:
+     rows=[dict(id=k,path=v,width=width,revision=SHA,run="123",job=job,
+                title="sample",h1=1,status=200,issues=[],badImgs=[],overflow=0,
+                noindex=k.startswith("N") or k=="S014") for k,v in routes.items()]
+     target=folder/f"r3-{width}.json"
+     target.write_text(json.dumps(rows))
+   for change in [dict(pr=198),dict(head_sha="0"*40),dict(run_id="122"),
+                  dict(state="RETURN_TO_DEV"),dict(ci_outcomes=self.outcomes(browser="skipped")),
+                  dict(release="PASS"),dict(scope=dict(scope,r3_regression_paths={}))]:
+    gate.write_text(json.dumps(dict(original,**change)))
+    with self.assertRaises(ValueError):verify()
+   gate.write_text(json.dumps(original))
+   self.assertEqual(verify()["checks_per_job"],276)
+   self.assertEqual(verify()["release"],"HOLD")
+   target.unlink()
+   with self.assertRaises(FileNotFoundError):verify()
+   for change in [dict(job="build-and-verify"),dict(revision="1"*40),dict(width=390),
+                  dict(issues=["404"]),dict(overflow=2),dict(noindex=False),dict(id="S001")]:
+    target.write_text(json.dumps(rows[:-1]+[dict(rows[-1],**change)]))
+    with self.assertRaises(ValueError):verify()
+   target.write_text(json.dumps(rows[:-1]))
+   with self.assertRaises(ValueError):verify()
  def test_real_x2_fixture_maps_to_existing_pr(self):
   x=discover(ROOT,["tests/fixtures/x2-pilot/source-contract.json",".github/workflows/ci.yml"])
   self.assertEqual(x["ids"],["agibot-x2-series"])
@@ -149,6 +186,25 @@ class TrustedReadyLeaseTests(unittest.TestCase):
   from factory_gate_router import ready_preflight
   return ready_preflight(self.event,self.pr,comments or [],1212001,self.now,
                          {**self.event["issue"],"labels":[{"name":"READY"}]})
+ def test_cli_receipt_is_consumable_by_the_existing_job(self):
+  import json,subprocess
+  with tempfile.TemporaryDirectory() as tmp:
+   root=Path(tmp)
+   cmd=[sys.executable,str(ROOT/"scripts/factory_gate_router.py"),"ready-preflight",
+        "--run-id","12345","--out",str(root/"result.json")]
+   for key,data in [("event",self.event),("pr-file",self.pr),
+                    ("issue-file",dict(self.event["issue"],labels=[{"name":"READY"}])),
+                    ("lease-comments",[[]])]:
+    target=root/key
+    target.write_text(json.dumps(data),encoding="utf8")
+    cmd.extend(["--"+key,str(target)])
+   subprocess.run(cmd,capture_output=True,check=True)
+   with (root/"result.json").open(encoding="utf8") as f:
+    result=json.load(f)
+   self.assertIn("run=12345",result["lease_marker"])
+   self.assertFalse(result["auto_commit"])
+   self.assertEqual(result["release"],"HOLD")
+
  def test_eligible_ceo_only_prepares_read_only_claim(self):
   result=self.claim()
   self.assertEqual(result["status"],"READY_CLAIM_PREPARED_WRITER_HOLD")

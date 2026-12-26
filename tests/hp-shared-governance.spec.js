@@ -2,7 +2,7 @@
 // across all 13 product pages. Never submit an actual inquiry.
 const { test, expect } = require('@playwright/test');
 const master = require('../data/products.json');
-const ROOT = 'http://127.0.0.1:4173';
+const ROOT = process.env.R3_INDEPENDENT === '1' ? 'http://127.0.0.1:4183' : 'http://127.0.0.1:4173';
 const PUBLIC = 'https://robotics.air-admin8.co.jp';
 
 // Use the painted foreground and background, not only the declared tokens.
@@ -218,7 +218,7 @@ for (const path of ['/index.html', '/products.html']) {
 }
 
 {
-const origin='http://127.0.0.1:4173';
+const origin=ROOT;
 const api='https://hikari-api-rc2.restless-sea-1788.workers.dev/api/hikari';
 const responses=[
  [200,{text:'| 項目 | Standard | Ultimate |\n|---|---:|---:|\n| 総自由度 | 17自由度 | 19自由度 |\n\n**Ultimateの移動方式**\n- 差動駆動方式',links:[]}],
@@ -500,10 +500,11 @@ for (const width of [1440,390,360]) {
           overflow:document.documentElement.scrollWidth-window.innerWidth, badImgs,
           noindex:/noindex/i.test(document.querySelector('meta[name="robots"]')?.content||'')};
       });
-      const entry={id,path,width,status:r.status(),...facts,issues:[...issues]};
+      const entry={id,path,width,revision:process.env.PR_HEAD_SHA||'ISOLATED_LOCAL',
+        run:process.env.GITHUB_RUN_ID||'local',job:process.env.GITHUB_JOB||'local',status:r.status(),...facts,issues:[...issues]};
       audit.push(entry);
       if(entry.status!==200 || !facts.title || facts.h1!==1 || facts.overflow>1 || facts.badImgs.length ||
-         issues.length || ((id.startsWith('N')||id==='S014')&&!facts.noindex)) failures.push(entry);
+         issues.length || (facts.noindex!==(id.startsWith('N')||id==='S014'))) failures.push(entry);
     }
     const body=JSON.stringify(audit,null,2);
     await testInfo.attach('r3-'+width+'.json',{body,contentType:'application/json'});

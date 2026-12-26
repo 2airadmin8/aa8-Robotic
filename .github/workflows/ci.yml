@@ -651,6 +651,8 @@ jobs:
           # Pre-deploy Gate: exact asset hashes are mandatory in this existing
           # CI workflow. Post-deployment must compare with actual Vercel Files.
           python scripts/verify_preview_bundle.py --site _site --revision "$PR_HEAD_SHA" --emit /tmp/aa8-preview-bundle-manifest.json
+          export R3_RESULTS="$PWD/gate-handoff/r3"
+          mkdir -p "$R3_RESULTS"
           npx playwright test tests/header-navigation.spec.js tests/contact-inquiry.spec.js tests/g1-figma-design.spec.js tests/product-card-image-sources.spec.js tests/product-list-visual.spec.js tests/hub-pages-visual.spec.js tests/ui-quality-contract.spec.js tests/g1plus-product.spec.js tests/h2d-product.spec.js tests/h2-product.spec.js tests/h2x-product.spec.js tests/model-template-ssot.spec.js tests/h2x-g1-fidelity.spec.js tests/product-factory-visual.spec.js tests/x2-pilot-preview.spec.js tests/x2-figma-fidelity.spec.js tests/x2-cta-inquiry-v129.spec.js tests/unitree-h2plus-factory.spec.js tests/agibot-a3ultra-factory.spec.js tests/product-standard-v31.spec.js tests/product-cta-llmo-20261104.spec.js tests/related-products-alignment-20261104.spec.js tests/hp-shared-governance.spec.js tests/a2-factory-preview.spec.js tests/corporate-brand-optin.spec.js --reporter=line
 
           # P0: no automatic PASS unless all 55 page×viewport report rows
@@ -846,14 +848,27 @@ jobs:
           python scripts/hp_design_contract.py
           python scripts/product_factory.py audit
       # Same separate hosted QA job; real Chromium on final site only for UI.
+      - name: Fetch build evidence from this run and exact revision
+        if: ${{ needs.build-and-verify.outputs.factory_scope == 'HOME_PAGE' || needs.build-and-verify.outputs.factory_scope == 'UI_SHARED' || needs.build-and-verify.outputs.factory_scope == 'GLOBAL_FACTORY' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: factory-gate-handoff-${{ github.event.pull_request.head.sha || inputs.autofix_head }}
+          path: incoming-factory
       - name: Independent UI final-artifact browser QA
         if: ${{ needs.build-and-verify.outputs.factory_scope == 'HOME_PAGE' || needs.build-and-verify.outputs.factory_scope == 'UI_SHARED' || needs.build-and-verify.outputs.factory_scope == 'GLOBAL_FACTORY' }}
         shell: bash
         env:
+          RECEIPT_PR: ${{ github.event.pull_request.number || inputs.autofix_pr }}
+          RECEIPT_SCOPE: ${{ needs.build-and-verify.outputs.factory_scope }}
           PR_HEAD: ${{ github.event.pull_request.head.sha || inputs.autofix_head }}
         run: |
           set -euo pipefail
           test "${#PR_HEAD}" -eq 40
+          test "$(git rev-parse HEAD)" = "$PR_HEAD"
+          export PR_HEAD_SHA="$PR_HEAD"
+          consume=(python scripts/factory_gate_router.py consume incoming-factory
+            --head "$PR_HEAD" --run "$GITHUB_RUN_ID" --pr "$RECEIPT_PR" --scope "$RECEIPT_SCOPE")
+          "${consume[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
           python scripts/build_site.py >/dev/null
           python scripts/generate_glossary.py >/dev/null
           python scripts/generate_legacy_redirects.py >/dev/null
@@ -873,9 +888,12 @@ jobs:
           curl -fsS http://127.0.0.1:4183/index.html >/dev/null
           HUB_QA_BASE_URL=http://127.0.0.1:4183 V15_BASE_URL=http://127.0.0.1:4183 \
             npx playwright test tests/hub-pages-visual.spec.js tests/ui-quality-contract.spec.js --reporter=line
-            mkdir -p separate-qa-evidence/ui-quality
-            cp -R ui-quality-evidence/. separate-qa-evidence/ui-quality/
-          mkdir -p separate-qa-evidence
+          mkdir -p separate-qa-evidence/ui-quality separate-qa-evidence/r3
+          cp -R ui-quality-evidence/. separate-qa-evidence/ui-quality/
+          export R3_RESULTS="$PWD/separate-qa-evidence/r3"
+          R3_INDEPENDENT=1 npx playwright test tests/hp-shared-governance.spec.js \
+            --grep 'R3 |R2 receipt gate|R2 Go2 neutral quote' --reporter=line
+          "${consume[@]}" --independent "$R3_RESULTS" | tee -a "$GITHUB_STEP_SUMMARY"
           node - <<'JS_UI_EVIDENCE'
           const {chromium}=require('@playwright/test');
           (async()=>{

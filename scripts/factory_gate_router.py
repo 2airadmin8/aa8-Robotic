@@ -210,7 +210,10 @@ def route(pr, sha, outcomes, scope, at):
         } for pid in scope["ids"]],
         "executor": {"developer_machine": "AA8-N-018", "qa_machine": "AA8-N-015",
                      "auto_wakeup": "NOT_CONNECTED", "auto_commit": False,
-                     "independent_qa_trigger": "NOT_CONNECTED"},
+                     "independent_qa_trigger": ("CI_SEPARATE_QA_PENDING" if
+                         scope.get("r3_regression_required") and
+                         state in ("WAIT_UI_INDEPENDENT_QA", "WAIT_FACTORY_QA")
+                         else "NOT_CONNECTED")},
         "release": "HOLD", "authorized": {"merge": False, "pages": False, "crm_write": False}
     }
 
@@ -325,6 +328,65 @@ def summary(data):
         "",
     ])
 
+def verify_handoff(directory, head, pr, run, expected_scope, routes, independent=None):
+    """Consumer in the existing separate job. Never accepts local or stale reports."""
+    receipt = json.loads((directory / "gate-handoff.json").read_text("utf8"))
+    check(re.fullmatch(r"[0-9a-f]{40}", head) and re.fullmatch(r"[1-9][0-9]*", run)
+          and receipt.get("schema_version") == "factory-gate-handoff-v2"
+          and receipt.get("head_sha") == head and receipt.get("pr") == pr
+          and receipt.get("run_id") == run, "R3_IDENTITY_MISMATCH")
+    scope = receipt["scope"]
+    wanted = {"GLOBAL_FACTORY": "WAIT_FACTORY_QA", "UI_SHARED": "WAIT_UI_INDEPENDENT_QA",
+              "HOME_PAGE": "WAIT_UI_INDEPENDENT_QA"}
+    check(expected_scope in wanted and scope.get("work_scope") == expected_scope
+          and receipt.get("state") == wanted[expected_scope] and not scope.get("ambiguous")
+          and receipt.get("ci_outcomes") == dict.fromkeys(STEPS, "success")
+          and receipt.get("release") == "HOLD"
+          and receipt.get("authorized") == {"merge": False, "pages": False, "crm_write": False},
+          "R3_HANDOFF_BLOCKED")
+    check(scope.get("r3_regression_required") is True and scope.get("r3_regression_paths") == routes
+          and len(routes) == len(set(routes.values())) == 92, "R3_PATH_SET_MISMATCH")
+    jobs = [("build-and-verify", directory / "r3")]
+    if independent is not None:
+        jobs.append(("separate-technical-qa", independent))
+    widths = (1440, 390, 360)
+    for job, folder in jobs:
+        for width in widths:
+            rows = json.loads((folder / f"r3-{width}.json").read_text("utf8"))
+            check(isinstance(rows, list) and len(rows) == len(routes), "R3_ROWS_INCOMPLETE")
+            for (key, path), row in zip(routes.items(), rows):
+                check(row.get("revision") == head and row.get("run") == run
+                      and row.get("job") == job and row.get("width") == width
+                      and row.get("id") == key and row.get("path") == path
+                      and row.get("status") == 200 and row.get("h1") == 1
+                      and row.get("title") and 0 <= row.get("overflow", 2) <= 1
+                      and row.get("badImgs") == [] and row.get("issues") == []
+                      and row.get("noindex") is (key.startswith("N") or key == "S014"),
+                      f"R3_ROW_INVALID {job} {key} {width}")
+    return {"head": head, "pr": pr, "run": run, "scope": expected_scope, "widths": widths,
+            "checks_per_job": len(routes)*len(widths), "jobs": [job for job, _ in jobs],
+            "state": "TECHNICAL_QA_VERIFIED" if independent is not None else "HANDOFF_ACCEPTED",
+            "release": "HOLD"}
+
+
+def consume():
+    p = argparse.ArgumentParser()
+    p.add_argument("receipt", type=Path)
+    p.add_argument("--pr", type=int, required=True)
+    p.add_argument("--head", required=True)
+    p.add_argument("--run", required=True)
+    p.add_argument("--scope", required=True)
+    p.add_argument("--independent", type=Path)
+    args = p.parse_args(sys.argv[2:])
+    routes = discover(ROOT, ["index.html"])["r3_regression_paths"]
+    result = verify_handoff(args.receipt, args.head, args.pr, args.run, args.scope,
+                            routes, args.independent)
+    print(json.dumps(result, sort_keys=True))
+    if args.independent is not None:
+        (args.independent / "handoff-verification.json").write_text(
+            json.dumps(result, indent=2) + chr(10), encoding="utf8")
+
+
 def ready_main(argv: list[str]) -> int:
     parser=argparse.ArgumentParser()
     parser.add_argument("--event",type=Path,required=True)
@@ -343,7 +405,7 @@ def ready_main(argv: list[str]) -> int:
             comments=[item for page in comments for item in page]
         result=ready_preflight(event,pr,comments,args.run_id,
                                datetime.now(timezone.utc),issue)
-        args.out.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\\n",
+        args.out.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",
                             encoding="utf8")
         print(json.dumps({"state":result["status"],"pr":198,"release":"HOLD"}))
         return 0
@@ -367,6 +429,8 @@ def main():
     scope = discover(opts.root.resolve(), changed)
     outcomes = {x: getattr(opts, x) for x in STEPS}
     result = route(opts.pr, opts.head_sha, outcomes, scope, datetime.now(timezone.utc).isoformat())
+    import os
+    result["run_id"] = os.environ.get("GITHUB_RUN_ID", "local")
     opts.out.mkdir(parents=True, exist_ok=True)
     (opts.out / "gate-handoff.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
     (opts.out / "gate-handoff.md").write_text(summary(result), encoding="utf8")
@@ -376,7 +440,10 @@ if __name__ == "__main__":
     if sys.argv[1:2] == ["ready-preflight"]:
         sys.exit(ready_main(sys.argv[2:]))
     try:
-        main()
-    except (OSError, ValueError, KeyError, json.JSONDecodeError) as exc:
+        if sys.argv[1:2] == ["consume"]:
+            consume()
+        else:
+            main()
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, json.JSONDecodeError) as exc:
         print("FAIL_CLOSED " + str(exc), file=sys.stderr)
         sys.exit(2)
