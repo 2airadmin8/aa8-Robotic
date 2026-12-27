@@ -27,13 +27,13 @@
     confirmed: false,
   };
 
+  const catalog = {'unitree-g1-d':'Unitree G1-D','agibot-g2':'AgiBot G2',
+    'unitree-go2-edu':'Unitree Go2','agibot-x2-edu':'AgiBot X2 EDU'};
   if (params.get('from_hikari') === '1') {
     for (const key of Object.keys(source)) source[key] = '';
     // Read only the confirmed, short-lived handoff in this tab. No chat transcript or URL payload.
     try {
       const h = JSON.parse(sessionStorage.getItem('aa8-selected-task') || 'null');
-      const catalog = {'unitree-g1-d':'Unitree G1-D','agibot-g2':'AgiBot G2',
-        'unitree-go2-edu':'Unitree Go2','agibot-x2-edu':'AgiBot X2 EDU'};
       if(h && h.confirmed === true && Date.now() >= h.at && Date.now()-h.at < 900000
           && Array.isArray(h.ids) && h.ids.length <= 2 && h.ids.every(id=>Object.hasOwn(catalog,id))) {
         source.confirmed = true;
@@ -104,6 +104,7 @@
   }
   if (restored) syncIntent();
   form.addEventListener('change', syncIntent);
+  form.elements.namedItem('product').addEventListener('input', syncIntent);
   form.addEventListener('input', debounce(saveDraft, 350));
   form.addEventListener('change', saveDraft);
 
@@ -388,6 +389,21 @@
     return document.referrer || window.location.href;
   }
 
+  // Some guide and comparison links carry the exact model names without a maker.
+  // Resolve only the existing four-product selection, never arbitrary typed text.
+  function selectedMakers() {
+    if (source.maker) return source.maker;
+    const names = source.product.split(' / ');
+    if (names.length > 2) return '';
+    const known = Object.values(catalog);
+    const makers = new Set();
+    for (const name of names) {
+      if (!known.includes(name) && !/^Unitree Go2 (?:AIR|PRO|R&D(?: Plus)?)$/.test(name)) return '';
+      makers.add(name.split(' ')[0]);
+    }
+    return [...makers].join(' / ');
+  }
+
   function applyPrefill(keepEdits = false) {
     const productField = form.elements.namedItem('product');
     const categoryField = form.elements.namedItem('category');
@@ -395,7 +411,7 @@
     const messageField = form.elements.namedItem('message');
     const sourceMap = {
       source_product: source.product,
-      source_maker: source.maker,
+      source_maker: selectedMakers(),
       source_service: source.service,
       source_theme: source.theme,
       source_case: source.caseId,
@@ -422,6 +438,7 @@
       reset.addEventListener('click', () => {
         productField.value = ''; useCaseField.value = ''; categoryField.value = '';
         form.elements.namedItem('source_product').value = '';
+        form.elements.namedItem('source_maker').value = '';
         if(prefillNotice) prefillNotice.hidden = true;
         sessionStorage.removeItem('aa8-selected-task');
         history.replaceState(null,'',location.pathname);

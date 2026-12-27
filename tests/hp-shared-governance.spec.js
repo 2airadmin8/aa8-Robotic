@@ -613,6 +613,7 @@ for (const width of [1440,390,360]) {
       await follow(page,'S012','#go2-estimate');
       await expect(field(page,'source_service')).toHaveValue('');
       await expect(field(page,'product')).toHaveValue('Unitree Go2 PRO');
+      await expect(field(page,'source_maker')).toHaveValue('Unitree');
       await expect(field(page,'use_case')).toHaveValue('巡回・点検');
       await expect(field(page,'message')).toHaveValue(/希望台数：2台/);
       await expect(field(page,'message')).toHaveValue(/標準バッテリー.*3本/);
@@ -671,7 +672,11 @@ for (const width of [1440,390,360]) {
       await follow(page,'S012','#research-pair .primary');
       await expect(field(page,'category')).toHaveValue('製品比較・選定');
       await expect(field(page,'product')).toHaveValue('Unitree G1-D / AgiBot G2');
+      await expect(field(page,'source_maker')).toHaveValue('Unitree / AgiBot');
       await expect(field(page,'use_case')).toHaveValue(/双腕/);
+      await field(page,'product').fill('機種未定');
+      await expect(field(page,'source_product')).toHaveValue('');
+      await expect(field(page,'source_maker')).toHaveValue('');
       await go(page,'S015');await follow(page,'N02');await follow(page,'S012');
       await expect(field(page,'product')).toHaveValue('Unitree G1-D');
       await go(page,'S016');await follow(page,'S036');
@@ -696,6 +701,7 @@ for (const width of [1440,390,360]) {
       await go(page,'S006'); await follow(page,'S040'); await follow(page,'S012');
       await expect(field(page,'product')).toHaveValue('');
       await expect(field(page,'category')).toHaveValue('VLA・模倣学習データ収集');
+      await expect(field(page,'source_maker')).toHaveValue('');
     });
 
     test('HIKARI: explicit topic, opt in, cancel, empty candidate and manual fallback',async({page})=>{
@@ -711,9 +717,11 @@ for (const width of [1440,390,360]) {
       await expect(page).toHaveURL(ROOT+'/contact.html?from_hikari=1');
       await expect(field(page,'product')).toHaveValue('Unitree Go2');
       await expect(field(page,'use_case')).toHaveValue('巡回と読取りを検討');
+      await expect(field(page,'source_maker')).toHaveValue('Unitree');
       await page.locator('[data-handoff-clear]').click();
       await expect(field(page,'product')).toHaveValue('');
       await expect(page.locator('[data-go2-options]')).toBeHidden();
+      await expect(field(page,'source_maker')).toHaveValue('');
       await go(page,'N06');await follow(page,'S087','main a[href*="select=education"]');
       await expect(page.locator('#hk-plan select')).toHaveValue('education');
       await expect(choices).toHaveCount(1); await expect(choices).not.toBeChecked();
