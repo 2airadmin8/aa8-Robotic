@@ -75,6 +75,17 @@
   installDraftControls();
   const confirmError = dialog.querySelector('[data-confirm-error]');
   const backButton = dialog.querySelector('[data-confirm-back]');
+  // The protected Vercel review site is not an intake endpoint.
+  const isReview = /\.vercel\.app\.?$/i.test(location.hostname);
+  if (isReview) {
+    const hint = dialog.querySelector('.confirm-dialog-header p');
+    if (hint) hint.textContent = 'プレビューでは入力内容の確認まで行えます。受付やメール送信は行いません。';
+    const send = dialog.querySelector('[data-confirm-send]');
+    if (send) {
+      send.disabled = true;
+      send.textContent = 'プレビューのため送信不可';
+    }
+  }
   let submitted = false;
 
   // The dedicated intake field describes the current choice, not a discarded origin.
@@ -117,13 +128,13 @@
   dialog.addEventListener('click', (event) => {
     const box = dialog.getBoundingClientRect();
     const outside = event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
-    if (outside && !inquiryInFlight) dialog.close();
+    if (event.target === dialog && outside && !inquiryInFlight) dialog.close();
   });
 
   let inquiryInFlight = false;
 
   function submitInquiry() {
-    if (inquiryInFlight || submitted) return;
+    if (isReview || inquiryInFlight || submitted) return;
     if (confirmError) confirmError.hidden = true;
     const sendButton = dialog.querySelector('[data-confirm-send]');
     if (!validateForm()) {

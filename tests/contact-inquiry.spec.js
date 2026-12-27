@@ -162,3 +162,42 @@ for (const width of [1440, 390]) {
     expect(secondEvents).toHaveLength(0);
   });
 }
+
+for (const width of [1440, 390, 360]) {
+  test('Vercel review: no live intake or paid chat at ' + width, async ({ page }) => {
+    const path = require('node:path');
+    const site = process.env.AA8_FIXTURE_ROOT || path.resolve(process.cwd(), '_site');
+    const origin = 'https://review-only.vercel.app';
+    const sent = [];
+    await page.setViewportSize({width, height: 900});
+    await page.route('**/*', async route => {
+      const req = route.request(), url = new URL(req.url());
+      if (req.method() !== 'GET') { sent.push(url.hostname); return route.abort(); }
+      if (url.origin !== origin) return route.abort();
+      const file = path.resolve(site, url.pathname.slice(1) || 'index.html');
+      if (!file.startsWith(site + path.sep) || !require('node:fs').existsSync(file)) return route.abort();
+      return route.fulfill({path: file});
+    });
+    await page.goto(origin + '/');
+    await page.locator('#hk-launch').click();
+    await page.locator('#hk-question').fill('個別見積りを相談したい');
+    await page.locator('#hk-form button').click();
+    await expect(page.locator('#hk-log')).toContainText('自由回答を停止');
+    await page.goto(origin + '/contact.html');
+    await page.locator('[name="category"]').selectOption('導入条件整理');
+    for (const [field, value] of Object.entries({use_case:'Review only', organization:'QA', name:'Preview', email:'qa@example.invalid'})) {
+      await page.locator('[name="' + field + '"]').fill(value);
+    }
+    await page.locator('[name="privacy"]').check();
+    await page.locator('[data-contact-form] button[type="submit"]').click();
+    await expect(page.locator('[data-contact-confirm]')).toHaveJSProperty('open', true);
+    await expect(page.locator('[data-confirm-summary]')).toContainText('Review only');
+    await expect(page.locator('[data-confirm-send]')).toBeDisabled();
+    await page.locator('[data-confirm-send]').dispatchEvent('click');
+    await expect(page.locator('[data-contact-confirm]')).toHaveJSProperty('open', true);
+    await expect(page.locator('iframe[name^="aa8"]')).toHaveCount(0);
+    await page.locator('[data-confirm-back]').click();
+    await expect(page.locator('[name="use_case"]')).toHaveValue('Review only');
+    expect(sent).toEqual([]);
+  });
+}

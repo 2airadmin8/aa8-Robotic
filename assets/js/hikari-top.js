@@ -164,6 +164,11 @@
    let status=document.createElement('p');
    status.className='hk-uat-result';status.textContent='回答を確認しています…';
    log.append(title,status);scroll();
+   // Keep the local selection and manual handoff available on Preview.
+   if(/\.vercel\.app\.?$/i.test(location.hostname)){
+     status.textContent='プレビューではAIの自由回答を停止しています。用途の選択と相談内容の確認はご利用いただけます。';
+     scroll();return;
+   }
    pending=true;button.disabled=true;clear.disabled=true;
    try{
      const response=await fetch(endpoint,{method:'POST',credentials:'omit',redirect:'error',body:new URLSearchParams({question,previous}),signal:AbortSignal.timeout(28000)});
