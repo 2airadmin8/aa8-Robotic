@@ -687,6 +687,12 @@ for (const width of [1440,390,360]) {
       await expect(field(page,'category')).toHaveValue('SDK・ROS・開発環境');
       await expect(field(page,'product')).toHaveValue(/X2 EDU/);
       await expect(field(page,'source_maker')).toHaveValue('AgiBot');
+      for(const [id,limit] of [['S006',width===1440?510:890],['S004',width===1440?570:980]]) {
+        await go(page,id);
+        const hero=page.locator('main > section').first();
+        await page.evaluate(()=>document.fonts.ready);
+        expect(await hero.evaluate(el=>el.getBoundingClientRect().height)).toBeLessThanOrEqual(limit);
+      }
       await go(page,'S006'); await follow(page,'S040'); await follow(page,'S012');
       await expect(field(page,'product')).toHaveValue('');
       await expect(field(page,'category')).toHaveValue('VLA・模倣学習データ収集');

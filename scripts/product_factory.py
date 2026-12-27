@@ -637,6 +637,10 @@ def render(root: Path, product: dict, mode: str) -> str:
             name + " の可能性を、次の一歩へ。"
         ),
         "media_attribution": "画像・動画出典" if spec["videos"] else "画像出典",
+        "selection_guides": (
+            '<br><a href="/use-cases.html">展示・実演の相談 →</a>　／　<a href="/guides/agibot-sdk.html">AgiBot SDK の対応範囲 →</a>'
+            if slug == "agibot-a3-ultra" else ""
+        ),
         "title": esc(spec["title"]),
         "description": esc(spec["metaDescription"]),
         "canonical": esc(f'{PUBLIC_ORIGIN}/{product["detailPage"]}'),

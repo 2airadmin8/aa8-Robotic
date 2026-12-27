@@ -110,7 +110,7 @@ def make_index(categories: list[str], terms: list[list[str | None]]) -> str:
 # Priority terms use the existing glossary generator. The remaining entries stay unchanged.
 NEXT_STEPS = {
     "humanoid-robot": ("歩行が必要か、両手の操作が中心か", (("compare/unitree-g1-vs-g1-d.html", "G1 と G1-D を比較"), ("products.html", "機種を探す"))),
-    "quadruped-robot": ("路面や段差、計器の位置を確認する", (("use-cases/inspection-patrol.html", "点検条件"), ("products/unitree-go2.html", "Go2 の実機動画"))),
+    "quadruped-robot": ("路面や段差、計器の位置を確認する", (("use-cases/inspection-patrol.html", "点検条件"), ("products/unitree-go2.html", "Go2 の実機動画"), ("use-cases.html", "ほかの用途を比較"))),
     "physical-ai": ("実機で確認する作業を決める", (("use-cases.html", "用途から探す"), ("glossary/poc.html", "実証の進め方"))),
     "vla": ("言語指示が必要か、決まった動作で足りるか", (("use-cases/vla-data-collection.html", "映像・動作の記録条件"), ("use-cases.html", "ほかの用途を探す"))),
     "data-collection": ("映像・関節の状態・指令の時刻をそろえる", (("use-cases/vla-data-collection.html", "収集の構成例"), ("glossary/rgb-d-camera.html", "RGB-D カメラ"))),
