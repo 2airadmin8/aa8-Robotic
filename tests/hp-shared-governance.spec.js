@@ -571,3 +571,150 @@ for (const width of [1440,390,360]) {
     await expect(page.locator('form [name="use_case"]')).toHaveValue('');
   });
 }
+
+// WBS rows 39–42 in サイトマップ比較図. Both Factory browser jobs run the same
+// journeys against their own build. No API, external navigation or real POST.
+for (const width of [1440,390,360]) {
+  test.describe('R3 customer routes '+width, () => {
+    test.use({viewport:{width,height:width===1440?900:844},hasTouch:width<600,isMobile:width<600});
+    test.beforeEach(async ({page}) => {
+      await page.route('**/*',route => {
+        const req=route.request();
+        return req.method()==='GET' && new URL(req.url()).origin===ROOT ? route.fallback() : route.abort();
+      });
+    });
+    const field=(page,name)=>page.locator('[data-contact-form] [name="'+name+'"]');
+    const go=async(page,id)=>{
+      await page.goto(ROOT+routesR3[id]);
+      await expect(page.locator('main h1')).toHaveCount(1);
+    };
+    const follow=async(page,id,selector)=>{
+      const link=page.locator(selector||('main a[href*="'+routesR3[id].split('/').pop()+'"]')).first();
+      await expect(link).toBeVisible();
+      await link.click();
+      await expect.poll(()=>new URL(page.url()).pathname).toBe(routesR3[id]);
+      await expect(page.locator('main h1')).toHaveCount(1);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+    };
+
+    test('inspection: visit guide with model, quantity, battery, edit and return',async({page})=>{
+      await go(page,'S003');
+      await follow(page,'N03');
+      await follow(page,'S017');
+      await expect(page.locator('#purpose')).toHaveValue('巡回・点検');
+      await page.locator('#configuration').selectOption({label:'Unitree Go2 PRO'});
+      await page.locator('#quantity').fill('2');
+      await page.locator('.go2-open').click();
+      await page.locator('.go2-add[aria-label*="標準バッテリー"]').click();
+      await page.locator('.go2-step input[aria-label*="標準バッテリー"]').fill('3');
+      await page.locator('.go2-apply').click();
+      await follow(page,'N01','#go2-price-guide');
+      await expect(page.locator('#go2-review')).toContainText('2台');
+      await follow(page,'S012','#go2-estimate');
+      await expect(field(page,'source_service')).toHaveValue('');
+      await expect(field(page,'product')).toHaveValue('Unitree Go2 PRO');
+      await expect(field(page,'use_case')).toHaveValue('巡回・点検');
+      await expect(field(page,'message')).toHaveValue(/希望台数：2台/);
+      await expect(field(page,'message')).toHaveValue(/標準バッテリー.*3本/);
+      await expect(page.locator('[name=category] option:checked')).toHaveText('見積依頼');
+      await field(page,'schedule').fill('納品希望日を相談');
+      await field(page,'organization').fill('動作確認');
+      await field(page,'name').fill('テスト担当');
+      await field(page,'email').fill('qa@example.invalid');
+      await field(page,'privacy').check();
+      await page.locator('.contact-submit').click();
+      await expect(page.locator('[data-confirm-summary]')).toContainText('納品希望日を相談');
+      await page.locator('[data-confirm-back]').click();
+      await expect(field(page,'product')).toHaveValue('Unitree Go2 PRO');
+      await expect(field(page,'message')).toHaveValue(/標準バッテリー.*3本/);
+      await expect(field(page,'schedule')).toHaveValue('納品希望日を相談');
+      await go(page,'N03');
+      await follow(page,'S012','main a[href*="service=poc"]');
+      await expect(field(page,'category')).toHaveValue('PoC設計');
+      await expect(field(page,'message')).toHaveValue('');
+      await expect(field(page,'product')).toHaveValue('');
+    });
+
+    test('education: explicit procurement, general intent, case and estimate',async({page})=>{
+      await go(page,'S003'); await follow(page,'N06'); await follow(page,'S018');
+      await follow(page,'S041','main a[href*="model=x2-edu"]');
+      await follow(page,'S012','main a[href*="service=university-procurement"]');
+      await expect(field(page,'product')).toHaveValue('AgiBot X2 EDU');
+      await expect(field(page,'source_service')).toHaveValue('university-procurement');
+      await expect(field(page,'product')).not.toHaveValue(/Go2/);
+      await expect(page.locator('[name=category] option:checked')).toHaveText('大学購買の見積依頼');
+      await field(page,'category').selectOption('導入条件整理');
+      await expect(field(page,'source_service')).toHaveValue('');
+      await go(page,'N06'); await follow(page,'S012','main a[href*="service=use-case-review"]');
+      await expect(field(page,'category')).toHaveValue('導入条件整理');
+      await expect(field(page,'product')).toHaveValue('');
+      await go(page,'S005');
+      await expect(page.locator('main h1')).toContainText('大学研究室');
+      await follow(page,'S042');
+      await expect(page.locator('.case-caution')).toContainText('未確認');
+      await follow(page,'S041'); await follow(page,'S012','main a[href*="service=university-procurement"]');
+      await expect(field(page,'product')).toHaveValue('');
+      await go(page,'S004');await follow(page,'N05');await follow(page,'S007');
+      await go(page,'N05'); await follow(page,'S012','main a[href*="request_type=quote"]');
+      await expect(page.locator('[name=category] option:checked')).toHaveText('見積依頼');
+      await expect(field(page,'source_service')).toHaveValue('');
+      await expect(field(page,'use_case')).toHaveValue(/納期/);
+    });
+
+    test('bimanual: compare, remove, reselect, ask without chat',async({page})=>{
+      await go(page,'S052'); await follow(page,'S040'); await follow(page,'S016');
+      await follow(page,'S002','main a[href$="compare=unitree-g1-d,agibot-g2"]');
+      await expect(page.locator('#research-pair')).toBeVisible();
+      await page.locator('[data-compare-clear]').click();
+      await expect(page.locator('#research-pair')).toBeHidden();
+      await go(page,'S016');await follow(page,'S002','main a[href$="compare=unitree-g1-d,agibot-g2"]');
+      await follow(page,'S012','#research-pair .primary');
+      await expect(field(page,'category')).toHaveValue('製品比較・選定');
+      await expect(field(page,'product')).toHaveValue('Unitree G1-D / AgiBot G2');
+      await expect(field(page,'use_case')).toHaveValue(/双腕/);
+      await go(page,'S015');await follow(page,'N02');await follow(page,'S012');
+      await expect(field(page,'product')).toHaveValue('Unitree G1-D');
+      await go(page,'S016');await follow(page,'S036');
+    });
+
+    test('technical search: both SDKs and an undecided inquiry',async({page})=>{
+      await go(page,'S072'); await follow(page,'S034'); await follow(page,'S017');
+      await follow(page,'S012','main a[data-product-cta][href*="service=technical-review"]');
+      await expect(field(page,'product')).toHaveValue('Unitree Go2');
+      await expect(field(page,'category')).toHaveValue('SDK・ROS・開発環境');
+      await go(page,'S072'); await follow(page,'S038'); await follow(page,'S018');
+      await follow(page,'S012','main a[href*="service=technical-review"]');
+      await expect(field(page,'category')).toHaveValue('SDK・ROS・開発環境');
+      await expect(field(page,'product')).toHaveValue(/X2 EDU/);
+      await go(page,'S006'); await follow(page,'S040'); await follow(page,'S012');
+      await expect(field(page,'product')).toHaveValue('');
+      await expect(field(page,'category')).toHaveValue('VLA・模倣学習データ収集');
+    });
+
+    test('HIKARI: explicit topic, opt in, cancel, empty candidate and manual fallback',async({page})=>{
+      await go(page,'N03');await follow(page,'S087','main a[href*="select=inspection"]');
+      await expect(page.locator('#hk-plan select')).toHaveValue('inspection');
+      const choices=page.locator('#hk-candidates input');
+      await expect(choices).toHaveCount(1);await expect(choices).not.toBeChecked();
+      await choices.check();await page.locator('#hk-plan textarea').fill('巡回と読取りを検討');
+      await page.locator('#hk-review').click();
+      await expect(page.locator('#hk-final')).toContainText('Unitree Go2');
+      expect(await page.evaluate(()=>sessionStorage.getItem('aa8-selected-task'))).toBeNull();
+      await page.locator('#hk-accept').click();
+      await expect(page).toHaveURL(ROOT+'/contact.html?from_hikari=1');
+      await expect(field(page,'product')).toHaveValue('Unitree Go2');
+      await expect(field(page,'use_case')).toHaveValue('巡回と読取りを検討');
+      await page.locator('[data-handoff-clear]').click();
+      await expect(field(page,'product')).toHaveValue('');
+      await expect(page.locator('[data-go2-options]')).toBeHidden();
+      await go(page,'N06');await follow(page,'S087','main a[href*="select=education"]');
+      await expect(page.locator('#hk-plan select')).toHaveValue('education');
+      await expect(choices).toHaveCount(1); await expect(choices).not.toBeChecked();
+      await page.locator('#hk-plan select').selectOption('');
+      await expect(choices).toHaveCount(0);await page.locator('#hk-cancel').click();
+      await follow(page,'S012','#hk-handoff a[href="contact.html"]');
+      await expect(field(page,'product')).toHaveValue('');
+      await expect(field(page,'source_service')).toHaveValue('');
+    });
+  });
+}

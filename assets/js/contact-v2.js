@@ -22,21 +22,30 @@
     caseId: params.get('case') || '',
     useCase: params.get('use_case') || '',
     message: params.get('message') || '',
+    request: params.get('request_type') || '',
+    options: params.get('go2_options') || '',
+    confirmed: false,
   };
 
   if (params.get('from_hikari') === '1') {
+    for (const key of Object.keys(source)) source[key] = '';
     // Read only the confirmed, short-lived handoff in this tab. No chat transcript or URL payload.
     try {
       const h = JSON.parse(sessionStorage.getItem('aa8-selected-task') || 'null');
-      const catalog = {'unitree-g1-d':'Unitree G1-D','agibot-g2':'AgiBot G2'};
+      const catalog = {'unitree-g1-d':'Unitree G1-D','agibot-g2':'AgiBot G2',
+        'unitree-go2-edu':'Unitree Go2','agibot-x2-edu':'AgiBot X2 EDU'};
       if(h && h.confirmed === true && Date.now() >= h.at && Date.now()-h.at < 900000
           && Array.isArray(h.ids) && h.ids.length <= 2 && h.ids.every(id=>Object.hasOwn(catalog,id))) {
+        source.confirmed = true;
         source.product = [...new Set(h.ids)].map(id=>catalog[id]).join(' / ');
         source.useCase = String(h.summary||'').trim().slice(0,400);
       }
     } catch { /* Manual consultation is always available. */ }
   }
   const sourceConfig = {
+    sdk: { category: 'SDK・ROS・開発環境', label: '開発環境' },
+    materials: { category: '導入条件整理', label: '資料請求' },
+    education: { category: '導入条件整理', label: '研究・教育' },
     'after-sales': {category:'初期設定・保守', label:'購入後のご相談'},
     poc: { category: 'PoC設計', label: 'PoC設計' },
     'university-procurement': { category: '見積・大学購買', label: '大学購買支援' },
@@ -61,13 +70,29 @@
   // Legacy versions retained a token even after a completed submission.
   // An absent draft means there is no pending submission to retry.
   if (!localStorage.getItem(draftKey)) sessionStorage.removeItem(submissionKey);
-  restoreDraft();
-  applyPrefill();
+  const restored = restoreDraft();
+  applyPrefill(restored);
   installDraftControls();
   const confirmError = dialog.querySelector('[data-confirm-error]');
   const backButton = dialog.querySelector('[data-confirm-back]');
   let submitted = false;
 
+  // The dedicated intake field describes the current choice, not a discarded origin.
+  function syncIntent() {
+    const category = form.elements.namedItem('category');
+    if (source.service === 'university-procurement' && category.value !== '見積・大学購買') {
+      form.elements.namedItem('source_service').value = '';
+      category.querySelector('option[value="見積・大学購買"]').textContent = '見積依頼';
+      if (prefillNotice) prefillNotice.hidden = true;
+    }
+    if (form.elements.namedItem('product').value !== source.product) {
+      form.elements.namedItem('source_product').value = '';
+      form.elements.namedItem('source_maker').value = '';
+      if (prefillNotice) prefillNotice.hidden = true;
+    }
+  }
+  if (restored) syncIntent();
+  form.addEventListener('change', syncIntent);
   form.addEventListener('input', debounce(saveDraft, 350));
   form.addEventListener('change', saveDraft);
 
@@ -284,7 +309,7 @@
       updateDraftStatus('下書きを消去しました。');
     });
 
-    updateDraftStatus(localStorage.getItem(draftKey) ? '保存済みの下書きを復元しました。' : '入力すると自動保存されます。');
+    updateDraftStatus(restored ? '保存済みの下書きを復元しました。' : '入力すると自動保存されます。');
   }
 
   function saveDraft() {
@@ -312,16 +337,17 @@
       if (!raw) return;
       const draft = JSON.parse(raw);
       // A saved product draft must not seed another model, service or explicit handoff.
-      if (source.product || source.service || source.useCase || source.message || params.has('from_hikari')) {
-        if (draft.context !== JSON.stringify(source)) {
-          sessionStorage.removeItem(submissionKey);
-          return;
-        }
+      if (draft.context !== JSON.stringify(source) &&
+          (draft.context || Object.values(source).some(Boolean) || params.has('from_hikari'))) {
+        sessionStorage.removeItem(submissionKey);
+        return false;
       }
+      if (params.has('from_hikari') && !source.confirmed) return false;
       Object.entries(draft.values || {}).forEach(([name, value]) => {
         const field = form.elements.namedItem(name);
         if (field && typeof value === 'string') field.value = value;
       });
+      return true;
     } catch (error) {
       localStorage.removeItem(draftKey);
     }
@@ -351,7 +377,7 @@
     return document.referrer || window.location.href;
   }
 
-  function applyPrefill() {
+  function applyPrefill(keepEdits = false) {
     const productField = form.elements.namedItem('product');
     const categoryField = form.elements.namedItem('category');
     const useCaseField = form.elements.namedItem('use_case');
@@ -370,15 +396,15 @@
       if (field) field.value = value;
     });
 
-    if (productField && source.product) productField.value = source.product;
-    if (productField && source.maker && !productField.value) productField.value = source.maker;
-    if (useCaseField && source.useCase) useCaseField.value = source.useCase;
-    if (messageField && source.message) messageField.value = source.message;
+    if (productField && source.product && !keepEdits) productField.value = source.product;
+    if (productField && !keepEdits && source.maker && !source.service && !productField.value) productField.value = source.maker;
+    if (useCaseField && !keepEdits && source.useCase) useCaseField.value = source.useCase;
+    if (messageField && !keepEdits && source.message) messageField.value = source.message;
 
     // An ordinary quote has no university service. Preserve the established
     // wire category for intake; never infer an edition from the legacy catalog ID.
-    if (params.get('from_hikari') === '1' && categoryField) {
-      categoryField.value = '製品比較・選定';
+    if (source.confirmed && categoryField) {
+      if (!keepEdits) categoryField.value = '製品比較・選定';
       const reset = document.createElement('button');
       reset.type = 'button';
       reset.textContent = '引き継いだ機種と用途を取り消す';
@@ -388,7 +414,10 @@
         if(prefillNotice) prefillNotice.hidden = true;
         sessionStorage.removeItem('aa8-selected-task');
         history.replaceState(null,'',location.pathname);
-        source.product='';source.useCase='';
+        source.product='';source.useCase='';source.confirmed=false;
+        params.delete('from_hikari');
+        sessionStorage.removeItem(submissionKey);
+        productField.dispatchEvent(new Event('change',{bubbles:true}));
         saveDraft();reset.remove();productField.focus();
       });
       if (!form.querySelector('[data-handoff-clear]')) {
@@ -396,27 +425,30 @@
         productField.closest('label').after(reset);
       }
     }
-    const plainQuote = !source.service && params.get('request_type') === 'quote';
+    const plainQuote = !source.service && source.request === 'quote';
     const requestOption = categoryField?.querySelector('option[value="見積・大学購買"]');
     if(requestOption) requestOption.textContent = source.service === 'university-procurement' ? '大学購買の見積依頼' : '見積依頼';
     const config = plainQuote
       ? { category: '見積・大学購買', label: 'お見積もり' }
       : sourceConfig[source.service] || sourceConfig[source.theme];
-    if (categoryField && config?.category) categoryField.value = config.category;
+    if (!keepEdits && categoryField && config?.category) categoryField.value = config.category;
     // Product-only consultation links have no service code. Preselect a reversible
     // default without replacing an existing user-selected draft category.
-    else if (categoryField && !categoryField.value && source.product) {
+    else if (!keepEdits && categoryField && !categoryField.value && source.product) {
       categoryField.value = '導入条件整理';
     }
 
-    if (source.caseId && useCaseField && !useCaseField.value) {
+    if (!keepEdits && source.caseId && useCaseField && !useCaseField.value) {
       useCaseField.value = `${caseLabels[source.caseId] || source.caseId}を参考に、同様の条件整理を希望`;
     }
 
     const label = config?.label;
     const maker = source.maker && !source.product.startsWith(source.maker + ' ') ? source.maker : '';
     const labels = [source.product, maker, label, caseLabels[source.caseId]].filter(Boolean);
-    if (labels.length && prefillNotice) {
+    if (keepEdits && prefillNotice) {
+      prefillNotice.hidden = false;
+      prefillNotice.textContent = 'この相談の下書きを復元しました。内容をご確認ください。';
+    } else if (labels.length && prefillNotice) {
       prefillNotice.hidden = false;
       prefillNotice.textContent = `前のページから「${labels.join('・')}」を引き継ぎました。内容は自由に変更できます。`;
     }

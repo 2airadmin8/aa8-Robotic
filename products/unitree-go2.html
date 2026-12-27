@@ -526,7 +526,8 @@ main.selection .chapter button:hover{text-decoration:underline;text-underline-of
   <div class="go2-summary" aria-live="polite"></div>
 </div>
 <fieldset><legend>導入サポート（任意）</legend><label><input type="checkbox" value="初期設定・操作説明">初期設定・操作説明</label><label><input type="checkbox" value="SDK・ROS 2の開発環境">開発環境の相談</label></fieldset>
-<p><a href="../guides/unitree-go2-price.html">Go2 の見積項目を確認する →</a></p><div class="buttons"><a data-product-cta class="choose g1-button primary" href="/contact.html?product=Unitree+Go2&amp;maker=Unitree&amp;product_id=unitree-go2-edu&amp;request_type=quote&amp;source_page=https%3A%2F%2Frobotics.air-admin8.co.jp%2Fproducts%2Funitree-go2.html">見積もりフォームへ</a> <a data-product-cta class="choose g1-button secondary" href="/contact.html?product=Unitree+Go2&amp;maker=Unitree&amp;product_id=unitree-go2-edu&amp;service=poc&amp;request_type=poc&amp;source_page=https%3A%2F%2Frobotics.air-admin8.co.jp%2Fproducts%2Funitree-go2.html">実証実験の相談</a></div></div></div></section>
+<p><a href="../use-cases/inspection-patrol.html">巡回時の読取り条件</a>　／　<a href="../index.html?select=inspection#r-assistant">HIKARI と点検条件を整理</a></p>
+<p><a id="go2-price-guide" href="../guides/unitree-go2-price.html">Go2 の見積項目を確認する →</a></p><div class="buttons"><a data-product-cta class="choose g1-button primary" href="/contact.html?product=Unitree+Go2&amp;maker=Unitree&amp;product_id=unitree-go2-edu&amp;request_type=quote&amp;source_page=https%3A%2F%2Frobotics.air-admin8.co.jp%2Fproducts%2Funitree-go2.html">見積もりフォームへ</a> <a data-product-cta class="choose g1-button secondary" href="/contact.html?product=Unitree+Go2&amp;maker=Unitree&amp;product_id=unitree-go2-edu&amp;service=poc&amp;request_type=poc&amp;source_page=https%3A%2F%2Frobotics.air-admin8.co.jp%2Fproducts%2Funitree-go2.html">実証実験の相談</a></div></div></div></section>
 
 <script src="/assets/js/go2-accessories.js?v=20261216-2"></script>
 <script>
@@ -688,6 +689,8 @@ const canonical=document.querySelector('link[rel="canonical"]').href;
 const isFile=location.protocol==='file:';
 const site='https://robotics.air-admin8.co.jp';
 const siteLinks=[];
+const guide=main.querySelector('#go2-price-guide');
+if (purpose && incoming.get('task') === 'inspection') purpose.value='巡回・点検';
 function restore(){
  if(!quantity)return;
  const state=history.state?.aa8Inquiry;
@@ -756,6 +759,15 @@ function update(){
     const v=incoming.get(k);
     if(v && /^[a-z0-9_-]{1,64}$/i.test(v))u.searchParams.set(k,v)
    }
+   if (guide && a.matches('[data-product-cta]') && u.searchParams.get('request_type')==='quote') {
+    // Carry only selections from this product's controls through the price guide.
+    const next=new URL(guide.getAttribute('href'),location.href);
+    next.search='';
+    for (const key of ['product','message','go2_options','use_case']) {
+      if (u.searchParams.has(key)) next.searchParams.set(key,u.searchParams.get(key));
+    }
+    guide.href=next.href;
+   }
    if(isFile && quantity){a.target='_blank';a.rel='noopener noreferrer'}
    a.setAttribute('href',(isFile && quantity?site:'')+u.pathname+u.search+(quantity?'#contact-form':''));
  }
@@ -763,7 +775,7 @@ function update(){
 if(quantity){
  document.addEventListener('click',e=>{
   const a=e.target.closest('a');
-  if(!a||(a!==plusLink&&!siteLinks.includes(a)&&!a.matches('[data-product-cta]')))return;
+  if(!a||(a!==guide&&a!==plusLink&&!siteLinks.includes(a)&&!a.matches('[data-product-cta]')))return;
   if(!quantity.checkValidity()){
    e.preventDefault();quantity.scrollIntoView({block:'center'});quantity.reportValidity();return;
   }
