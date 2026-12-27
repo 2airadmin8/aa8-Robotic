@@ -54,7 +54,8 @@
 // A specific product is carried only from an explicit link. Reading this page never selects a service.
 if (new URLSearchParams(location.search).get('model') === 'x2-edu') {
   document.querySelectorAll('main a[href*="contact.html?service=university-procurement"], main a[href*="contact.html?request_type=quote"]').forEach(link => {
-    const url = new URL(link.href);
+    const url = new URL(link.getAttribute('href'), location.href);
+    url.searchParams.set('maker', 'AgiBot');
     url.searchParams.set('product', 'AgiBot X2 EDU');
     link.href = url.href;
   });

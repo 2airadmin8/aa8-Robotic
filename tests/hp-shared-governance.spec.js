@@ -641,7 +641,7 @@ for (const width of [1440,390,360]) {
       await follow(page,'S012','main a[href*="service=university-procurement"]');
       await expect(field(page,'product')).toHaveValue('AgiBot X2 EDU');
       await expect(field(page,'source_service')).toHaveValue('university-procurement');
-      await expect(field(page,'product')).not.toHaveValue(/Go2/);
+      await expect(field(page,'source_maker')).toHaveValue('AgiBot');
       await expect(page.locator('[name=category] option:checked')).toHaveText('大学購買の見積依頼');
       await field(page,'category').selectOption('導入条件整理');
       await expect(field(page,'source_service')).toHaveValue('');
@@ -686,6 +686,7 @@ for (const width of [1440,390,360]) {
       await follow(page,'S012','main a[href*="service=technical-review"]');
       await expect(field(page,'category')).toHaveValue('SDK・ROS・開発環境');
       await expect(field(page,'product')).toHaveValue(/X2 EDU/);
+      await expect(field(page,'source_maker')).toHaveValue('AgiBot');
       await go(page,'S006'); await follow(page,'S040'); await follow(page,'S012');
       await expect(field(page,'product')).toHaveValue('');
       await expect(field(page,'category')).toHaveValue('VLA・模倣学習データ収集');
