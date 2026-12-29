@@ -183,6 +183,9 @@ for (const width of [1440, 390, 360]) {
     await page.locator('#hk-question').fill('個別見積りを相談したい');
     await page.locator('#hk-form button').click();
     await expect(page.locator('#hk-log')).toContainText('自由回答を停止');
+    await expect(page.locator('#hk .hk-biz-contact')).toHaveAttribute('href','/contact.html');
+    await page.locator('#hk .hk-biz-contact').click();
+    await expect(page).toHaveURL(origin + '/contact.html');
     await page.goto(origin + '/contact.html');
     await page.locator('[name="category"]').selectOption('導入条件整理');
     for (const [field, value] of Object.entries({use_case:'Review only', organization:'QA', name:'Preview', email:'qa@example.invalid'})) {

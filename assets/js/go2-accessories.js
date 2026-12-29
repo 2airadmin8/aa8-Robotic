@@ -78,7 +78,7 @@
       <div class="go2-tabs" role="group" aria-label="オプションの分類">
       ${groups.map((g,i)=>`<button type="button" data-group="${i}" aria-pressed="false">${g} <span></span></button>`).join('')}</div>
       <div class="go2-scroll" tabindex="0" role="region" aria-label="オプション一覧">
-        <p class="go2-instruction">標準付属品を除く追加分の合計をご指定ください。対応機種と提供条件を確認のうえ、ご案内します。</p>
+        <p class="go2-instruction">同梱分を除いた注文全体の追加数を入力してください。機体の版ごとに適合確認が必要です。</p>
         <div class="go2-grid"></div>
         <p class="go2-empty" hidden>まだ選択されていません。</p>
       </div>
@@ -248,8 +248,23 @@
       message.dispatchEvent(new Event('change',{bubbles:true}));
     }
   }
+  // A change from a purchase to a trial must not order the original extras.
+  const trial=()=>form.elements.category.value==='PoC設計';
+  function clearPurchase(){
+    saved={};
+    message.value=stripParts(message.value).split('\n').filter(line=>
+      !/^(?:見積もりと納期を教えてください。|R&D Plusの構成と見積もりについて相談したいです。|希望台数：[1-9][0-9]{0,3}台)$/.test(line)
+    ).join('\n').trim();
+    renderSummary();
+    try{history.replaceState({...history.state,go2Parts:''},'')}catch{}
+  }
+  form.elements.category.addEventListener('change',()=>{
+    slot.hidden=trial() || !isGo2(product.value);
+    if(trial())clearPurchase();
+  });
   function restoreFromLink(reset){
     slot.hidden=!isGo2(product.value);
+    if (trial()) {slot.hidden=true;clearPurchase();return}
     if (slot.hidden) return;
     const fromLink=params.get('go2_options');
     const fromHistory=reset?null:history.state?.go2Parts;
@@ -275,7 +290,8 @@
   restoreFromLink(false);
   form.addEventListener('reset',()=>queueMicrotask(()=>restoreFromLink(true)));
   product.addEventListener('change',()=>{
-    slot.hidden=!isGo2(product.value);
+    slot.hidden=trial() || !isGo2(product.value);
+    if(slot.hidden)clearPurchase();
     if(!slot.hidden && product.value==='Unitree Go2 R&D')delete saved.rc;
     if(slot.hidden)saved={};
     renderSummary();

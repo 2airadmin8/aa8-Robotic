@@ -89,6 +89,19 @@ def head(title: str, description: str, canonical: str, depth: int = 0, schema: d
 {structured}</head><body>'''
 
 
+# Link the existing 34 detail terms through the index without changing their articles.
+INDEX_ROUTES = {
+    slug: (target, label)
+    for target, label, slugs in (
+        ("products.html", "機体の構成を比べる", "robot-arm amr dual-arm-robot mobile-manipulator"),
+        ("use-cases/vla-data-collection.html", "学習・収集条件を確認", "embodied-ai vlm world-model robot-foundation-model diffusion-policy act imitation-learning robot-dataset cross-embodiment rgb-d-camera force-sensor"),
+        ("resources.html", "開発環境と SDK を調べる", "reinforcement-learning domain-randomization motion-planning task-planning whole-body-control slam 3d-scene-reconstruction ros2-qos tf2 urdf simulation sim-to-real digital-twin isaac-sim isaac-lab hardware-in-the-loop"),
+        ("checklist.html", "導入前の条件を確認", "giteki un38-3 e-stop"),
+    )
+    for slug in slugs.split()
+}
+
+
 def make_index(categories: list[str], terms: list[list[str | None]]) -> str:
     cards: list[str] = []
     for category in categories:
@@ -97,6 +110,9 @@ def make_index(categories: list[str], terms: list[list[str | None]]) -> str:
             if term_category != category:
                 continue
             detail = f'<a class="term-link" href="glossary/{slug}.html">詳しく見る →</a>' if slug else ""
+            if slug in INDEX_ROUTES:
+                target, label = INDEX_ROUTES[slug]
+                detail += f'<p><a href="{esc(target)}">{esc(label)} →</a></p>'
             rows.append(f'<article class="term-card" data-term="{esc(str(jp))} {esc(str(en))} {esc(category)}"><h3>{esc(str(jp))}</h3><p class="term-en">{esc(str(en))}</p><p>{esc(str(description))}</p>{detail}</article>')
         cards.append(f'<section class="glossary-category" data-category="{esc(category)}"><h2>{esc(category)}</h2><div class="term-grid">{"".join(rows)}</div></section>')
     buttons = '<button type="button" data-category-filter="" aria-pressed="true">すべて</button>' + "".join(f'<button type="button" data-category-filter="{esc(category)}" aria-pressed="false">{esc(category)}</button>' for category in categories)
@@ -151,6 +167,8 @@ def update_sitemap(urls: list[str]) -> None:
 
 def generate() -> dict[str, int]:
     categories, terms = load_data()
+    if set(INDEX_ROUTES) != {t[4] for t in terms if t[4]} - set(NEXT_STEPS):
+        raise ValueError("Each detail term needs either a direct next step or an index route")
     OUTPUT.mkdir(parents=True, exist_ok=True)
     (OUTPUT / "glossary.html").write_text(make_index(categories, terms), encoding="utf-8")
     detail_dir = OUTPUT / "glossary"

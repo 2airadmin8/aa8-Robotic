@@ -47,6 +47,18 @@
         <section class="form-section" aria-labelledby="form-section-1"><div class="form-section-heading"><span class="form-section-number">01</span><div><h3 id="form-section-1">相談したい内容</h3><p>製品未定でも問題ありません。</p></div></div>
           <label>相談区分 <span>必須</span><select name="category" required><option value="">選択してください</option><option>導入条件整理</option><option>製品比較・選定</option><option value="見積・大学購買">見積依頼</option><option>PoC設計</option><option>VLA・模倣学習データ収集</option><option>SDK・ROS・開発環境</option><option>初期設定・保守</option><option>会社・協業相談</option><option>その他</option></select></label>
           <label>検討中の製品・メーカー <small>未定でも可</small><input type="text" name="product" placeholder="例：Unitree G1-D、AgiBot G2、未定"></label>
+          <div data-edit-models class="actions" hidden></div>
+          <div data-campus hidden>
+            <h4>学内提出の条件（任意）</h4>
+            <p>決まった項目だけ入力してください。相談区分を変更すると、この欄の内容は消去されます。</p>
+            <label>希望する形態<select name="campus_type"><option value="">未定</option><option>完成品</option><option>組立キット</option><option>両方を比較</option></select></label>
+            <div class="form-grid two-columns">
+              <label>班数<input type="number" name="campus_groups" min="1" max="9999" step="1"></label>
+              <label>希望台数<input type="number" name="campus_units" min="1" max="9999" step="1"></label>
+              <label>指定書式・必要書類<input type="text" name="campus_docs" maxlength="120" placeholder="例：大学指定の見積書"></label>
+              <label>検収希望日<input type="date" name="campus_date"></label>
+            </div>
+          </div>
           <div data-go2-options class="go2-options" hidden>
   <button class="go2-open" type="button" aria-haspopup="dialog"><span>オプションを選ぶ</span><b aria-hidden="true">＋</b></button>
   <div class="go2-summary" aria-live="polite"></div>

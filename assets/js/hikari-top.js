@@ -3,6 +3,8 @@
  const root=document.getElementById('hk');
  const raw=form?.getAttribute('data-hikari-api');
  if(!root||!raw)return;
+ const preview=/\.vercel\.app\.?$/i.test(location.hostname);
+ if(preview)root.querySelector('.hk-biz-contact')?.setAttribute('href','/contact.html');
  let endpoint;
  try{
    const u=new URL(raw);
@@ -95,7 +97,26 @@
    step.scrollIntoView({block:'nearest'});
    (step.querySelector('select,button')||step).focus({preventScroll:true});
  };
+ const questions={
+   arms:'左右の手で何を持ち、どの動作を同時に記録しますか？',
+   mobile:'移動中の操作と、停止後の操作のどちらが必要ですか？',
+   inspection:'夜間の照度、計器までの距離、読みたい数字の大きさは？',
+   education:'完成品で実習しますか？ 組み立てから学びますか？'
+ };
+ const prompt=document.createElement('p');
+ prompt.id='hk-task-question';
+ prompt.setAttribute('aria-live','polite');
+ summary.setAttribute('aria-describedby',prompt.id);
+ summary.closest('label')?.before(prompt);
+ if(!prompt.isConnected)summary.before(prompt);
+ let previousTask='';
  task.onchange=()=>{
+   if(previousTask!==task.value){
+     summary.value='';
+     try{sessionStorage.removeItem('aa8-selected-task')}catch{}
+   }
+   previousTask=task.value;
+   prompt.textContent=questions[task.value]||'機種を選ばず、確認したいことだけでも相談できます。';
    candidate.replaceChildren();
    for (const id of options[task.value] || []){
      const product=document.getElementById(id);
@@ -165,8 +186,13 @@
    status.className='hk-uat-result';status.textContent='回答を確認しています…';
    log.append(title,status);scroll();
    // Keep the local selection and manual handoff available on Preview.
-   if(/\.vercel\.app\.?$/i.test(location.hostname)){
+   if(preview){
      status.textContent='プレビューではAIの自由回答を停止しています。用途の選択と相談内容の確認はご利用いただけます。';
+     const next=document.createElement('button');
+     next.type='button';
+     next.textContent='用途を選んで相談する';
+     next.onclick=()=>start.click();
+     status.append(document.createElement('br'),next);
      scroll();return;
    }
    pending=true;button.disabled=true;clear.disabled=true;

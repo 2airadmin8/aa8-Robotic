@@ -4,7 +4,7 @@
 (() => {
   const selected = new URLSearchParams(location.search);
   const model = selected.get('product');
-  if (!['Unitree Go2','Unitree Go2 AIR','Unitree Go2 PRO','Unitree Go2 R&D'].includes(model)) return;
+  if (!['Unitree Go2','Unitree Go2 AIR','Unitree Go2 PRO','Unitree Go2 R&D','Unitree Go2 R&D Plus'].includes(model)) return;
   const link = document.getElementById('go2-estimate');
   const quote = new URL(link.getAttribute('href'), location.href);
   quote.searchParams.set('product',model);
@@ -23,7 +23,9 @@
   const options = selected.get('go2_options');
   if (options && options.length <= 400 && /^([a-z0-9]{2}\.[1-9][0-9]{0,3}e?,)*[a-z0-9]{2}\.[1-9][0-9]{0,3}e?$/.test(options)) {
     quote.searchParams.set('go2_options',options);
-    info.push('追加品は見積フォームで確認・変更できます');
+    const battery = options.split(',').find(item => item.startsWith('bs.'));
+    if (battery) info.push('標準バッテリー 追加合計 '+parseInt(battery.slice(3),10)+'本');
+    info.push('同梱分を除く追加品の適合は要確認。フォームで数量を変更できます');
   }
   link.href=quote.href;
   check.textContent='選択した内容　'+info.join(' ／ ');

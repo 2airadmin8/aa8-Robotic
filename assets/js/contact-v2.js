@@ -88,23 +88,68 @@
   }
   let submitted = false;
 
-  // The dedicated intake field describes the current choice, not a discarded origin.
+  // Derive the receipt and the confirmation from the same explicit choices.
+  const campus = form.querySelector('[data-campus]');
+  const modelActions = form.querySelector('[data-edit-models]');
+  const productInput = form.elements.namedItem('product');
+  const categoryInput = form.elements.namedItem('category');
+  const school = 'university-procurement';
   function syncIntent() {
-    const category = form.elements.namedItem('category');
-    if (source.service === 'university-procurement' && category.value !== '見積・大学購買') {
-      form.elements.namedItem('source_service').value = '';
-      category.querySelector('option[value="見積・大学購買"]').textContent = '見積依頼';
+    const category = categoryInput.value;
+    const service = form.elements.namedItem('source_service');
+    const specific = Object.hasOwn(sourceConfig,source.service) && sourceConfig[source.service].category;
+    if (specific && category !== specific) {
+      service.value = '';
       if (prefillNotice) prefillNotice.hidden = true;
     }
-    if (form.elements.namedItem('product').value !== source.product) {
-      form.elements.namedItem('source_product').value = '';
-      form.elements.namedItem('source_maker').value = '';
-      if (prefillNotice) prefillNotice.hidden = true;
+    const academic = service.value === school && category === '見積・大学購買';
+    campus.hidden = !academic;
+    campus.querySelectorAll('input,select').forEach(input => {
+      input.disabled = !academic;
+      if (!academic) input.value = '';
+    });
+    if (source.service === school && !academic) {
+      categoryInput.querySelector('option[value="見積・大学購買"]').textContent = '見積依頼';
+    }
+    const choice = productInput.value.trim();
+    const original = choice === source.product;
+    const makers = selectedMakers(choice, original);
+    form.elements.namedItem('source_product').value = original || makers ? choice : '';
+    form.elements.namedItem('source_maker').value = makers;
+    if (!original && prefillNotice) prefillNotice.hidden = true;
+    const models = choice.split(' / ');
+    if (service.value === 'multi-brand-comparison' && (!makers || models.length < 2)) service.value = '';
+    if (modelActions.dataset.choice === choice) return;
+    modelActions.dataset.choice = choice;
+    modelActions.replaceChildren();
+    modelActions.hidden = !makers || !choice;
+    if (!makers || !choice) return;
+    for (const model of models) {
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'button secondary';
+      remove.textContent = model + ' を外す';
+      remove.onclick = () => {
+        productInput.value = models.filter(name => name !== model).join(' / ');
+        productInput.dispatchEvent(new Event('change',{bubbles:true}));
+        productInput.focus();
+      };
+      modelActions.append(remove);
     }
   }
-  if (restored) syncIntent();
+  function inquiryNote(values) {
+    const fields = [['type','形態',''],['groups','班数','班'],['units','希望台数','台'],
+      ['docs','必要書類',''],['date','検収希望日','']];
+    const details = fields.flatMap(([key,name,suffix]) => {
+      const value = values.get('campus_' + key)?.trim();
+      return value ? [name + '：' + value + suffix] : [];
+    });
+    return [values.get('message'), ...details].filter(Boolean).join('\n');
+  }
+  syncIntent();
+  form.addEventListener('reset', () => queueMicrotask(syncIntent));
   form.addEventListener('change', syncIntent);
-  form.elements.namedItem('product').addEventListener('input', syncIntent);
+  productInput.addEventListener('input', syncIntent);
   form.addEventListener('input', debounce(saveDraft, 350));
   form.addEventListener('change', saveDraft);
 
@@ -262,7 +307,7 @@
       budget: values.get('budget') || '',
       schedule: values.get('schedule') || '',
       development: values.get('development') || '',
-      message: values.get('message') || '',
+      message: inquiryNote(values),
       source_page: values.get('source_page') || window.location.href,
       source_product: values.get('source_product') || '',
       source_maker: values.get('source_maker') || '',
@@ -391,10 +436,11 @@
 
   // Some guide and comparison links carry the exact model names without a maker.
   // Resolve only the existing four-product selection, never arbitrary typed text.
-  function selectedMakers() {
-    if (source.maker) return source.maker;
-    const names = source.product.split(' / ');
-    if (names.length > 2) return '';
+  function selectedMakers(choice = source.product, original = true) {
+    const names = choice.split(' / ');
+    if (names.length > 3 || new Set(names).size !== names.length) return '';
+    if (original && source.maker && names.length === 1 && !Object.values(catalog).includes(choice)
+        && !choice.startsWith('Unitree Go2')) return source.maker;
     const known = Object.values(catalog);
     const makers = new Set();
     for (const name of names) {
@@ -498,10 +544,14 @@
       firstInvalid ||= email;
     }
 
+    for (const field of campus.querySelectorAll('input:enabled')) {
+      field.setAttribute('aria-invalid',String(!field.validity.valid));
+      if (!field.validity.valid) firstInvalid ||= field;
+    }
     if (firstInvalid) {
       if (errorBox) {
         errorBox.hidden = false;
-        errorBox.textContent = '必須項目とメールアドレスをご確認ください。';
+        errorBox.textContent = '必須項目とメールアドレス、入力した数値・日付をご確認ください。';
       }
       firstInvalid.focus();
       return false;
@@ -524,7 +574,7 @@
       ['予算感', values.get('budget') || '未定'],
       ['希望時期', values.get('schedule') || '未定'],
       ['SDK・開発環境', values.get('development') || '未記入'],
-      ['補足', values.get('message') || '未記入'],
+      ['補足', inquiryNote(values) || '未記入'],
     ];
 
     summary.innerHTML = `<dl>${rows.map(([term, value]) => `<div><dt>${escapeHtml(String(term))}</dt><dd>${escapeHtml(String(value || ''))}</dd></div>`).join('')}</dl>`;
