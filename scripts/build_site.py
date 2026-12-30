@@ -369,8 +369,10 @@ def product_support(html, relative):
         return html
     tag = "aside" if current or route in ("index.html","resources.html","cases.html") else "section"
     module = f'<{tag} class="aa14" id="model-guide" aria-label="{escape(title)}"><h2>{title}</h2>{body}</{tag}>'
-    if route=="resources.html" and "</section>" in html:
-        return html.replace("</section>", "</section>"+module, 1)
+    if route=="resources.html":
+        # Keep the existing hero/tool/purpose sibling chain and its responsive spacing.
+        tool = '<section class="section section-tight">'
+        return html.replace(tool, tool+module, 1)
     if early:
         return re.sub(r"(<main\b[^>]*>)",lambda m:m[0]+module,html,count=1)
     return html.replace("</main>",module+"</main>",1)
