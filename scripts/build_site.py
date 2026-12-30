@@ -367,7 +367,8 @@ def product_support(html, relative):
         body="<p>メーカーの実演は、当社の実測結果や納入時の動作保証とは異なります。機種・使用条件をご確認ください。</p>"+link("resources.html#model-guide","資料と動画を確認")
     if not body:
         return html
-    module = f'<section class="aa14" id="model-guide"><h2>{title}</h2>{body}</section>'
+    tag = "aside" if current else "section"
+    module = f'<{tag} class="aa14" id="model-guide" aria-label="{escape(title)}"><h2>{title}</h2>{body}</{tag}>'
     if early:
         return re.sub(r"(<main\b[^>]*>)",lambda m:m[0]+module,html,count=1)
     return html.replace("</main>",module+"</main>",1)
