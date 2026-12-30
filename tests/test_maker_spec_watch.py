@@ -288,5 +288,61 @@ class MakerSourceWatchTests(unittest.TestCase):
         return ''.join(v).encode('utf-8')
 
 
+class ReviewPilotTests(unittest.TestCase):
+    @staticmethod
+    def sample():
+        event = dict(model="Go2",version="EDU",purpose="marketing",revision="a"*64,
+                     sourceOK=True,approved=True,singlePurpose=True,withdrawn=False,
+                     changes={"EDU / sample / test":[]},url=maker.PILOT["Go2"][0],
+                     bomVerified=True,summaryJa="試験用の変更です。")
+        recipient = dict(model="Go2",version="EDU",company="c",contact="p",case="q",
+                         destination="d",linked=True,replied=False,stage="delivered",
+                         deliveryVerified=True,serial="fixture",consent=True,checked=True,
+                         stop="NO",excluded="無効",last30=0,preference=2)
+        return event,recipient
+
+    def test_decisions(self):
+        service = dict(purpose="service")
+        safety = dict(purpose="safety")
+        cases = [
+            (dict(sourceOK=False),{},"保留"), (dict(approved=False),{},"保留"),
+            ({},dict(version=None),"人手確認"), ({},dict(model="G1-D"),"除外"),
+            ({},dict(stop=" yes "),"除外"), ({},dict(checked=False),"人手確認"),
+            ({},dict(consent=False),"除外"), ({},dict(last30=2),"除外"),
+            ({},dict(replied=True),"担当確認"), ({},dict(stage="ordered"),"担当確認"),
+            ({},dict(stage="quoted"),"担当確認"), (service,dict(consent=False),"業務草稿"),
+            (safety,dict(excluded="有効"),"緊急審査"), (safety,dict(version=None),"緊急照合"),
+            ({},{},"重複除外"), (service,dict(last30=2),"業務草稿"),
+            ({},{},"販促草稿"), (dict(withdrawn=True),{},"保留"),
+            (dict(purpose="service",singlePurpose=False),{},"保留"),
+            (service,dict(version=None),"人手確認"),
+            ({},dict(excluded="有効"),"除外"), ({},dict(stop=""),"人手確認"),
+            (dict(bomVerified=False),{},"人手確認"), (service,dict(serial=None),"人手確認"),
+            ({},dict(preference=0),"除外"), (dict(version="G1-A Standard",model="G1-D",
+             url=maker.PILOT["G1-D"][0]),dict(model="G1-D",version="G1-A Standard"),"除外"),
+        ]
+        for i,(a,b,status) in enumerate(cases,1):
+            with self.subTest(case=i), tempfile.TemporaryDirectory() as folder:
+                event,customer = self.sample()
+                review = lambda: maker.review_draft(Path(folder),event|a,customer|b)
+                if i==15:
+                    self.assertEqual(review()["status"],"販促草稿")
+                result = review()
+                self.assertEqual(result["status"],status)
+                self.assertFalse(result["send"] or result["publish"])
+
+    def test_revoke_and_resume(self):
+        event,customer = self.sample()
+        with tempfile.TemporaryDirectory() as folder:
+            def check(**data):
+                return maker.review_draft(Path(folder),event|data,customer)["status"]
+            self.assertEqual(check(),"販促草稿")
+            self.assertEqual(check(revision="b"*64),"販促草稿")
+            self.assertEqual(check(revision="c"*64),"除外")
+            self.assertEqual(check(withdrawn=True),"保留")
+            self.assertEqual(check(),"保留")
+            self.assertEqual(check(revision="c"*64),"販促草稿")
+
+
 if __name__=='__main__':
     unittest.main()

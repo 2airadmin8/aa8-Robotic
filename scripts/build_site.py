@@ -274,6 +274,95 @@ def apply_corporate_product_v33(html: str, relative: Path, isolated_preview: boo
     return html
 
 
+def product_support(html, relative):
+    """Build shared catalogue and hand-off links from the existing public projection."""
+    from html import escape
+    from urllib.parse import urlencode
+
+    route = relative.as_posix()
+    prefix = page_prefix(relative)
+    catalogue = json.loads((ROOT / "data/products.json").read_text("utf-8"))["products"]
+    products = {p["detailPage"]:p for p in catalogue}
+    current = products.get(route)
+    makers = {"unitree":"Unitree","agibot":"AGIBOT","limx":"LimX","tianji":"Tianji"}
+    pilots = ["products/unitree-g1-d.html","products/unitree-go2.html"]
+
+    def link(url, label, key=""):
+        return f'<a data-guide="{key}" href="{escape(prefix+url)}">{escape(label)} <span aria-hidden="true">→</span></a>'
+
+    def contact(product, note, key):
+        query = {"message":note, "source_page":canonical_url(relative)}
+        if product:
+            query.update(product=product["name"], maker=makers[product["manufacturerId"]])
+        return link("contact.html?"+urlencode(query), "この条件で相談する", key)
+
+    def cards(brand=None):
+        items = []
+        for maker, name in makers.items():
+            group = [p for p in catalogue if p["manufacturerId"]==maker]
+            if not group or (brand and brand!=maker):
+                continue
+            for p in group if brand else group[:1]:
+                title = p["name"] if brand else name
+                target = p["detailPage"] if brand or len(group)==1 else f"manufacturers/{maker}.html#model-guide"
+                caption = p["categoryLabel"] if brand else f'掲載 {len(group)} 機種'
+                items.append(f'<a data-model="{p["id"] if brand else maker}" href="{prefix}{target}">'
+                             f'<img width="148" height="112" src="{prefix}{p["image"]}" alt="">'
+                             f'<small>{escape(caption)}</small><b>{escape(title)}　→</b></a>')
+        return '<div class="aa14-grid">'+"".join(items)+'</div>'
+
+    title = "メーカーから探す"
+    body = ""
+    early = False
+    if route in ("products.html","manufacturers.html","index.html"):
+        early = route=="manufacturers.html"
+        body = cards()+link("resources.html#model-guide","資料・動画")+link("faq.html#model-guide","購入後のご相談")
+    elif route in ("manufacturers/unitree.html","manufacturers/agibot.html"):
+        early = True
+        brand = relative.stem
+        title = makers[brand]+" 製品一覧"
+        body = '<h3>本体</h3>'+cards(brand)
+        body += '<details><summary>周辺機器・旧モデル</summary><p>ご使用中の型番と構成をお知らせください。販売終了品の修理・部品供給は個別に確認します。</p>'+link("faq.html#model-guide","購入後のご相談")+'</details>'
+        body += '<details><summary>仕様変更・取扱情報</summary><p>型番や出荷時期によって標準付属品が異なる場合があります。メーカーの生産終了と当社の取扱終了は分けてご案内します。</p>'
+        for path in pilots if brand=="unitree" else ["products/agibot-g2.html","products/agibot-x2-edu.html"]:
+            body += link(path+"#model-guide",products[path]["name"]+" の構成を確認")
+        body += '</details>'+link("resources.html#model-guide","資料・動画")+link("products.html","機種を比較する")
+    elif current:
+        title = "仕様変更・周辺機器の確認"
+        name = current["name"]
+        detail = {"Unitree G1-D":"ハンド・計算機・標準電池と追加品", "Unitree Go2":"グレード・出荷地域・同梱電池と追加電池の合計本数"}.get(name,"標準構成とオプション")
+        body = f'<p>{escape(detail)}を確認します。見積済み・購入済みの場合は、当時の構成を基に変更の影響をご案内します。</p>'
+        body += contact(current,"仕様変更の対象確認を希望します。確認項目："+detail,"revision")
+        body += link("resources.html#model-guide","技術資料・動画")
+    elif route=="resources.html":
+        early = True
+        title="資料ダウンロード・動画"
+        body = '<p>登録不要。資料の閲覧やご相談でメール配信に登録されることはありません。</p>'
+        body += link("assets/pdf/"+PUBLIC_GUIDE_PDF.name,"大学・研究室向け導入支援（PDF）","pdf")
+        body += contact(None,"大学・研究室向け導入支援資料を参照しました。機種選定の相談を希望します。","guide")
+        body += '<h3>開発資料・メーカー公式情報</h3>'
+        body += link("guides/unitree-sdk.html","Unitree SDK")+link("guides/agibot-sdk.html","AGIBOT SDK")
+        body += '<a href="https://support.unitree.com/main/en">Unitree 公式開発資料（英語） ↗</a>'
+        body += '<h3>製品動画・対応機種</h3>'+link(pilots[1]+"#media","Go2 公式デモ・実演条件","film")
+        body += link("compare/unitree-vs-agibot.html","メーカー比較")+link("products.html","機種を比較する")
+    elif route=="faq.html":
+        title="ご購入後の部品・仕様の確認"
+        body='<p>お手元の型番と購入時の構成を確認します。型番が分からない場合もご相談ください。</p>'
+        for path in pilots:
+            p=products[path]
+            body+=link(path+"#model-guide",p["name"]+" の構成確認")
+        body+=contact(products[pilots[1]],"Go2 の追加電池について、購入時の型番との適合確認を希望します。","battery")
+    elif route=="cases.html":
+        title="実演・納品構成の違い"
+        body="<p>メーカーの実演は、当社の実測結果や納入時の動作保証とは異なります。機種・使用条件をご確認ください。</p>"+link("resources.html#model-guide","資料と動画を確認")
+    if not body:
+        return html
+    module = f'<section class="aa14" id="model-guide"><h2>{title}</h2>{body}</section>'
+    if early:
+        return re.sub(r"(<main\b[^>]*>)",lambda m:m[0]+module,html,count=1)
+    return html.replace("</main>",module+"</main>",1)
+
+
 def build_html(html: str, relative: Path) -> str:
     prefix = page_prefix(relative)
     isolated_preview = '<meta name="robots" content="noindex,nofollow">' in html and 'data-product-factory="g1-v1"' in html
@@ -315,6 +404,8 @@ def build_html(html: str, relative: Path) -> str:
     if scripts and "</body>" in html:
         html = html.replace("</body>", "\n".join(scripts) + "\n</body>", 1)
     html = apply_corporate_product_v33(html, relative, isolated_preview)
+    if not isolated_preview:
+        html = product_support(html, relative)
     return html
 
 

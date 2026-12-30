@@ -597,6 +597,38 @@ for (const width of [1440,390,360]) {
       expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
     };
 
+    test('E manufacturer to G1-D configuration',async({page})=>{
+      await go(page,'S001');
+      await follow(page,'S010','#model-guide [data-model="unitree"]');
+      await follow(page,'S015','#model-guide [data-model="unitree-g1-d"]');
+      await follow(page,'S012','[data-guide="revision"]');
+      await expect(field(page,'product')).toHaveValue(/G1-D/);
+      await expect(field(page,'message')).toHaveValue(/ハンド/);
+    });
+    test('F battery support without inferred grade',async({page})=>{
+      await go(page,'S013');
+      await follow(page,'S012','[data-guide="battery"]');
+      await expect(field(page,'product')).toHaveValue('Unitree Go2');
+      await expect(field(page,'message')).toHaveValue(/追加電池/);
+      await expect(field(page,'message')).toBeEditable();
+    });
+    test('G manufacturer change to Go2',async({page})=>{
+      await go(page,'S010');
+      await page.locator('#model-guide summary').filter({hasText:'仕様変更'}).click();
+      await follow(page,'S017','#model-guide details a[href*="unitree-go2"]');
+      await follow(page,'S012','[data-guide="revision"]');
+      await expect(field(page,'message')).toHaveValue(/グレード/);
+    });
+    test('H guide access without subscription',async({page})=>{
+      await go(page,'S006');
+      const pdf=new URL(await page.locator('[data-guide="pdf"]').getAttribute('href'),page.url());
+      expect(pdf.origin).toBe(ROOT);
+      expect((await (await page.request.get(pdf.href)).body()).subarray(0,5).toString()).toBe('%PDF-');
+      await expect(page.locator('[data-guide="film"]')).toBeVisible();
+      await follow(page,'S012','[data-guide="guide"]');
+      await expect(field(page,'message')).toHaveValue(/導入支援資料/);
+      expect(await page.locator('[data-contact-form] input[type=checkbox]:checked').count()).toBe(0);
+    });
     test('inspection: visit guide with model, quantity, battery, edit and return',async({page})=>{
       await go(page,'S003');
       await follow(page,'N03');

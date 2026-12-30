@@ -75,7 +75,7 @@
   <label>担当者に伝える用途の要約<textarea maxlength="400" rows="3" placeholder="例）箱を持ち上げ、手元映像と関節の動きを記録したい"></textarea></label>
   <small>会話全文や連絡先は引き継ぎません。機種・用途は後から変更できます。</small>
   <button type="button" id="hk-review">選択した機種と用途を確認</button><button type="button" id="hk-cancel">選定を取り消す</button></div>
-  <div id="hk-final" hidden><strong>相談内容の確認</strong><p></p><button type="button" id="hk-accept">この内容で相談フォームに進む</button><button type="button" id="hk-edit">選択と要約を編集する</button></div>
+  <div id="hk-final" hidden><strong>相談内容の確認</strong><p></p><a href="/resources.html#model-guide" target="_blank" rel="noopener">公開資料・動画を確認（別タブ）</a><button type="button" id="hk-accept">この内容で相談フォームに進む</button><button type="button" id="hk-edit">選択と要約を編集する</button></div>
   <a href="contact.html">機種を決めずに直接相談する →</a>`;
  log.before(handoff);
  const byId=id=>document.getElementById('hk-'+id);

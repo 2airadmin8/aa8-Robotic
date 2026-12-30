@@ -345,3 +345,20 @@ body:has(main .resource-hero) main > section.compact-resource-cta {
 .aa8-brief h1{font-size:clamp(28px,4vw,44px);line-height:1.42;margin:8px 0 18px}.aa8-brief p{line-height:2;color:#3b4145}.aa8-brief .eyebrow{margin-top:40px;color:var(--aa8-blue-dark)}
 .aa8-brief section{border-top:1px solid #d6d9dc;margin-top:32px;padding:32px 0 0}.aa8-brief h2{font-size:clamp(20px,3vw,25px);margin:0 0 12px}.aa8-brief h2 span{font-size:15px;color:var(--aa8-blue-dark);margin-right:18px}
 .aa8-brief aside{display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap;margin-top:40px}.aa8-brief a:not(.button){color:var(--aa8-blue-dark);font-weight:700}.aa8-brief a.button.primary{background:var(--aa8-blue-dark);color:white;min-height:54px}
+
+/* Manufacturer catalogue and purchase-support links. */
+.aa14{width:min(1120px,92%);margin:36px auto;padding:24px 0;background:white;color:#202932;border-top:1px solid #d8dee3;scroll-margin-top:108px}
+.aa14 h2{font-size:clamp(21px,3vw,30px);line-height:1.45;margin:0 0 18px;color:#202932}
+.aa14 h3{font-size:18px;margin:20px 0 8px}
+.aa14 p,.aa14 small{color:#45525c;line-height:1.7}
+.aa14 a,.aa14 summary{display:inline-flex;align-items:center;min-height:46px;padding:8px 18px 8px 0;color:#183851;font-weight:700;text-decoration:underline;cursor:pointer;gap:8px}
+.aa14 a:hover,.aa14 summary:hover{color:#9a3900}
+.aa14 summary:before{content:"＋";color:#ae4608}
+.aa14 details[open] summary:before{content:"−"}
+.aa14 details{border-bottom:1px solid #dde1e4}
+.aa14-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:16px 0}
+.aa14-grid a{display:grid;grid-template-rows:118px auto 1fr;gap:5px;text-decoration:none;border:1px solid #d5dadf;padding:14px;overflow-wrap:anywhere}
+.aa14-grid a:hover,.aa14-grid a:focus-visible{border-color:#d95b16}
+.aa14-grid a img{display:block;width:100%;height:112px;object-fit:contain}
+.aa14-grid b{font-size:18px;line-height:1.45}
+@media(max-width:760px){.aa14-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.aa14-grid a{padding:9px}.aa14-grid b{font-size:15px}.aa14{margin:20px auto;padding:18px 0}}
