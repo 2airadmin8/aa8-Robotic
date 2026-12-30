@@ -599,6 +599,7 @@ for (const width of [1440,390,360]) {
 
     test('E manufacturer to G1-D configuration',async({page})=>{
       await go(page,'S001');
+      await follow(page,'S008','[data-guide="makers"]');
       await follow(page,'S010','#model-guide [data-model="unitree"]');
       await follow(page,'S015','#model-guide [data-model="unitree-g1-d"]');
       await follow(page,'S012','[data-guide="revision"]');
@@ -607,17 +608,26 @@ for (const width of [1440,390,360]) {
     });
     test('F battery support without inferred grade',async({page})=>{
       await go(page,'S013');
-      await follow(page,'S012','[data-guide="battery"]');
+      await follow(page,'S017','[data-guide="owner-unitree-go2-edu"]');
+      await expect(page.locator('#configuration')).toHaveValue('');
+      await page.locator('.go2-open').click();
+      await page.locator('.go2-add[aria-label*="標準バッテリー"]').click();
+      await page.locator('.go2-apply').click();
+      await follow(page,'N01','#go2-price-guide');
+      await follow(page,'S012','#go2-estimate');
       await expect(field(page,'product')).toHaveValue('Unitree Go2');
-      await expect(field(page,'message')).toHaveValue(/追加電池/);
+      await expect(field(page,'message')).toHaveValue(/標準バッテリー/);
       await expect(field(page,'message')).toBeEditable();
     });
     test('G manufacturer change to Go2',async({page})=>{
-      await go(page,'S010');
+      await go(page,'S008');
+      await follow(page,'S010','#model-guide [data-model="unitree"]');
       await page.locator('#model-guide summary').filter({hasText:'仕様変更'}).click();
       await follow(page,'S017','#model-guide details a[href*="unitree-go2"]');
-      await follow(page,'S012','[data-guide="revision"]');
-      await expect(field(page,'message')).toHaveValue(/グレード/);
+      await expect(page.locator('#model-guide')).toContainText('グレード');
+      await follow(page,'S013','[data-guide="support"]');
+      await follow(page,'S012','[data-guide="battery"]');
+      await expect(field(page,'message')).toHaveValue(/追加電池/);
     });
     test('H guide access without subscription',async({page})=>{
       await go(page,'S006');
@@ -625,8 +635,10 @@ for (const width of [1440,390,360]) {
       expect(pdf.origin).toBe(ROOT);
       expect((await (await page.request.get(pdf.href)).body()).subarray(0,5).toString()).toBe('%PDF-');
       await expect(page.locator('[data-guide="film"]')).toBeVisible();
-      await follow(page,'S012','[data-guide="guide"]');
-      await expect(field(page,'message')).toHaveValue(/導入支援資料/);
+      await follow(page,'S002','[data-guide="select"]');
+      await follow(page,'S012','[data-guide="lab-unitree-g1-d"]');
+      await expect(field(page,'product')).toHaveValue(/G1-D/);
+      await expect(field(page,'message')).toHaveValue(/University_Labs.pdf/);
       expect(await page.locator('[data-contact-form] input[type=checkbox]:checked').count()).toBe(0);
     });
     test('inspection: visit guide with model, quantity, battery, edit and return',async({page})=>{

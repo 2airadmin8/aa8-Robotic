@@ -281,7 +281,10 @@ def product_support(html, relative):
 
     route = relative.as_posix()
     prefix = page_prefix(relative)
-    catalogue = json.loads((ROOT / "data/products.json").read_text("utf-8"))["products"]
+    catalogue = json.loads((ROOT / "data/products.json").read_text("utf-8")).get("products", [])
+    if not catalogue:
+        return html
+    catalogue = [p for p in catalogue if p.get("visibility")=="public" and p.get("detailPage")]
     products = {p["detailPage"]:p for p in catalogue}
     current = products.get(route)
     makers = {"unitree":"Unitree","agibot":"AGIBOT","limx":"LimX","tianji":"Tianji"}
@@ -316,7 +319,13 @@ def product_support(html, relative):
     early = False
     if route in ("products.html","manufacturers.html","index.html"):
         early = route=="manufacturers.html"
-        body = cards()+link("resources.html#model-guide","資料・動画")+link("faq.html#model-guide","購入後のご相談")
+        body = link("manufacturers.html#model-guide","メーカー一覧を見る","makers") if route=="index.html" else ""
+        if route=="products.html":
+            body += '<h3 id="lab-guide">大学・研究室向け導入支援資料から相談する</h3>'
+            for path in pilots:
+                p = products[path]
+                body += contact(p, PUBLIC_GUIDE_PDF.name+" を参照しました。"+p["name"]+" の導入相談を希望します。","lab-"+p["id"]).replace("この条件", p["name"])
+        body += cards()+link("resources.html#model-guide","資料・動画")+link("faq.html#model-guide","購入後のご相談")
     elif route in ("manufacturers/unitree.html","manufacturers/agibot.html"):
         early = True
         brand = relative.stem
@@ -333,12 +342,13 @@ def product_support(html, relative):
         detail = {"Unitree G1-D":"ハンド・計算機・標準電池と追加品", "Unitree Go2":"グレード・出荷地域・同梱電池と追加電池の合計本数"}.get(name,"標準構成とオプション")
         body = f'<p>{escape(detail)}を確認します。見積済み・購入済みの場合は、当時の構成を基に変更の影響をご案内します。</p>'
         body += contact(current,"仕様変更の対象確認を希望します。確認項目："+detail,"revision")
-        body += link("resources.html#model-guide","技術資料・動画")
+        body += link("resources.html#model-guide","技術資料・動画")+link("faq.html#model-guide","購入済みの機器への影響を確認","support")
     elif route=="resources.html":
         early = True
         title="資料ダウンロード・動画"
         body = '<p>登録不要。資料の閲覧やご相談でメール配信に登録されることはありません。</p>'
         body += link("assets/pdf/"+PUBLIC_GUIDE_PDF.name,"大学・研究室向け導入支援（PDF）","pdf")
+        body += link("products.html#lab-guide","資料をもとに機種を選ぶ","select")
         body += contact(None,"大学・研究室向け導入支援資料を参照しました。機種選定の相談を希望します。","guide")
         body += '<h3>開発資料・メーカー公式情報</h3>'
         body += link("guides/unitree-sdk.html","Unitree SDK")+link("guides/agibot-sdk.html","AGIBOT SDK")
@@ -350,7 +360,7 @@ def product_support(html, relative):
         body='<p>お手元の型番と購入時の構成を確認します。型番が分からない場合もご相談ください。</p>'
         for path in pilots:
             p=products[path]
-            body+=link(path+"#model-guide",p["name"]+" の構成確認")
+            body+=link(path+"#model-guide",p["name"]+" の構成確認","owner-"+p["id"])
         body+=contact(products[pilots[1]],"Go2 の追加電池について、購入時の型番との適合確認を希望します。","battery")
     elif route=="cases.html":
         title="実演・納品構成の違い"
