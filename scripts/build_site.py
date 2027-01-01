@@ -541,9 +541,14 @@ def verify_preview_routes(site: Path, routes: dict[str, str]) -> None:
 def main() -> int:
     fatal_errors: list[str] = []
     findings: list[str] = []
+    if __package__:
+        from .hp_design_contract import validate_design_master
+    else:
+        from hp_design_contract import validate_design_master
     try:
+        validate_design_master()
         source_files = iter_source_files()
-    except (RuntimeError, UnicodeError) as exc:
+    except (RuntimeError, ValueError, KeyError, OSError) as exc:
         print(f"FATAL: {exc}")
         return 1
     validate_json(fatal_errors, source_files)

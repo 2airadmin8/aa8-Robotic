@@ -13,6 +13,13 @@ import hp_design_contract as gov
 
 
 class P1CoreDesignContract(unittest.TestCase):
+    def test_build_rejects_design_drift_before_reading_pages(self):
+        with patch.object(gov, "validate_design_master", side_effect=ValueError("MASTER drift")) as check, \
+                patch.object(build, "iter_source_files") as scan, patch("builtins.print"):
+            self.assertEqual(build.main(), 1)
+            check.assert_called_once()
+            scan.assert_not_called()
+
     def test_spacing_binding_preserves_non_spacing_and_is_repeatable(self):
         scale = {"8": {}, "16": {}}
         css = '/* gap:8px; */ .x{margin:-8px 16px;padding:8px 0;gap:8px;font-size:16px;content:"gap:8px"}'
