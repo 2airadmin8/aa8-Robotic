@@ -391,41 +391,62 @@ for (const width of [1440,390,360]) {
 }
 
 
-test.describe('HOME cards in the delivered HTML without JavaScript', () => {
-  test.use({javaScriptEnabled:false});
-  for (const width of [1440,390,360]) {
-    test('homepage product details are usable without JavaScript / '+width, async ({page}) => {
-      await page.setViewportSize({width,height:900});
-      const html=await page.goto(base+'/index.html');
-      expect(html.ok()).toBe(true);
-      const grid=page.locator('.home-product-grid');
-      await expect(grid).toHaveAttribute('data-prerendered-products','true');
-      const cards=grid.locator('.research-product-card');
-      await expect(cards).toHaveCount(4);
-      const models=[
-        ['G1-D','Unitree','products/unitree-g1-d.html'],
-        ['Go2','Unitree','products/unitree-go2.html'],
-        ['G2','AgiBot','products/agibot-g2.html'],
-        ['X2 EDU','AgiBot','products/agibot-x2-edu.html']
-      ];
-      for (const [i,[name,maker,href]] of models.entries()) {
-        const card=cards.nth(i);
-        await expect(card.getByRole('heading',{name})).toBeVisible();
-        await expect(card.locator('.home-product-maker')).toHaveText(maker);
-        await expect(card.locator('.home-product-maker')).toBeVisible();
-        await expect(card.locator('.product-summary')).toBeVisible();
-        await expect(card.locator('.product-summary')).not.toBeEmpty();
-        const image=card.locator('img');
-        await image.scrollIntoViewIfNeeded();
-        await expect.poll(()=>image.evaluate(img=>img.complete && img.naturalWidth>0)).toBe(true);
-        await expect(card.locator('.product-link')).toHaveAttribute('href',href);
-      }
-      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
-      await cards.first().getByRole('link',{name:'Unitree G1-Dの製品詳細を見る'}).click();
-      await expect(page).toHaveURL(base+'/products/unitree-g1-d.html');
-    });
-  }
-});
+for (const javaScriptEnabled of [false, true]) {
+  const mode = javaScriptEnabled ? 'with JavaScript' : 'without JavaScript';
+  test.describe('HOME cards in the delivered HTML ' + mode, () => {
+    test.use({javaScriptEnabled});
+    for (const width of [1440,390,360]) {
+      test('homepage product details are usable '+mode+' / '+width, async ({page}) => {
+        test.setTimeout(90000);
+        await page.route('**/*', route => route.request().url().startsWith(base + '/') ? route.continue() : route.abort());
+        await page.setViewportSize({width,height:900});
+        const html=await page.goto(base+'/index.html');
+        expect(html.ok()).toBe(true);
+        const grid=page.locator('.home-product-grid');
+        await expect(grid).toHaveAttribute('data-prerendered-products','true');
+        const cards=grid.locator('.research-product-card');
+        await expect(cards).toHaveCount(4);
+        const models=[
+          ['G1-D','Unitree','products/unitree-g1-d.html'],
+          ['Go2','Unitree','products/unitree-go2.html'],
+          ['G2','AgiBot','products/agibot-g2.html'],
+          ['X2 EDU','AgiBot','products/agibot-x2-edu.html']
+        ];
+        const ids=['unitree-g1-d','unitree-go2-edu','agibot-g2','agibot-x2-edu'];
+        // TOP R3 has two approved overrides. The image-source suite verifies their digests.
+        const master=(await (await page.request.get(base+'/data/products.json')).json()).products;
+        const photos=['assets/img/products/unitree/unitree-g1-d/本体搬運.png',null,null,'assets/x2-edu-body-clean.png'];
+        for (const [i,[name,maker,href]] of models.entries()) {
+          if (i) await page.goto(base+'/index.html', {waitUntil:'domcontentloaded'});
+          await expect(cards).toHaveCount(4);
+          const card=cards.nth(i);
+          await expect(card).toHaveAttribute('id',ids[i]);
+          await expect(card.getByRole('heading',{name})).toBeVisible();
+          await expect(card.locator('.home-product-maker')).toHaveText(maker);
+          await expect(card.locator('.home-product-maker')).toBeVisible();
+          await expect(card.locator('.product-summary')).toBeVisible();
+          await expect(card.locator('.product-summary')).not.toBeEmpty();
+          const image=card.locator('img');
+          await expect(image).toHaveAttribute('src',photos[i]||master.find(p=>p.id===ids[i]).image);
+          await image.scrollIntoViewIfNeeded();
+          await expect(image).toBeVisible();
+          await expect(image).toHaveCSS('opacity','1');
+          await expect.poll(()=>image.evaluate(img=>img.complete && img.naturalWidth>0)).toBe(true);
+          for (const selector of ['a.product-visual','h3 a','.product-link']) {
+            await expect(card.locator(selector)).toHaveAttribute('href',href);
+          }
+          expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
+          await expect(card.getByRole('link',{name:maker+' '+name+'の製品詳細を見る'})).toBeVisible();
+          await card.locator(javaScriptEnabled ? 'a.product-visual' : '.product-link').click();
+          await expect(page).toHaveURL(base+'/'+href);
+          const title=page.locator('main h1').first();
+          await expect(title).toBeVisible();
+          expect((await title.innerText()).replace(/\s/g,'').toLowerCase()).toContain(name.replace(/\s/g,'').toLowerCase());
+        }
+      });
+    }
+  });
+}
 
 // HOME: an official GitHub entry must resolve to verified-source direct links,
 // not merely an HTTP 200 or a manufacturer download landing page.

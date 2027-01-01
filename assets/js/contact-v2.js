@@ -156,6 +156,7 @@
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     event.stopImmediatePropagation();
+    if (inquiryInFlight || submitted || dialog.open) return;
     if (!validateForm()) return;
     saveDraft();
     renderSummary();
@@ -168,7 +169,9 @@
   dialog.addEventListener('cancel', (event) => {
     if (inquiryInFlight) event.preventDefault();
   });
-  backButton?.addEventListener('click', () => dialog.close());
+  backButton?.addEventListener('click', () => {
+    if (!inquiryInFlight) dialog.close();
+  });
   dialog.querySelector('[data-confirm-send]')?.addEventListener('click', submitInquiry);
 
   dialog.addEventListener('click', (event) => {
@@ -180,7 +183,7 @@
   let inquiryInFlight = false;
 
   function submitInquiry() {
-    if (isReview || inquiryInFlight || submitted) return;
+    if (isReview || inquiryInFlight || submitted || !dialog.open) return;
     if (confirmError) confirmError.hidden = true;
     const sendButton = dialog.querySelector('[data-confirm-send]');
     if (!validateForm()) {
@@ -242,6 +245,7 @@
         alert.textContent = message;
         alert.scrollIntoView({ block: 'nearest' });
       }
+      if (dialog.open) sendButton?.focus({ preventScroll: true });
       // Keep the pending draft and token. Only a receipt confirms success.
     };
     const onResponse = (event) => {
