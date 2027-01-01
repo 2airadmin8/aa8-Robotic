@@ -210,6 +210,14 @@ body:has(main .service-module-grid) main > section.section .section-heading h2 {
 body main > section.dark:is(.compact-dark-cta, .compact-manufacturer-cta, .compact-resource-cta) :is(h2, p) {
   color: var(--aa8-white, #fff) !important;
 }
+body.aa8-corporate-v1 main > section.dark a.button:is(.light-button, .manufacturer-light-button, .resource-light-button) {
+  background: var(--aa8-white, #fff) !important;
+  color: var(--aa8-blue-dark, #0069b5) !important;
+}
+body.aa8-corporate-v1 main > section.dark a.button:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
 body:has(main .case-proof-card) main > section.dark .contact-panel-dark h2,
 body:has(main .resource-hero) main > section.dark .resource-cta-grid h2,
 body:has(main .service-module-grid) main > section.dark .contact-panel-dark h2 {

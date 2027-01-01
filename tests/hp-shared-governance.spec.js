@@ -885,12 +885,18 @@ for (const width of [1440,390,360]) {
 // Check the surrounding CTA copy too. Global typography can override the heading.
 for (const width of [1440, 390, 360]) {
   test('MASTER compact CTA contrast ' + width, async ({ page }) => {
+    test.setTimeout(120000);
+    await page.route('**/*', route => route.request().url().startsWith(ROOT + '/') ? route.continue() : route.abort());
     await page.setViewportSize({ width, height: 900 });
     for (const route of ["about","cases","cases/keio-selection","checklist","products","support","support/university-procurement","use-cases","use-cases/vla-data-collection","manufacturers","manufacturers/agibot","manufacturers/unitree","resources"]) {
       await page.goto(ROOT + '/' + route + '.html', { waitUntil: 'domcontentloaded' });
       const band = page.locator('main > section.dark');
       await expect(band, route).toBeVisible();
       await expect(band, route).toHaveCSS('background-color', 'rgb(0, 105, 181)');
+      const link = band.locator('a.button');
+      await expect(link, route).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+      await expect(link, route).toHaveCSS('color', 'rgb(0, 105, 181)');
+      expect((await link.boundingBox()).height, route).toBeGreaterThanOrEqual(44);
       const colors = await band.locator('h2, p').evaluateAll(nodes => nodes.map(n => getComputedStyle(n).color));
       expect(colors, route).toEqual(Array(3).fill('rgb(255, 255, 255)'));
     }
