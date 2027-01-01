@@ -84,6 +84,10 @@ body.aa8-corporate-v1 main[data-aa8-visual-version="3.3"] table.g1-spec-table tb
 body.aa8-corporate-v1 main[data-aa8-visual-version="3.3"] table.g1-spec-table tbody tr:nth-child(even of :not(.g1-spec-group)) {
   background-color: var(--aa8-v33-spec-stripe) !important;
 }
+body.aa8-corporate-v1 main[data-aa8-visual-version="3.3"] .g1-spec-table td {
+  letter-spacing: normal;
+  text-wrap: balance;
+}
 body.aa8-corporate-v1 main[data-aa8-visual-version="3.3"] .g1-spec-table td:empty::after {
   content: "要確認";
 }

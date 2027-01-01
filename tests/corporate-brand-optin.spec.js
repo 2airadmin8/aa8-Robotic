@@ -14,7 +14,7 @@ const baseTokens = {
   'corp-header-cta-width': dimension.headerContactWidth, 'corp-header-cta-height': dimension.headerContactHeight,
   'corp-footer-radius': dimension.footerPanelRadius, 'corp-footer-radius-sp': dimension.footerPanelRadiusSP
 };
-for (const width of [1440,360]) {
+for (const width of [1440,360,320]) {
   test('G1 V3.3 variable values and specification rows ' + width, async ({page}) => {
     await page.setViewportSize({width,height:844});
     await page.goto(BASE+'/products/unitree-g1.html',{waitUntil:'domcontentloaded'});
@@ -38,7 +38,19 @@ for (const width of [1440,360]) {
       });
       return invalid || cells.length!==3 || getComputedStyle(r).backgroundColor!==
         (i%2?'rgb(245, 245, 245)':'rgb(255, 255, 255)') ? [i+1] : [];
-    }),width===360);
+    }),width<=780);
+    const detachedUnits=await table.locator('td').evaluateAll(cells=>cells.filter(c=>{
+      const unit=c.textContent.match(/\d (?:mm|kg|N·m|mAh)$/);
+      if (!unit) return false;
+      const line=offset=>{
+        const range=document.createRange();
+        range.setStart(c.firstChild,offset);
+        range.setEnd(c.firstChild,offset+1);
+        return range.getBoundingClientRect().top;
+      };
+      return Math.abs(line(unit.index)-line(unit.index+2))>1;
+    }).map(c=>c.textContent));
+    expect(detachedUnits).toEqual([]);
     expect(failures).toEqual([]);
     await expect(page.locator('.g1-spec-note')).toBeVisible();
     // Only mutate this isolated browser fixture. No catalogue values change.
