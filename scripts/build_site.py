@@ -18,8 +18,10 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 if __package__:
+    from . import prerender_resources
     from .prerender_product_cards import render_html as render_product_cards
 else:
+    import prerender_resources
     from prerender_product_cards import render_html as render_product_cards
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -481,6 +483,11 @@ def build_output(page_results: list[PageResult], findings: list[str], source_fil
         f"  --aa8-space-{key}: {token['$value']};\n" for key, token in scale.items()
     ) + "}\n"
 
+    resource_path = Path("data/resources.json")
+    resources = json.loads((ROOT / resource_path).read_text(encoding="utf-8"))
+    resources["resources"] = [prerender_resources.public_item(row) for row in resources["resources"]]
+    if not resources["resources"]:
+        raise ValueError("Empty resource catalog")
     for source in source_files if source_files is not None else iter_source_files():
         relative = source.relative_to(ROOT)
         destination = OUTPUT / relative
@@ -492,7 +499,13 @@ def build_output(page_results: list[PageResult], findings: list[str], source_fil
                 markup, grids = render_product_cards(markup, relative, catalog["products"])
                 if grids != 1:
                     raise ValueError("Expected one homepage product grid for pre-rendering")
+            if relative == Path("resources.html"):
+                markup, roots = prerender_resources.process_html(markup, resources["resources"])
+                if roots != 1:
+                    raise ValueError("Expected one resource catalog")
             destination.write_text(bind_inline_spacing(markup, scale), encoding="utf-8")
+        elif relative == resource_path:
+            destination.write_text(json.dumps(resources, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         elif relative.parts[:2] == ("assets", "css") and source.suffix == ".css":
             css = bind_spacing(source.read_text(encoding="utf-8"), scale)
             if source.name == "main-site-experience.css":

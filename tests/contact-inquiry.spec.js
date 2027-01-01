@@ -254,3 +254,50 @@ for (const width of [1440, 390, 360]) {
     expect(sent).toEqual([]);
   });
 }
+
+for (const width of [1440, 390, 360, 320]) {
+  test('MASTER manual fields survive confirmation, edit and immediate reload / ' + width, async ({ page }) => {
+    const posts = [];
+    await page.route('**/*', route => {
+      const request = route.request();
+      if (request.method() === 'POST') posts.push(request.url());
+      return request.method() === 'GET' && request.url().startsWith(BASE + '/') ? route.continue() : route.abort();
+    });
+    await page.setViewportSize({ width, height: 850 });
+    await page.goto(BASE + '/contact.html?service=university-procurement');
+    const field = key => page.locator('[data-contact-form] [name="' + key + '"]');
+    const labels = page.locator('#contact-form label:visible');
+    const failures = await labels.evaluateAll(items => items.filter(label => {
+      const input = label.querySelector('input,textarea,select');
+      if (!input || !input.name || input.closest('[data-go2-options]')) return false;
+      return !label.innerText.includes(input.required ? '必須' : '任意') ||
+        label.scrollWidth > label.clientWidth + 1 || label.getBoundingClientRect().right > innerWidth+1;
+    }).map(label=>label.innerText.slice(0,30)));
+    expect(failures).toEqual([]);
+    const values = {product:'Unitree G1-D', use_case:'研究用\n動作の比較', organization:'QA', name:'Test',
+      email:'qa@example.com', campus_docs:'学内書式', message:'一行目\n二行目'};
+    for (const [name, value] of Object.entries(values)) await field(name).fill(value);
+    await field('campus_type').selectOption('組立キット');
+    await field('budget').selectOption('100〜300万円');
+    await field('privacy').check();
+    for (const note of ['一行目\n二行目','編集後\n手入力を保持']) {
+      await field('message').fill(note);
+      await page.locator('.contact-submit').click();
+      await expect(page.locator('[data-confirm-summary]')).toContainText(note);
+      await page.locator('[data-confirm-back]').click();
+      await expect(page.locator('[data-contact-confirm]')).not.toBeVisible();
+      await expect(field('message')).toHaveValue(note);
+      await expect(field('campus_type')).toHaveValue('組立キット');
+      await expect(field('budget')).toHaveValue('100〜300万円');
+      await expect(field('use_case')).toHaveValue(values.use_case);
+      await expect(field('product')).toHaveValue(values.product);
+    }
+    await field('message').fill('直前の編集');
+    await page.reload();
+    await expect(field('message')).toHaveValue('直前の編集');
+    await expect(field('privacy')).not.toBeChecked();
+    await expect(field('budget')).toHaveValue('100〜300万円');
+    await expect(field('campus_docs')).toHaveValue('学内書式');
+    expect(posts).toEqual([]);
+  });
+}

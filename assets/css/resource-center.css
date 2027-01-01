@@ -142,7 +142,7 @@ main > section:nth-of-type(3) {
 }
 
 .resource-purpose-grid small {
-  color: #667d88;
+  color: #475f6c;
   font-size: 0.76rem;
 }
 
@@ -219,6 +219,8 @@ main > section:nth-of-type(3) {
 }
 
 .resource-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
   display: flex;
   min-height: 360px;
   padding: 24px;
@@ -242,7 +244,7 @@ main > section:nth-of-type(3) {
 
 .resource-maker {
   margin: 0;
-  color: #009ad2;
+  color: #0069b5;
   font-size: 0.75rem;
   font-weight: 900;
   letter-spacing: 0.12em;
@@ -291,7 +293,7 @@ main > section:nth-of-type(3) {
 }
 
 .resource-meta-list dt {
-  color: #7b9099;
+  color: #516772;
   font-size: 0.72rem;
   font-weight: 900;
 }
@@ -309,7 +311,9 @@ main > section:nth-of-type(3) {
 
 .resource-open-link {
   display: inline-flex;
-  color: #009ad2;
+  align-items: center;
+  min-height: 44px;
+  color: #0069b5;
   font-weight: 900;
 }
 

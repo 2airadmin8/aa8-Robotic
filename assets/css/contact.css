@@ -134,6 +134,9 @@
 
 #contact-form label {
   display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   gap: 8px;
   color: #173342;
   font-size: 0.86rem;
@@ -146,13 +149,14 @@
 }
 
 #contact-form label > small {
-  color: #78909a;
+  color: #526571;
   font-weight: 700;
 }
 
 #contact-form input,
 #contact-form select,
 #contact-form textarea {
+  min-width: 0;
   width: 100%;
   padding: 12px 14px;
   border: 1px solid #c8dce5;
@@ -176,7 +180,8 @@
 #contact-form select:focus,
 #contact-form textarea:focus {
   border-color: #009ad2;
-  outline: 3px solid rgba(0, 154, 210, 0.12);
+  outline: 2px solid #0069b5;
+  outline-offset: 2px;
 }
 
 #contact-form [aria-invalid="true"] {
@@ -206,7 +211,7 @@
 }
 
 .privacy-consent a {
-  color: #009ad2;
+  color: #0069b5;
   text-decoration: underline;
   text-underline-offset: 3px;
 }

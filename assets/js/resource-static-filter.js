@@ -47,7 +47,7 @@
       const makers = card.dataset.resourceMaker || '';
       const products = (card.dataset.resourceProducts || '').split(/\s+/).filter(Boolean);
       const types = (card.dataset.resourceTypes || '').split(/\s+/).filter(Boolean);
-      const searchableText = normalise(card.textContent);
+      const searchableText = normalise(card.textContent + ' ' + (card.dataset.resourceKeywords || ''));
       const link = card.querySelector('.resource-open-link');
       const isOfficialGitHub = card.dataset.resourceSource === '公式GitHub'
         && link?.protocol === 'https:' && link.hostname === 'github.com';

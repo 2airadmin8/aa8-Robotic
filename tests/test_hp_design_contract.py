@@ -44,6 +44,26 @@ class P1CoreDesignContract(unittest.TestCase):
         comment = ".a{gap:/* 12px */ 24px}"
         self.assertEqual(build.bind_spacing(comment, scale), comment)
 
+    def test_resource_cards_fail_closed_and_keep_keywords(self):
+        catalog = build.prerender_resources
+        row = {"id": "sample", "distribution": "public-link", "version": "v2.1",
+               "keywords": ["hardware"], "url": "https://github.com/unitreerobotics/unitree_ros2"}
+        markup = '<div data-resource-list></div>'
+        result, count = catalog.process_html(markup, [row])
+        self.assertEqual(count, 1)
+        self.assertIn("v2.1", result)
+        self.assertIn('data-resource-keywords="hardware"', result)
+        self.assertEqual(catalog.process_html(result, [row]), (result, 0))
+        for changes in ({"distribution": "internal"}, {"distribution": None}, {"url": None},
+                        {"url": "https://example.org/file.pdf"}, {"url": "https://github.com/unitreerobotics/demo/raw/main/file.pdf"}):
+            item = dict(row, attachment="unpublished.pdf", **changes)
+            published = catalog.public_item(item)
+            self.assertIsNone(published["url"])
+            self.assertNotIn("attachment", published)
+            card = catalog.render_card(item)
+            self.assertIn("公開資料なし", card)
+            self.assertNotIn("href=", card)
+
     def test_master_rejects_stale_references_and_token_drift(self):
         trace = "docs/governance/hp-design-code-trace-v1.json"
         family = "data/hp-page-family-contract-v1.json"

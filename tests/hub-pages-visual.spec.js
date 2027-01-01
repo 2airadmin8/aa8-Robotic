@@ -645,3 +645,48 @@ for (const width of [1440, 640, 390, 360]) {
     }
   });
 }
+
+// Check the delivered HTML and the existing filter with the same product data.
+for (const javaScriptEnabled of [true, false]) {
+  test.describe('MASTER resource distribution JS=' + javaScriptEnabled, () => {
+    test.use({ javaScriptEnabled });
+    for (const width of [1440, 390, 360]) {
+      test('catalog, scope and availability / ' + width, async ({ page }) => {
+        await page.setViewportSize({ width, height: 850 });
+        await page.route('**/*', route => route.request().url().startsWith(base + '/') ? route.continue() : route.abort());
+        const {resources} = await (await page.request.get(base + '/data/resources.json')).json();
+        await page.goto(base + '/resources.html');
+        const cards = page.locator('.resource-card');
+        await expect(cards).toHaveCount(resources.length);
+        await expect(page.locator('[data-resource-count]')).toHaveText(String(resources.length));
+        const rows = await cards.evaluateAll(items => items.map(card => ({
+          id: card.dataset.resourceId,
+          href: card.querySelector('a')?.getAttribute('href') || null,
+          version: card.querySelectorAll('dd')[2]?.textContent,
+          scope: card.querySelectorAll('dd')[3]?.textContent,
+          pending: !!card.querySelector('.resource-link-pending'),
+          overflow: card.scrollWidth > card.clientWidth + 1,
+        })));
+        expect(rows).toEqual(resources.map(r => ({
+          id:r.id, href:r.url, version:r.version, scope:r.url ? '公式サイトで閲覧' : '配布なし',
+          pending:!r.url, overflow:false,
+        })));
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
+        if (javaScriptEnabled) {
+          await page.locator('[data-resource-shortcut="sdk"]').click();
+          await expect(page.locator('.resource-card:visible')).toHaveCount(resources.filter(r=>r.types.includes('sdk')).length);
+          await page.locator('.resource-reset-button').click();
+          await expect(page.locator('.resource-card:visible')).toHaveCount(resources.length);
+          await page.locator('[name=keyword]').fill('no-matching-resource-1112');
+          await page.locator('.resource-search-button').click();
+          await expect(page.locator('[data-resource-empty]')).toBeVisible();
+          await expect(page.locator('.resource-card:visible')).toHaveCount(0);
+        }
+        await page.goto(base + '/use-cases.html');
+        await expect(page.locator('.theme-grid > .theme-card')).toHaveCount(6);
+        await page.locator('#data .theme-links a').first().click();
+        await expect(page).toHaveURL(base + '/use-cases/vla-data-collection.html');
+      });
+    }
+  });
+}

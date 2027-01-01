@@ -150,8 +150,20 @@
   form.addEventListener('reset', () => queueMicrotask(syncIntent));
   form.addEventListener('change', syncIntent);
   productInput.addEventListener('input', syncIntent);
-  form.addEventListener('input', debounce(saveDraft, 350));
+  let pendingDraft;
+  function cancelDraftTimer() {
+    clearTimeout(pendingDraft);
+    pendingDraft = undefined;
+  }
+  form.addEventListener('input', () => {
+    cancelDraftTimer();
+    pendingDraft = setTimeout(saveDraft, 350);
+  });
   form.addEventListener('change', saveDraft);
+  // Flush only outstanding edits. Opening a prefilled URL is not an edit.
+  window.addEventListener('pagehide', () => {
+    if (pendingDraft !== undefined) saveDraft();
+  });
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -363,6 +375,7 @@
 
     panel.querySelector('[data-contact-draft-clear]')?.addEventListener('click', () => {
       if (!window.confirm('保存した下書きと現在の入力内容を消去しますか？')) return;
+      cancelDraftTimer();
       localStorage.removeItem(draftKey);
       sessionStorage.removeItem(submissionKey);
       form.reset();
@@ -374,6 +387,7 @@
   }
 
   function saveDraft() {
+    cancelDraftTimer();
     if (submitted) return; // Ignore a delayed input event after acknowledgement.
     const payload = {};
     [...form.elements].forEach((field) => {
@@ -582,14 +596,6 @@
     ];
 
     summary.innerHTML = `<dl>${rows.map(([term, value]) => `<div><dt>${escapeHtml(String(term))}</dt><dd>${escapeHtml(String(value || ''))}</dd></div>`).join('')}</dl>`;
-  }
-
-  function debounce(callback, wait) {
-    let timer;
-    return (...args) => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => callback(...args), wait);
-    };
   }
 
   function escapeHtml(value) {

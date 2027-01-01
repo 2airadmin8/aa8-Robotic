@@ -261,16 +261,33 @@
   // ------------------------------------------------------------
   // 資料・SDKセンター
   // ------------------------------------------------------------
+  const staticResources = document.querySelector('[data-resource-static-list]');
+  if (staticResources) {
+    document.querySelector('[data-resource-filter-form]')?.addEventListener('submit', event => {
+      const filters = new FormData(event.currentTarget);
+      trackEvent('resource_search', {
+        maker_filter: String(filters.get('maker')),
+        product_filter: String(filters.get('product')),
+        type_filter: String(filters.get('type')),
+      });
+    });
+    document.querySelectorAll('[data-resource-shortcut]').forEach(button => {
+      button.addEventListener('click', () => trackEvent('resource_shortcut', { resource_type: button.dataset.resourceShortcut }));
+    });
+  }
   document.querySelectorAll('[data-resource-list]').forEach(async (root) => {
-    const hasPrerenderedCards = root.dataset.prerenderedResources === 'true'
-      && root.querySelector('.resource-card');
+    // The built catalog already passed the distribution check. Do not
+    // replace it with a second client render if the filter is unavailable.
+    if (root.hasAttribute('data-prerendered-resources')) return;
 
     try {
       const response = await fetch(root.dataset.source || 'data/resources.json');
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
       const data = await response.json();
-      const resources = data.resources || [];
+      const resources = (data.resources || []).map(item => ({
+        ...item, url: item.distribution === 'public-link' ? item.url : null
+      }));
       const form = document.querySelector('[data-resource-filter-form]');
       const count = document.querySelector('[data-resource-count]');
       const empty = document.querySelector('[data-resource-empty]');
@@ -346,13 +363,7 @@
       });
     } catch (error) {
       console.error('資料情報の読み込みに失敗しました。', error);
-      if (hasPrerenderedCards) {
-        const count = document.querySelector('[data-resource-count]');
-        if (count) count.textContent = String(root.querySelectorAll('.resource-card').length);
-        root.dataset.runtimeStatus = 'static-fallback';
-      } else {
-        root.innerHTML = '<p>資料情報を読み込めませんでした。</p>';
-      }
+      root.innerHTML = '<p>資料情報を読み込めませんでした。</p>';
     }
   });
 
@@ -370,7 +381,7 @@
     const typeLabels = item.types.map((type) => `<span>${resourceTypeLabel(type)}</span>`).join('');
     const action = item.url
       ? `<a class="resource-open-link" href="${item.url}" target="_blank" rel="noopener noreferrer">公式ページを開く ↗</a>`
-      : '<span class="resource-link-pending">公式URL確認中</span>';
+      : '<span class="resource-link-pending">公開資料なし</span>';
 
     return `
       <article class="resource-card">
@@ -384,6 +395,8 @@
         <dl class="resource-meta-list">
           <div><dt>出典</dt><dd>${item.sourceLabel}</dd></div>
           <div><dt>言語</dt><dd>${item.language}</dd></div>
+          <div><dt>版</dt><dd>${item.url ? item.version || '公式ページで確認' : '記載なし'}</dd></div>
+          <div><dt>配布範囲</dt><dd>${item.url ? '公式サイトで閲覧' : '配布なし'}</dd></div>
         </dl>
         <div class="resource-card-footer">${action}</div>
       </article>
