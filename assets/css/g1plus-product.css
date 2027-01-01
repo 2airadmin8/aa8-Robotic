@@ -102,9 +102,9 @@ main.g1-page.g1p-page > section.g1-section.g1p-use-section{background:#f4f9fc!im
 .g1p-selection p{font-size:13px;line-height:1.85;color:#5c7380;flex:1}
 .g1p-selection a{margin-top:24px;text-decoration:none;font-size:13px;font-weight:800;color:#047da9}
 /* This four-question FAQ must grow with its content, including open answers. */
-main.g1-page.g1p-page > section.g1-faq{min-height:0;padding-block:var(--aa8-space-48,48px)}
+main.g1-page.g1p-page > section.g1-section.g1-faq{min-height:0;padding-block:var(--aa8-space-48,48px)}
 @media(max-width:780px){
- main.g1-page.g1p-page > section.g1-faq{padding-block:var(--aa8-space-32,32px)}
+ main.g1-page.g1p-page > section.g1-section.g1-faq{padding-block:var(--aa8-space-32,32px)}
 }
 .g1p-page .g1-faq-list details{border-bottom-color:#e3eaf0}
 .g1p-page .g1-faq-list .faq-answer p{padding:8px 52px 16px 6px}
