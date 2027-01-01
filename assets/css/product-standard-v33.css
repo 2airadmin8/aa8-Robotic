@@ -93,7 +93,7 @@ body.aa8-corporate-v1 main[data-aa8-visual-version="3.3"] .g1-spec-table td:empt
 }
 body.aa8-corporate-v1 main[data-aa8-visual-version="3.3"] .g1-spec-table td::before,
 body.aa8-corporate-v1 main[data-aa8-visual-version="3.3"] #specifications .g1-fine,
-body.aa8-corporate-v1 main[data-aa8-visual-version="3.3"] #specifications .g1-spec-image-source {
+body.aa8-corporate-v1 main[data-aa8-visual-version="3.3"] #specifications :is(.g1-spec-image-source,.g1-kicker,.g1-spec-overview-entry span) {
   color: var(--aa8-v33-spec-ink) !important;
 }
 body.aa8-corporate-v1 main[data-aa8-visual-version="3.3"] #specifications .g1-spec-note {

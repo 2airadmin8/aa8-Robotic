@@ -53,6 +53,9 @@ for (const width of [1440,360,320]) {
     expect(detachedUnits).toEqual([]);
     expect(failures).toEqual([]);
     await expect(page.locator('.g1-spec-note')).toBeVisible();
+    const ink = await page.locator('#specifications .g1-kicker, #specifications .g1-spec-overview-entry span, .g1-spec-note, .g1-spec-image-source')
+      .evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el).color));
+    expect(ink).toEqual(Array(5).fill('rgb(51, 51, 51)'));
     // Only mutate this isolated browser fixture. No catalogue values change.
     const sample=await rows.first().evaluate(r=>{
       r.cells[1].textContent='';
