@@ -82,7 +82,7 @@ main.g1-page.g1p-page > section.g1-section.g1p-use-section{background:#f4f9fc!im
 .g1p-technical-image small{display:block;color:#c9e5f3;font-size:12px;line-height:1.6;margin-top:16px}
 .g1p-technical-visual{min-width:0;min-height:308px;background:linear-gradient(135deg,#e7f3fb,#c5dfed);display:flex;align-items:center;justify-content:center;border-radius:7px;overflow:hidden}
 .g1p-technical-visual img{max-height:320px;width:90%;object-fit:contain;mix-blend-mode:multiply}
-.g1p-technical-copy{min-width:0}
+.g1p-technical-copy{min-width:0;--aa8-v33-spec-ink:var(--aa8-white,#fff)}
 .g1p-technical-copy h3{font-size:24px}
 .g1p-technical-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;list-style:none;padding:0;margin:18px 0 0}
 .g1p-technical-facts li{border-top:1px solid rgba(194,225,245,.30);padding:10px 0 0}
@@ -101,6 +101,11 @@ main.g1-page.g1p-page > section.g1-section.g1p-use-section{background:#f4f9fc!im
 .g1p-selection h3{font-size:18px;margin:15px 0 12px}
 .g1p-selection p{font-size:13px;line-height:1.85;color:#5c7380;flex:1}
 .g1p-selection a{margin-top:24px;text-decoration:none;font-size:13px;font-weight:800;color:#047da9}
+/* This four-question FAQ must grow with its content, including open answers. */
+main.g1-page.g1p-page > section.g1-faq{min-height:0;padding-block:var(--aa8-space-48,48px)}
+@media(max-width:780px){
+ main.g1-page.g1p-page > section.g1-faq{padding-block:var(--aa8-space-32,32px)}
+}
 .g1p-page .g1-faq-list details{border-bottom-color:#e3eaf0}
 .g1p-page .g1-faq-list .faq-answer p{padding:8px 52px 16px 6px}
 main.g1-page.g1p-page > section.g1-section.g1p-safety{background:#f4f9fc!important}

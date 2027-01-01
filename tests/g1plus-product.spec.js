@@ -15,6 +15,14 @@ for(const width of [1440,390,360]){
   await expect(page.locator('main.g1p-page .g1p-spec-table tbody tr')).toHaveCount(16);
   await expect(page.locator('main.g1p-page .g1p-next-grid a')).toHaveCount(3);
   await expect(page.locator('main.g1p-page #faq details[data-faq-item]')).toHaveCount(4);
+  const copy=page.locator('.g1p-technical-copy');
+  for(const selector of ['.g1-kicker','h3']){
+   await expect(copy.locator(selector)).toHaveCSS('color','rgb(255, 255, 255)');
+  }
+  const faq=page.locator('main.g1p-page #faq');
+  const tail=()=>faq.evaluate(el=>el.getBoundingClientRect().bottom-
+    el.querySelector('.g1-faq-list').getBoundingClientRect().bottom);
+  expect(await tail()).toBeLessThanOrEqual(width<=780?36:48.5);
   const title=await page.title();
   expect(title).toContain('G1+');
   const canonical=await page.locator('link[rel="canonical"]').getAttribute('href');
@@ -29,6 +37,7 @@ for(const width of [1440,390,360]){
   expect(await consult.getAttribute('href')).toContain('Unitree%20G1%2B');
   await page.locator('#faq details').first().locator('summary').click();
   expect(await page.locator('#faq details').first().getAttribute('open')).not.toBeNull();
+  await expect.poll(tail).toBeGreaterThanOrEqual(0);
   await expect(page.locator('header.site-header .brand,header.site-header [aria-label*="ホーム"]')).toBeVisible();
   await expect(page.locator('footer.footer')).toBeVisible();
   for(const image of await page.locator('main.g1p-page img').all()){
