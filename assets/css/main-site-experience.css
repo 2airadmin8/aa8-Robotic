@@ -77,6 +77,18 @@ a.button.secondary {
   background: #fff;
 }
 
+/* MASTER 217:73. Preserve each layout and use the existing deep blue. */
+body.aa8-corporate-v1 main :is(.button.primary,.g1-button.primary,.filter-button.is-active),
+body.aa8-corporate-v1 main.g1-page .g1-related-actions .g1-text-link:first-child {
+  color: #fff;
+  background: var(--aa8-blue-dark);
+}
+body.aa8-corporate-v1 main :is(.button.primary,.g1-button.primary):hover,
+body.aa8-corporate-v1 main.g1-page .g1-related-actions .g1-text-link:first-child:hover {
+  background: #003f72;
+}
+body.aa8-corporate-v1 main .filter-button { min-height: 44px; }
+
 .aa8-back-to-top {
   position: fixed;
   right: max(18px, env(safe-area-inset-right));

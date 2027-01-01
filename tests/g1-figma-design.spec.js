@@ -325,7 +325,7 @@ test('Figma mobile final readiness/support/related visuals',async ({page})=>{
     expect(item.heading).toBe('rgb(51, 51, 51)');
     expect(item.description).toBe('rgb(102, 102, 102)');
   });
-  expect(observed.action.background).toBe('rgb(0, 155, 210)');
+  expect(observed.action.background).toBe('rgb(0, 105, 181)'); // MASTER primary, white text ≥4.5:1
   expect(observed.action.color).toBe('rgb(255, 255, 255)');
   expect(Math.abs(observed.action.width-346)).toBeLessThanOrEqual(1);
   expect(Math.abs(observed.action.height-50)).toBeLessThanOrEqual(1);
@@ -343,7 +343,7 @@ test('Figma PC related lineup button visual contract',async ({page})=>{
     return{width:r.width,height:r.height,bg:c.backgroundColor,color:c.color,display:c.display}});
   expect(Math.abs(s.width-300)).toBeLessThanOrEqual(1);
   expect(Math.abs(s.height-52)).toBeLessThanOrEqual(1);
-  expect(s.bg).toBe('rgb(0, 155, 210)');
+  expect(s.bg).toBe('rgb(0, 105, 181)'); // MASTER primary, white text ≥4.5:1
   expect(s.color).toBe('rgb(255, 255, 255)');
   expect(s.display).toBe('flex');
 });

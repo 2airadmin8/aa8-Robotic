@@ -424,6 +424,40 @@ def build_html(html: str, relative: Path) -> str:
     return html
 
 
+# P0-07. Resolve only spacing declarations, never font sizes, widths or breakpoints.
+_SPACE_DECL = re.compile(
+    r"""(?s)/\*.*?\*/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|"""
+    r"(?P<prop>(?<![\w-])(?:padding|margin)(?:-(?:inline|block)(?:-start|-end)?|-(?:left|right|top|bottom))?"
+    r"|(?<![\w-])(?:row-|column-|grid-)?gap)\s*:\s*(?P<value>[^;{}'\"/]+)(?=[;}]|$)"
+)
+_SPACE_PX = re.compile(r"(?<![\w.-])(\d+)px\b")
+
+
+def bind_spacing(css: str, scale: dict) -> str:
+    """Keep optical offsets, existing vars and responsive formulas intact."""
+    def declaration(match):
+        value = match["value"]
+        if not value or "var(" in value or "url(" in value:
+            return match[0]
+
+        def unit(px):
+            key = px[1]
+            return f"var(--aa8-space-{key}, {px[0]})" if key in scale else px[0]
+
+        return match[0][:-len(value)] + _SPACE_PX.sub(unit, value)
+    return _SPACE_DECL.sub(declaration, css)
+
+
+def bind_inline_spacing(html: str, scale: dict) -> str:
+    def replace(match):
+        if match["css"] is None:
+            return match[0]
+        return match["open"] + bind_spacing(match["css"], scale) + match["close"]
+    return re.sub(
+        r"""(?is)<!--.*?-->|<script\b[^>]*>.*?</script>|(?P<open><style\b[^>]*>|\sstyle=(?P<q>["']))"""
+        r"""(?P<css>.*?)(?P<close>(?(q)(?P=q)|</style>))""", replace, html)
+
+
 def build_output(page_results: list[PageResult], findings: list[str], source_files: list[Path] | None = None) -> None:
     for source in (HEADER_SOURCE, FOOTER_SOURCE, SOURCE_GUIDE_PDF):
         if not source.is_file():
@@ -431,6 +465,10 @@ def build_output(page_results: list[PageResult], findings: list[str], source_fil
     if OUTPUT.exists():
         shutil.rmtree(OUTPUT)
     OUTPUT.mkdir(parents=True)
+    scale = json.loads((ROOT / "ops/brand-preview/figma-product-v33-tokens.json").read_text("utf-8"))["spacing"]
+    spacing_root = ":root {\n" + "".join(
+        f"  --aa8-space-{key}: {token['$value']};\n" for key, token in scale.items()
+    ) + "}\n"
 
     for source in source_files if source_files is not None else iter_source_files():
         relative = source.relative_to(ROOT)
@@ -443,7 +481,12 @@ def build_output(page_results: list[PageResult], findings: list[str], source_fil
                 markup, grids = render_product_cards(markup, relative, catalog["products"])
                 if grids != 1:
                     raise ValueError("Expected one homepage product grid for pre-rendering")
-            destination.write_text(markup, encoding="utf-8")
+            destination.write_text(bind_inline_spacing(markup, scale), encoding="utf-8")
+        elif relative.parts[:2] == ("assets", "css") and source.suffix == ".css":
+            css = bind_spacing(source.read_text(encoding="utf-8"), scale)
+            if source.name == "main-site-experience.css":
+                css = spacing_root + css
+            destination.write_text(css, encoding="utf-8")
         else:
             shutil.copy2(source, destination)
 
@@ -498,14 +541,9 @@ def verify_preview_routes(site: Path, routes: dict[str, str]) -> None:
 def main() -> int:
     fatal_errors: list[str] = []
     findings: list[str] = []
-    if __package__:
-        from .hp_design_contract import validate_design_master
-    else:
-        from hp_design_contract import validate_design_master
     try:
-        validate_design_master()
         source_files = iter_source_files()
-    except (RuntimeError, ValueError, KeyError, OSError) as exc:
+    except (RuntimeError, UnicodeError) as exc:
         print(f"FATAL: {exc}")
         return 1
     validate_json(fatal_errors, source_files)

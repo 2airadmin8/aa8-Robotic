@@ -38,6 +38,32 @@ const renderedContrast = locator => locator.evaluate(el => {
 });
 
 for (const width of [1440, 390, 360]) {
+  test('MASTER spacing and TOP primary/secondary ' + width, async ({ page }) => {
+    await page.setViewportSize({width, height:900});
+    await page.goto(ROOT + '/index.html', {waitUntil:'domcontentloaded'});
+    const scale = require('../ops/brand-preview/figma-product-v33-tokens.json').spacing;
+    for (const [key, token] of Object.entries(scale)) {
+      await expect(page.locator('html')).toHaveCSS('--aa8-space-' + key, token.$value);
+    }
+    const hero = page.locator('.r3 .hero .actions');
+    const buttons = hero.locator('.button');
+    await expect(buttons).toHaveCount(2);
+    for (const button of await buttons.all()) {
+      await expect(button).toBeVisible();
+      const box=await button.boundingBox();
+      expect(box.height).toBeGreaterThanOrEqual(width>640 ? 60 : 54);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+      expect(await renderedContrast(button)).toBeGreaterThanOrEqual(4.5);
+    }
+    if (width===1440) {
+      await expect(hero).toHaveCSS('column-gap','16px');
+      await page.evaluate(()=>document.documentElement.style.setProperty('--aa8-space-16','19px'));
+      await expect(hero).toHaveCSS('column-gap','19px');
+    }
+  });
+}
+
+for (const width of [1440, 390, 360]) {
   for (const product of master.products) {
     test('HP shared Header/Footer and CTA prefill ' + product.id + ' ' + width + 'px', async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
@@ -73,6 +99,11 @@ for (const width of [1440, 390, 360]) {
       // specifications on every public product, not only CSS file existence.
       await expect(page.locator('main[data-aa8-visual-version="3.3"]')).toHaveCount(1);
       await expect(page.locator('link[href*="product-standard-v33.css"]')).toHaveCount(1);
+      for (const button of await page.locator('main .g1-button.primary:visible,main .g1-button.secondary:visible, main .button.primary:visible').all()) {
+        expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(44);
+        await expect(button).toHaveCSS('background-image', 'none');
+        expect(await renderedContrast(button)).toBeGreaterThanOrEqual(4.5);
+      }
       const v33 = await page.evaluate(() => {
         const c = el => getComputedStyle(el).backgroundColor;
         const main = document.querySelector('main[data-aa8-visual-version="3.3"]');

@@ -13,6 +13,17 @@ import hp_design_contract as gov
 
 
 class P1CoreDesignContract(unittest.TestCase):
+    def test_spacing_binding_preserves_non_spacing_and_is_repeatable(self):
+        scale = {"8": {}, "16": {}}
+        css = '/* gap:8px; */ .x{margin:-8px 16px;padding:8px 0;gap:8px;font-size:16px;content:"gap:8px"}'
+        bound = build.bind_spacing(css, scale)
+        self.assertEqual(bound.count('var(--aa8-space-'), 3)
+        self.assertEqual(build.bind_spacing(bound, scale), bound)
+        self.assertIn('margin:-8px var(--aa8-space-16, 16px)', bound)
+        self.assertIn('font-size:16px;content:"gap:8px"', bound)
+        sample = '<style>.x{gap:8px}</style><b style="padding:16px"></b><script>"gap:8px"</script>'
+        self.assertEqual(build.bind_inline_spacing(sample, scale).count("var(--aa8-space-"), 2)
+
     def test_master_rejects_stale_references_and_token_drift(self):
         trace = "docs/governance/hp-design-code-trace-v1.json"
         family = "data/hp-page-family-contract-v1.json"
@@ -30,6 +41,8 @@ class P1CoreDesignContract(unittest.TestCase):
                 (trace, "523:1433", "523:1446"),
                 (spec, "174:2", "175:2"),
                 (tokens, "#0069B5", "#000000"),
+                (tokens, "235:2", "0:0"),
+                (tokens, "var(--aa8-space-8)", "var(--aa8-space-4)"),
             ):
                 with self.subTest(path=path, old=old):
                     source = (ROOT / path).read_text("utf-8")
