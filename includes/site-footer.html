@@ -97,8 +97,9 @@
     const button = header?.querySelector('.menu');
     if (!navigation?.classList.contains('open') || !button) return;
     if (event.key === 'Escape') {
+      const focusInNav = navigation.contains(document.activeElement) || document.activeElement === document.body;
       closeMenu();
-      button.focus({ preventScroll: true });
+      if (focusInNav && button instanceof HTMLButtonElement) button.focus({ preventScroll: true });
       return;
     }
     const links = [...navigation.querySelectorAll('a[href]')].filter(link => link.offsetWidth);

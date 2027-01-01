@@ -5,7 +5,7 @@ test('shared footer support target and 360px menu lock', async ({ page }) => {
   for (const path of ['/index.html', '/glossary.html']) {
     await page.goto('http://127.0.0.1:4173' + path);
     const footer = page.locator('footer[data-shared-layout]');
-    await expect(footer.getByRole('link', {name:'購入後の方へ'})).toHaveAttribute('href','/support.html#after-purchase');
+    await expect(footer.getByRole('link', {name:'購入後の方へ'})).toHaveJSProperty('href','http://127.0.0.1:4173/support.html#after-purchase');
     await expect(footer.getByRole('link', {name:'用語集'})).toHaveCount(2);
     const menu = page.locator('.site-header .menu');
     await menu.click();
