@@ -31,6 +31,19 @@ class P1CoreDesignContract(unittest.TestCase):
         sample = '<style>.x{gap:8px}</style><b style="padding:16px"></b><script>"gap:8px"</script>'
         self.assertEqual(build.bind_inline_spacing(sample, scale).count("var(--aa8-space-"), 2)
 
+    def test_spacing_shorthands_with_nested_fallbacks_and_division(self):
+        scale = {"12": {}, "24": {}, "32": {}}
+        inset = "var(--inset, var(--legacy, max(12px, 24px)))"
+        fluid = "max(42px,calc((100vw - 1280px)/2))"
+        css = f".a{{padding:23px {inset} 12px}}.b{{padding:32px 24px 32px {fluid}!important}}"
+        bound = build.bind_spacing(css, scale)
+        self.assertEqual(bound.count("var(--aa8-space-"), 4)
+        self.assertIn(f"{inset} var(--aa8-space-12, 12px)", bound)
+        self.assertIn(f"{fluid}!important", bound)
+        self.assertEqual(build.bind_spacing(bound, scale), bound)
+        comment = ".a{gap:/* 12px */ 24px}"
+        self.assertEqual(build.bind_spacing(comment, scale), comment)
+
     def test_master_rejects_stale_references_and_token_drift(self):
         trace = "docs/governance/hp-design-code-trace-v1.json"
         family = "data/hp-page-family-contract-v1.json"

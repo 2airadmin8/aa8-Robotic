@@ -428,23 +428,34 @@ def build_html(html: str, relative: Path) -> str:
 _SPACE_DECL = re.compile(
     r"""(?s)/\*.*?\*/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|"""
     r"(?P<prop>(?<![\w-])(?:padding|margin)(?:-(?:inline|block)(?:-start|-end)?|-(?:left|right|top|bottom))?"
-    r"|(?<![\w-])(?:row-|column-|grid-)?gap)\s*:\s*(?P<value>[^;{}'\"/]+)(?=[;}]|$)"
+    r"|(?<![\w-])(?:row-|column-|grid-)?gap)\s*:\s*(?P<value>(?:[^;{}'\"/]|/(?!\*))+)(?=[;}]|$)"
 )
-_SPACE_PX = re.compile(r"(?<![\w.-])(\d+)px\b")
+_SPACE_PART = re.compile(
+    r"(?P<protected>(?<![\w-])(?:var|env|url)\()|(?P<paren>[()])|(?<![\w.-])(?P<px>\d+)px\b",
+    re.IGNORECASE,
+)
 
 
 def bind_spacing(css: str, scale: dict) -> str:
-    """Keep optical offsets, existing vars and responsive formulas intact."""
+    """Bind spacing units, preserving nested variable fallbacks and optical offsets."""
     def declaration(match):
         value = match["value"]
-        if not value or "var(" in value or "url(" in value:
+        if not value:
             return match[0]
 
-        def unit(px):
-            key = px[1]
-            return f"var(--aa8-space-{key}, {px[0]})" if key in scale else px[0]
+        protected_depth = 0
 
-        return match[0][:-len(value)] + _SPACE_PX.sub(unit, value)
+        def unit(part):
+            nonlocal protected_depth
+            if part["protected"]:
+                protected_depth += 1
+            elif protected_depth and part["paren"]:
+                protected_depth += 1 if part[0] == "(" else -1
+            elif not protected_depth and part["px"] in scale:
+                return f"var(--aa8-space-{part['px']}, {part[0]})"
+            return part[0]
+
+        return match[0][:-len(value)] + _SPACE_PART.sub(unit, value)
     return _SPACE_DECL.sub(declaration, css)
 
 
