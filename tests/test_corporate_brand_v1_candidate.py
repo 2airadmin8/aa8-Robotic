@@ -95,8 +95,10 @@ class CorporateBrandV1CandidateTests(unittest.TestCase):
         shared=(ROOT/"includes/site-footer.html").read_text(encoding="utf-8")
         self.assertEqual(footer,official,"Footer logo must mirror approved dark-on-light source")
         self.assertGreater(footer.count('fill="black"'),0)
-        self.assertIn('background: #f4f8fa',css)
-        self.assertIn('background: #fff',css)
+        self.assertIn('--aa8-corp-footer: #f4f8fa;',css)
+        self.assertIn('background: var(--aa8-corp-footer);',css)
+        self.assertIn('--aa8-corp-paper: #ffffff;',css)
+        self.assertIn('background: var(--aa8-corp-paper);',css)
         self.assertIn("airadmin8-robotics-logo-footer.svg",shared)
 
     def test_v33_corporate_footer_single_owner(self):
@@ -117,10 +119,13 @@ class CorporateBrandV1CandidateTests(unittest.TestCase):
         self.assertNotIn("ISMS/ISO27001",footer)
         self.assertNotIn("千代田区大手町",footer)
         self.assertIn("AA8_MOTHER_R41_FOOTER_V33_SINGLE_OWNER",css)
-        for token in ("background: #f4f8fa","width: min(1280px, 94%)","border-radius: 18px",
+        for token in ("--aa8-corp-footer: #f4f8fa;", "background: var(--aa8-corp-footer);",
+                      "width: min(1280px, 94%)", "--aa8-corp-footer-radius: 18px;",
+                      "border-radius: var(--aa8-corp-footer-radius);",
                       "grid-template-columns: 280px minmax(0,1fr)",
                       "grid-template-columns: 1.45fr .8fr 1.15fr .75fr",
-                      "border-radius:14px","grid-template-columns:minmax(0,1fr)"):
+                      "--aa8-corp-footer-radius-sp: 14px;", "border-radius:var(--aa8-corp-footer-radius-sp);",
+                      "grid-template-columns:minmax(0,1fr)"):
             self.assertIn(token,css)
         self.assertNotIn("background: #061923",css)
         home=(ROOT/"index.html").read_text("utf-8")
