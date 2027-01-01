@@ -269,7 +269,11 @@
   --aa8-corp-footer: #f4f8fa;
   --aa8-corp-soft: #ebfaff;
   --aa8-corp-font-ja: "Noto Sans JP", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
-  --aa8-corp-font-latin: "Montserrat", "Noto Sans JP", sans-serif;
+  --aa8-corp-font-latin: "Poppins", "Noto Sans JP", sans-serif;
+  --aa8-corp-font-serif: "Noto Serif JP", serif;
+  --aa8-corp-header-cta-width: 130px;
+  --aa8-corp-header-cta-height: 40px;
+  --aa8-corp-footer-radius-sp: 14px;
   --aa8-corp-space-xs: 4px;
   --aa8-corp-space-sm: 8px;
   --aa8-corp-space-md: 16px;
@@ -307,7 +311,7 @@ body.aa8-corporate-v1 .site-header[data-shared-layout="header"] .nav > a:not(.na
 }
 body.aa8-corporate-v1 .site-header[data-shared-layout="header"] .nav > .nav-cta {
   color: #fff !important;
-  background: linear-gradient(270deg,var(--aa8-corp-deep),var(--aa8-corp-primary),var(--aa8-corp-teal)) !important;
+  background: linear-gradient(#0005,#0005), linear-gradient(270deg,var(--aa8-corp-deep),var(--aa8-corp-primary),var(--aa8-corp-teal)) !important;
   border-radius: var(--aa8-corp-header-cta-radius) !important;
   min-height: 40px !important;
   padding: 10px 16px !important;
@@ -325,9 +329,9 @@ body.aa8-corporate-v1 .site-header[data-shared-layout="header"] .nav > .nav-cta 
   }
   body.aa8-corporate-v1 .site-header[data-shared-layout="header"] .nav > .nav-cta {
     box-sizing: border-box !important;
-    width: 130px !important;
-    height: 40px !important;
-    min-height: 40px !important;
+    width: var(--aa8-corp-header-cta-width) !important;
+    height: var(--aa8-corp-header-cta-height) !important;
+    min-height: var(--aa8-corp-header-cta-height) !important;
     padding: 0 12px !important;
     justify-content: center !important;
     align-items: center !important;
@@ -437,8 +441,8 @@ body.aa8-corporate-menu-open { overflow: hidden; }
   width: 100%;
   overflow-x: clip;
   padding: 28px 0 22px;
-  background: #f4f8fa;
-  color: #333333;
+  background: var(--aa8-corp-footer);
+  color: var(--aa8-corp-ink);
   font-family: var(--aa8-corp-font-ja, "Noto Sans JP", sans-serif);
   font-size: 14px;
   line-height: 1.65;
@@ -452,8 +456,8 @@ body.aa8-corporate-menu-open { overflow: hidden; }
   margin-inline: auto;
   padding: 28px 34px 18px;
   border: 1px solid rgba(0,105,181,.28);
-  border-radius: 18px;
-  background: #fff;
+  border-radius: var(--aa8-corp-footer-radius);
+  background: var(--aa8-corp-paper);
   box-shadow: 0 10px 30px rgba(0,105,181,.04);
 }
 .footer[data-shared-layout="footer"] .footer-grid {
@@ -612,7 +616,7 @@ body.aa8-corporate-menu-open { overflow: hidden; }
 @media (max-width:767px) {
   .footer[data-shared-layout="footer"] .footer-shell {
     width:91%;
-    border-radius:14px;
+    border-radius:var(--aa8-corp-footer-radius-sp);
     padding:24px 18px 18px;
   }
   .footer[data-shared-layout="footer"] .aa8-main-logo { width:205px; }

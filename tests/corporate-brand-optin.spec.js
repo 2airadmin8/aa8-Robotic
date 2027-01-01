@@ -2,6 +2,54 @@
 // Browser rewrites ONLY the temporary response body class; no published page is modified.
 const { test, expect } = require('@playwright/test');
 const BASE = 'http://127.0.0.1:4173';
+const mirror = require('../ops/brand-preview/figma-product-v33-tokens.json');
+const {color, typography, dimension} = mirror;
+const baseTokens = {
+  'corp-primary': color.brand.primary, 'corp-deep': color.brand.deep, 'corp-teal': color.brand.teal,
+  'corp-ink': color.text.body, 'corp-paper': color.surface.page, 'corp-footer': color.surface.footer,
+  'v33-spec-white': color.spec.header, 'v33-spec-group': color.spec.category,
+  'v33-spec-stripe': color.spec.even, 'v33-spec-border': color.spec.border, 'v33-spec-ink': color.spec.ink,
+  'corp-font-ja': typography.family.japanese, 'corp-font-latin': typography.family.latin,
+  'corp-font-serif': typography.family.serif, 'corp-header-cta-radius': dimension.headerContactRadius,
+  'corp-header-cta-width': dimension.headerContactWidth, 'corp-header-cta-height': dimension.headerContactHeight,
+  'corp-footer-radius': dimension.footerPanelRadius, 'corp-footer-radius-sp': dimension.footerPanelRadiusSP
+};
+for (const width of [1440,360]) {
+  test('G1 V3.3 variable values and specification rows ' + width, async ({page}) => {
+    await page.setViewportSize({width,height:844});
+    await page.goto(BASE+'/products/unitree-g1.html',{waitUntil:'domcontentloaded'});
+    const values = await page.evaluate(keys => keys.map(k =>
+      getComputedStyle(document.documentElement).getPropertyValue('--aa8-'+k).trim()), Object.keys(baseTokens));
+    Object.values(baseTokens).forEach((token,i) => {
+      expect(values[i].split(',')[0].replace(/"/g,'').toLowerCase()).toBe(token.$value.toLowerCase());
+    });
+    expect(color.spec.odd.$value).toBe(color.spec.header.$value);
+    const table=page.locator('#specifications table.g1-spec-table');
+    await expect(table.locator('thead th')).toHaveText(['モデル','G1','G1 EDU']);
+    const rows=table.locator('tbody tr:not(.g1-spec-group)');
+    await expect(rows).toHaveCount(28);
+    const failures=await rows.evaluateAll((rows,sp)=>rows.flatMap((r,i)=>{
+      const cells=[...r.cells];
+      const invalid=cells.some((c,j)=>{
+        const rect=c.getBoundingClientRect();
+        return !c.textContent.trim() || rect.width===0 || rect.right>innerWidth+1 ||
+          c.scrollWidth>c.clientWidth+1 || getComputedStyle(c).color!=='rgb(51, 51, 51)' ||
+          (sp && j && JSON.parse(getComputedStyle(c,'::before').content)!==['','G1','G1 EDU'][j]);
+      });
+      return invalid || cells.length!==3 || getComputedStyle(r).backgroundColor!==
+        (i%2?'rgb(245, 245, 245)':'rgb(255, 255, 255)') ? [i+1] : [];
+    }),width===360);
+    expect(failures).toEqual([]);
+    await expect(page.locator('.g1-spec-note')).toBeVisible();
+    // Only mutate this isolated browser fixture. No catalogue values change.
+    const sample=await rows.first().evaluate(r=>{
+      r.cells[1].textContent='';
+      r.cells[2].textContent='G1-EDU-'.repeat(24)+'120 N·m';
+      return [getComputedStyle(r.cells[1],'::after').content,r.cells[2].scrollWidth<=r.cells[2].clientWidth+1];
+    });
+    expect(sample).toEqual(['"要確認"',true]);
+  });
+}
 async function openOptIn(page, width) {
   await page.setViewportSize({width, height: 844});
   await page.route(BASE + '/index.html', async route => {

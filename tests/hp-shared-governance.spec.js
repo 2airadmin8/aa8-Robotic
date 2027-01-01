@@ -62,7 +62,11 @@ for (const width of [1440, 390, 360]) {
           section: c(table.closest('section') || table.parentElement),
           rows: [...table.querySelectorAll('tbody tr')].map((row, i) => ({
             rendered: c(row),
-            expected: row.matches(category) ? neutral[2] : (i % 2 ? neutral[1] : neutral[0]),
+            expected: row.matches(category) ? neutral[2] : neutral[
+              (table.matches('.g1-spec-table')
+                ? [...table.querySelectorAll('tbody tr:not(.g1-spec-group)')].indexOf(row)
+                : i) % 2
+            ],
           })),
         }));
         const x2 = main.querySelector('#specs .spec-table');

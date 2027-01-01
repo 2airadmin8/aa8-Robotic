@@ -1,6 +1,6 @@
 {
   "$schema": "https://design-tokens.github.io/community-group/format/",
-  "$description": "V3.3 Figma import CANDIDATE, not native Figma nodes. Verified mother-site color/font plus CEO-required white/grey specifications. See corporate-product-visual-v33.json.",
+  "$description": "V3.3 code mirror of 20 base variables. Native source: v33/ in the existing Core Colors collection. Verified mother-site color/font plus CEO-required white/grey specifications. See corporate-product-visual-v33.json.",
   "color": {
     "brand": {
       "deep": {
@@ -49,6 +49,10 @@
         "$type": "color",
         "$value": "#F5F5F5"
       },
+      "ink": {
+        "$type": "color",
+        "$value": "#333333"
+      },
       "border": {
         "$type": "color",
         "$value": "#D9D9D9"
@@ -83,6 +87,10 @@
     "headerContactHeight": {
       "$type": "dimension",
       "$value": "40px"
+    },
+    "footerPanelRadiusSP": {
+      "$type": "dimension",
+      "$value": "14px"
     },
     "footerPanelRadius": {
       "$type": "dimension",
