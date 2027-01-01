@@ -390,10 +390,19 @@ body.aa8-corporate-menu-open { overflow: hidden; }
     box-sizing: border-box;
     flex-direction: column !important; align-items: stretch !important;
     padding: 88px 20px calc(40px + env(safe-area-inset-bottom)) !important;
-    background: linear-gradient(0deg,var(--aa8-corp-teal),var(--aa8-corp-primary) 50%,var(--aa8-corp-deep)) !important;
+    background: linear-gradient(0deg,#006c72,#006895 50%,var(--aa8-corp-deep)) !important;
     color: #fff !important; gap: 3px !important;
   }
+  html:has(.site-header[data-shared-layout] .nav.open),
+  body:has(.site-header[data-shared-layout] .nav.open) {
+    overflow:hidden; overscroll-behavior:none;
+  }
+  .site-header[data-shared-layout] .nav.open { overscroll-behavior:contain; }
   body.aa8-corporate-v1 .site-header[data-shared-layout="header"] .nav.open {display:flex !important;}
+  body.aa8-corporate-v1 .site-header[data-shared-layout="header"] .nav.open::after {
+    content:"右上の×またはEscで閉じる";
+    margin-top:auto; padding-top:20px; text-align:center; font-size:14px; color:white;
+  }
   body.aa8-corporate-v1 .site-header[data-shared-layout="header"] .nav > a {
     color:#fff !important; font-size:16px !important;
     width:100% !important; min-height:56px !important;
@@ -618,7 +627,15 @@ body.aa8-corporate-menu-open { overflow: hidden; }
     text-align:center;
   }
   .footer[data-shared-layout="footer"] .footer-links__title { margin-bottom:14px; }
-  .footer[data-shared-layout="footer"] .footer-links__list li { margin-bottom:8px; padding-bottom:8px; }
+  .footer[data-shared-layout="footer"] .footer-links__list li { margin:0; padding:0; }
+  .footer[data-shared-layout="footer"] .footer-links__column:nth-child(3) .footer-links__list {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .footer[data-shared-layout="footer"] .footer-links__column:nth-child(3) li:last-child { grid-column:1/-1; }
+  .footer[data-shared-layout="footer"] .footer-links__list a,
+  .footer[data-shared-layout="footer"] .footer-utility-links a {
+    display:inline-flex; align-items:center; justify-content:center; min-height:44px; min-width:44px;
+  }
   .footer[data-shared-layout="footer"] .footer-links__list a { font-size:14px; line-height:1.55; }
   .footer[data-shared-layout="footer"] .footer-bottom { margin-top:22px; padding-top:14px; }
   .footer[data-shared-layout="footer"] .footer-utility-links { display:flex; flex-direction:column; gap:7px; }

@@ -1,5 +1,27 @@
 const { test, expect } = require('@playwright/test');
 
+test('shared footer support target and 360px menu lock', async ({ page }) => {
+  await page.setViewportSize({width:360, height:740});
+  for (const path of ['/index.html', '/glossary.html']) {
+    await page.goto('http://127.0.0.1:4173' + path);
+    const footer = page.locator('footer[data-shared-layout]');
+    await expect(footer.getByRole('link', {name:'購入後の方へ'})).toHaveAttribute('href','/support.html#after-purchase');
+    await expect(footer.getByRole('link', {name:'用語集'})).toHaveCount(2);
+    const menu = page.locator('.site-header .menu');
+    await menu.click();
+    await expect(page.locator('.site-header .nav')).toBeVisible();
+    const y = await page.evaluate(() => scrollY);
+    await page.mouse.move(180, 400);
+    await page.mouse.wheel(0, 550);
+    await page.waitForTimeout(200);
+    expect(await page.evaluate(() => [scrollY, document.documentElement.scrollWidth])).toEqual([y,360]);
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeFocused();
+    await footer.getByRole('link', {name:'購入後の方へ'}).click();
+    await expect(page.locator('#after-purchase')).toBeInViewport();
+  }
+});
+
 const pages = ['/index.html', '/support.html', '/glossary.html', '/products/unitree-g1.html'];
 
 for (const path of pages) {

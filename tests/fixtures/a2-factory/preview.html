@@ -208,6 +208,7 @@
           <ul class="footer-links__list">
             <li><a href="/resources.html">資料・SDK</a></li>
             <li><a href="/glossary.html">用語集</a></li>
+            <li><a href="/support.html#after-purchase">購入後の方へ</a></li>
           </ul>
         </div>
         <div class="footer-links__column">
@@ -268,14 +269,25 @@
   }, true);
 
   document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape') return;
+    if (event.key !== 'Escape' && event.key !== 'Tab') return;
     const header = document.querySelector('.site-header');
     const navigation = header?.querySelector('.nav');
     const button = header?.querySelector('.menu');
-    const wasOpen = navigation?.classList.contains('open') === true;
-    const focusInNav = navigation?.contains(document.activeElement) === true;
-    closeMenu();
-    if (wasOpen && focusInNav && button instanceof HTMLButtonElement) button.focus();
+    if (!navigation?.classList.contains('open') || !button) return;
+    if (event.key === 'Escape') {
+      closeMenu();
+      button.focus({ preventScroll: true });
+      return;
+    }
+    const links = [...navigation.querySelectorAll('a[href]')].filter(link => link.offsetWidth);
+    const last = links[links.length - 1];
+    if (last && (event.shiftKey ? document.activeElement === button : document.activeElement === last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : button).focus();
+    }
+  });
+  matchMedia('(min-width: 1024px)').addEventListener('change', e => {
+    if (e.matches) closeMenu();
   });
 })();
 </script>
