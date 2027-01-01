@@ -3,7 +3,7 @@
   "effectiveFromUtc": "2026-11-14T11:00:00+00:00",
   "designSources": {
     "visual": {
-      "name": "Figma Product Page Standard V3.2",
+      "name": "AirAdmin8 Robotics｜Design System｜MASTER",
       "reference": "https://www.figma.com/design/uo56l51NgUqit4976LV6P2",
       "verification": "HUMAN_APPROVED_VISUAL_AND_REAL_BROWSER_QA_NOT_AUTOMATIC_FIGMA_PIXEL_PARITY"
     },
@@ -15,9 +15,11 @@
       "version": "1",
       "path": "docs/product-factory-v1.md"
     },
-    "visualCandidateV33": {
+    "visualLayer": {
+      "archiveOnly": "3.2",
+      "assembly": {"version": "3.4", "action": "523:1433", "field": "523:1446"},
       "version": "3.3",
-      "status": "FIGMA_NATIVE_8_COMPONENTS_20_VARIABLES_PASS_AUTO_VISUAL_139_PASS_CEO_HOLD",
+      "historicalStatus": "FIGMA_NATIVE_8_COMPONENTS_20_VARIABLES_PASS_AUTO_VISUAL_139_PASS_CEO_HOLD",
       "designDoc": "docs/governance/AA8_PRODUCT_VISUAL_STANDARD_V33.md",
       "figmaTarget": "https://www.figma.com/design/uo56l51NgUqit4976LV6P2",
       "motherVerified": "ops/brand-preview/mother-site-contract-v1.json",

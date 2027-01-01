@@ -1,5 +1,14 @@
 # AA8 AI Development Governance｜Reusable Policy Module
 
+[AirAdmin8 Robotics｜Design System｜MASTER](https://www.figma.com/design/uo56l51NgUqit4976LV6P2?node-id=173-2) is the sole design file.
+Use `docs/governance/hp-design-code-trace-v1.json` for all active mappings.
+V3.1 owns content. V3.2 is archived, including frozen X2 geometry and legacy variable names.
+V3.3 owns shared UI and the v33/ tokens. V3.4 assembles templates using the same Action and Field components.
+Edit existing IDs in place. Keep historical evidence separate from current approval.
+Run the existing Factory, build and governance checks, then verify G1, Go2 and H2 on PC and SP at the same commit on a separate device.
+A green technical check grants no release permission.
+
+
 Canonical shared-drive master:
 G:\共有ドライブ\002_1_[SaaS製品]プロジェクト管理(受注してからPJ)\_PJ管理_雛形(毎回導入)\_社内ツール系_AI自動開発\案06_【社内aa8】_開発専用管理ポリシー\01_HP管理ポリシー
 

@@ -18,7 +18,49 @@ def require(test: bool, msg: str):
         raise ValueError("P1_CONTRACT_HOLD: " + msg)
 
 
+def validate_design_master(root: Path = ROOT) -> None:
+    """One file, separate content, shared UI and assembly responsibilities."""
+    def read(path):
+        return json.loads((root / path).read_text("utf-8"))
+
+    sources = read("docs/governance/hp-design-code-trace-v1.json")["designSources"]
+    family = read("data/hp-page-family-contract-v1.json")
+    layer = sources["visualLayer"]
+    spec = read("ops/brand-preview/corporate-product-visual-v33.json")
+    native = spec["figmaNative"]
+    url = "https://www.figma.com/design/uo56l51NgUqit4976LV6P2"
+    require(set(sources) == {"visual", "visualLayer", "content", "factory"}
+            and family["designAuthority"] == sources["visual"]["name"] == "AirAdmin8 Robotics｜Design System｜MASTER"
+            and sources["visual"]["reference"] == layer["figmaTarget"] == spec["figmaTarget"]
+            == native["fileUrl"] == url and native["fileKey"] == url.split("/")[-1],
+            "MASTER authority or file mismatch")
+    require(sources["content"]["version"] == layer["contentVersionUnchanged"] == "3.1"
+            and "V3.1" in family["contentAuthority"] and layer["archiveOnly"] == "3.2"
+            and layer["version"] == spec["effectiveDesign"] == "3.3"
+            and layer["assembly"] == {"version": "3.4", "action": "523:1433", "field": "523:1446"},
+            "MASTER layer mismatch")
+    nodes = layer["figmaNodes"]
+    require(nodes == native["components"] and len(set(nodes.values())) == len(nodes) == 8
+            and nodes["tokens"] == "173:2", "MASTER shared components")
+    require(layer["figmaVariables"]["groupPrefix"] == "v33/"
+            and layer["figmaVariables"]["count"] == native["nativeVariablesV33"] == 20
+            and layer["figmaTokens"] == "ops/brand-preview/figma-product-v33-tokens.json"
+            and layer["neutralSpecRequirement"] == "ops/brand-preview/corporate-product-visual-v33.json",
+            "MASTER token source")
+    tokens = read(layer["figmaTokens"])
+    colors = tokens["color"]
+    brand = {**colors["brand"], "body": colors["text"]["body"], "footer": colors["surface"]["footer"]}
+    table = {("text" if k == "ink" else k): v for k, v in colors["spec"].items()}
+    table["section"] = colors["surface"]["page"]
+    fonts = tokens["typography"]["family"]
+    require({k: v["$value"] for k, v in brand.items()} == spec["brandColors"]
+            and {k: v["$value"] for k, v in table.items()} == spec["specTable"]
+            and len(fonts) == 3 and all(v["$value"] == spec["fontFamilies"][k] for k, v in fonts.items())
+            and len(tokens["dimension"]) == 5, "MASTER token drift")
+
+
 def load_contract(root: Path = ROOT) -> dict:
+    validate_design_master(root)
     c = json.loads((root / "data/hp-page-family-contract-v1.json").read_text("utf-8"))
     require(c.get("schemaVersion") == "aa8-hp-page-family-contract-v1", "version")
     require(set(c["families"]) == {

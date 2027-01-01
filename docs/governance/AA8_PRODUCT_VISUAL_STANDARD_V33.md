@@ -1,4 +1,15 @@
-# AirAdmin8 Robotics｜Product Visual Standard V3.3（DRAFT / NOT RELEASE APPROVED）
+# AA8 MASTER | V3.3 visual layer
+
+[AirAdmin8 Robotics｜Design System｜MASTER](https://www.figma.com/design/uo56l51NgUqit4976LV6P2?node-id=173-2) is the sole design file.
+Use `docs/governance/hp-design-code-trace-v1.json` for all active mappings.
+V3.1 owns content. V3.2 is archived, including frozen X2 geometry and legacy variable names.
+V3.3 owns shared UI and the v33/ tokens. V3.4 assembles templates using the same Action and Field components.
+Edit existing IDs in place. Keep historical evidence separate from current approval.
+Run the existing Factory, build and governance checks, then verify G1, Go2 and H2 on PC and SP at the same commit on a separate device.
+A green technical check grants no release permission.
+
+## Historical implementation notes and evidence
+
 **基準日:** 2026-11-20 JST  
 **状态:** FIGMA_NATIVE_8_COMPONENTS_20_VARIABLES_PASS / AUTO_VISUAL_139_PASS / CEO_RELEASE_APPROVAL_PENDING / PRODUCTION_NO_GO.
 

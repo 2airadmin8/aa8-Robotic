@@ -5,6 +5,27 @@ const master = require('../data/products.json');
 const ROOT = process.env.R3_INDEPENDENT === '1' ? 'http://127.0.0.1:4183' : 'http://127.0.0.1:4173';
 const PUBLIC = 'https://robotics.air-admin8.co.jp';
 
+for (const model of ['G1', 'Go2', 'H2']) {
+  for (const width of [1440, 390, 360]) {
+    test('MASTER ' + model + ' ' + width, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(ROOT + '/products/unitree-' + model.toLowerCase() + '.html', { waitUntil: 'domcontentloaded' });
+      const main = page.locator('main[data-aa8-product-standard="3.1"][data-aa8-visual-version="3.3"]');
+      await expect(main.locator('h1')).toHaveText('Unitree ' + model);
+      await expect(page.locator('link[href*="product-standard-v33.css"]')).toHaveCount(1);
+      await expect(page.locator('header.site-header')).toBeVisible();
+      await expect(page.locator('footer.footer')).toBeVisible();
+      await expect(main.locator('table').first()).toBeVisible();
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      const cta = main.locator('a.g1-button[href*="contact.html?product="]:visible').first();
+      await expect(cta).toBeVisible();
+      await cta.click();
+      await expect(page).toHaveURL(/^http:\/\/127\.0\.0\.1:\d+\/contact\.html\?/);
+      await expect(page.locator('form [name="product"]')).toHaveValue('Unitree ' + model);
+    });
+  }
+}
+
 // Use the painted foreground and background, not only the declared tokens.
 const renderedContrast = locator => locator.evaluate(el => {
   const { color, backgroundColor } = getComputedStyle(el);

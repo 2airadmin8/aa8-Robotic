@@ -13,6 +13,31 @@ import hp_design_contract as gov
 
 
 class P1CoreDesignContract(unittest.TestCase):
+    def test_master_rejects_stale_references_and_token_drift(self):
+        trace = "docs/governance/hp-design-code-trace-v1.json"
+        family = "data/hp-page-family-contract-v1.json"
+        spec = "ops/brand-preview/corporate-product-visual-v33.json"
+        tokens = "ops/brand-preview/figma-product-v33-tokens.json"
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for path in (trace, family, spec, tokens):
+                (root / path).parent.mkdir(exist_ok=True, parents=True)
+                (root / path).write_bytes((ROOT / path).read_bytes())
+            gov.validate_design_master(root)
+            for path, old, new in (
+                (family, "MASTER", "V3.2"),
+                (trace, "uo56l51NgUqit4976LV6P2", "other"),
+                (trace, "523:1433", "523:1446"),
+                (spec, "174:2", "175:2"),
+                (tokens, "#0069B5", "#000000"),
+            ):
+                with self.subTest(path=path, old=old):
+                    source = (ROOT / path).read_text("utf-8")
+                    (root / path).write_text(source.replace(old, new, 1), encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, "MASTER"):
+                        gov.load_contract(root)
+                    (root / path).write_bytes((ROOT / path).read_bytes())
+
     def test_four_contracts_and_real_legacy_baselines(self):
         out = gov.validate_catalog()
         self.assertEqual(out["products"], 13)

@@ -758,7 +758,12 @@ def main() -> int:
     parser.add_argument("--output", type=Path, help="Output file; never overwrites")
     parser.add_argument("--root", type=Path, default=ROOT, help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if __package__:
+        from .hp_design_contract import validate_design_master
+    else:
+        from hp_design_contract import validate_design_master
     root = args.root.resolve()
+    validate_design_master(root)
     if args.action == "audit":
         errors, warnings, stats = audit_catalog(root)
         # Keep using the existing CI audit entrypoint. This is read-only,
