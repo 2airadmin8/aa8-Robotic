@@ -16,7 +16,14 @@ for (const path of pages) {
       await expect(menu).toHaveAttribute('aria-expanded', 'false');
       await expect(nav).toBeHidden();
 
-      await menu.click();
+      const quick = page.locator('.site-header .utility-contact');
+      await expect(quick).toBeVisible();
+      await expect(quick).toHaveText('見積・相談');
+      expect(new URL(await quick.getAttribute('href'), page.url()).pathname).toBe('/contact.html');
+      await quick.focus();
+      await page.keyboard.press('Tab');
+      await expect(menu).toBeFocused();
+      await page.keyboard.press('Enter');
       await expect(menu).toHaveAttribute('aria-expanded', 'true');
       await expect(nav).toBeVisible();
       await expect(lastLink).toBeVisible();
@@ -27,6 +34,13 @@ for (const path of pages) {
       expect(navBox.y).toBeGreaterThanOrEqual(0);
       expect(navBox.width).toBeLessThanOrEqual(390);
 
+      await page.keyboard.press('Tab');
+      await expect(nav.locator('a').first()).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(menu).toBeFocused();
+      await expect(quick).toBeVisible();
+      await menu.click();
+      await expect(nav).toBeVisible();
       await menu.click();
       await expect(menu).toHaveAttribute('aria-expanded', 'false');
       await expect(nav).toBeHidden();
@@ -38,6 +52,7 @@ for (const path of pages) {
 
       await expect(page.locator('.site-header .nav')).toBeVisible();
       await expect(page.locator('.site-header .menu')).toBeHidden();
+      await expect(page.locator('.site-header .utility-contact')).toBeHidden();
     });
   });
 }

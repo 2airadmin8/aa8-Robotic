@@ -643,21 +643,25 @@ body.aa8-corporate-menu-open { overflow: hidden; }
 .site-header[data-shared-layout] .aa8-utility a:hover {text-decoration:underline}
 body .site-header[data-shared-layout=header] .nav > a.nav-cta {background:#0069b5;color:white}
 @media(min-width:1024px){
- body.aa8-corporate-v1 .site-header[data-shared-layout=header] .header-inner{min-height:96px;padding-top:18px}
+ body.aa8-corporate-v1 .site-header[data-shared-layout=header] .header-inner{min-height:96px!important;padding-top:18px}
  body .site-header[data-shared-layout=header] .nav{gap:clamp(12px,2.3vw,42px)}
  body .site-header[data-shared-layout=header] .nav > a:not(.nav-cta){font-size:clamp(12px,1.13vw,16px);padding-inline:0}
 }
+.site-header[data-shared-layout] .aa8-utility .utility-contact {display:none}
 @media(max-width:1023px){
- .site-header[data-shared-layout] .aa8-utility{position:static;margin-left:auto;margin-right:6px}
- .site-header[data-shared-layout] .aa8-utility a {font-size:12px;line-height:44px;white-space:nowrap}
- .site-header[data-shared-layout] .aa8-utility a+a{display:none}
-}
-@media(max-width:375px){.site-header[data-shared-layout] .aa8-utility a{font-size:11px}}
-
-@media(max-width:1023px){
+ .site-header[data-shared-layout] .aa8-utility {
+   position:static; flex:none; margin-left:auto; gap:5px;
+ }
+ .site-header[data-shared-layout] .aa8-utility a {
+   min-width:44px; line-height:44px; text-align:center; font-size:13px; white-space:nowrap;
+ }
+ .site-header[data-shared-layout] .aa8-utility .utility-wide {display:none}
+ .site-header[data-shared-layout] .aa8-utility .utility-contact {
+   display:block; min-width:68px; color:#0069b5; font-weight:700;
+ }
  body.aa8-corporate-v1 .site-header[data-shared-layout="header"] button.menu{font-size:0;min-width:44px;width:44px;padding:0;gap:0;overflow:visible}
  body.aa8-corporate-v1 .site-header[data-shared-layout="header"] .header-inner{gap:5px!important}
- .site-header[data-shared-layout] .aa8-utility{margin-right:0}
+ body.aa8-corporate-v1 .site-header[data-shared-layout="header"] .brand{min-width:0}
 }
 /* A preview without the corporate opt-in still needs the full menu label. */
 @media (max-width:359px) {
