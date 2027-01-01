@@ -484,12 +484,14 @@ def build_output(page_results: list[PageResult], findings: list[str], source_fil
     ) + "}\n"
 
     resource_path = Path("data/resources.json")
-    resources = json.loads((ROOT / resource_path).read_text(encoding="utf-8"))
-    resources["resources"] = [prerender_resources.public_item(row) for row in resources["resources"]]
-    if not resources["resources"]:
-        raise ValueError("Empty resource catalog")
+    resources = None
     for source in source_files if source_files is not None else iter_source_files():
         relative = source.relative_to(ROOT)
+        if relative in (resource_path, Path("resources.html")) and resources is None:
+            resources = json.loads((ROOT / resource_path).read_text(encoding="utf-8"))
+            resources["resources"] = [prerender_resources.public_item(row) for row in resources["resources"]]
+            if not resources["resources"]:
+                raise ValueError("Empty resource catalog")
         destination = OUTPUT / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
         if source.suffix.lower() == ".html":
