@@ -13,6 +13,23 @@ test('Unitree H2 white-base facts, images, CTA, responsive '+width,async({page})
  await expect(page.locator('.h2-use-grid article')).toHaveCount(3);
  await expect(page.locator('.h2-model-grid article')).toHaveCount(2);
  await expect(page.locator('.h2-table tbody tr')).toHaveCount(15);
+ if(width<=780){
+   const issues=await page.locator('.h2-table').evaluate(table=>{
+     const wrap=table.parentElement, labels=Array.from(table.tHead.rows[0].cells,c=>c.textContent.trim());
+     const problems=[];
+     if(wrap.scrollWidth>wrap.clientWidth+1) problems.push('scroll');
+     for(const row of table.tBodies[0].rows){
+       for(const col of [1,2]){
+         const cell=row.cells[col], box=cell.getBoundingClientRect();
+         const label=getComputedStyle(cell,'::before').content;
+         if(!label.includes(labels[col]) || box.left<0 || box.right>innerWidth ||
+            cell.scrollWidth>cell.clientWidth+1) problems.push([row.rowIndex,col,label]);
+       }
+     }
+     return problems;
+   });
+   expect(issues).toEqual([]);
+ }
  await expect(page.locator('#faq details')).toHaveCount(4);
  await expect(page.locator('.h2-next-grid a')).toHaveCount(3);
  const text=await page.locator('#specifications').innerText();
