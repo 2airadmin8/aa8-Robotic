@@ -29,6 +29,8 @@ class GitTrackedOnlyBuildRegression(unittest.TestCase):
 <body><header class="site-header">BASE</header><main><h1>Official</h1></main>
 <footer class="footer">BASE</footer></body></html>''')
         self._write("data/products.json", "{}")
+        mirror = "ops/brand-preview/figma-product-v33-tokens.json"
+        self._write(mirror, (ROOT / mirror).read_text(encoding="utf-8"))
         self._write("includes/site-header.html", '<header class="site-header">TRUSTED HEADER</header>')
         self._write("includes/site-footer.html", '<footer class="footer">TRUSTED FOOTER</footer>')
         self._write("assets/pdf/AirAdmin8_AI_Robotics_Support_for_University_Labs.pdf", "SAFE PDF")
@@ -73,6 +75,7 @@ class GitTrackedOnlyBuildRegression(unittest.TestCase):
             source_files = build.iter_source_files()
             build.build_output([], [], source_files)
         self.assertTrue((output / "index.html").exists())
+        self.assertFalse((output / "ops").exists())
         self.assertTrue((output / "assets/pdf/AirAdmin8_AI_Robotics_Support_for_University_Labs.pdf").exists())
         for rel in ("products/unreviewed.html", "data/unreviewed.json",
                     "_run1121/demo.html", "assets/img/unreviewed.jpg"):
