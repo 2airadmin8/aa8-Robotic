@@ -13,6 +13,84 @@ import hp_design_contract as gov
 
 
 class P1CoreDesignContract(unittest.TestCase):
+    def test_build_rejects_design_drift_before_reading_pages(self):
+        with patch.object(gov, "validate_design_master", side_effect=ValueError("MASTER drift")) as check, \
+                patch.object(build, "iter_source_files") as scan, patch("builtins.print"):
+            self.assertEqual(build.main(), 1)
+            check.assert_called_once()
+            scan.assert_not_called()
+
+    def test_spacing_binding_preserves_non_spacing_and_is_repeatable(self):
+        scale = {"8": {}, "16": {}}
+        css = '/* gap:8px; */ .x{margin:-8px 16px;padding:8px 0;gap:8px;font-size:16px;content:"gap:8px"}'
+        bound = build.bind_spacing(css, scale)
+        self.assertEqual(bound.count('var(--aa8-space-'), 3)
+        self.assertEqual(build.bind_spacing(bound, scale), bound)
+        self.assertIn('margin:-8px var(--aa8-space-16, 16px)', bound)
+        self.assertIn('font-size:16px;content:"gap:8px"', bound)
+        sample = '<style>.x{gap:8px}</style><b style="padding:16px"></b><script>"gap:8px"</script>'
+        self.assertEqual(build.bind_inline_spacing(sample, scale).count("var(--aa8-space-"), 2)
+
+    def test_spacing_shorthands_with_nested_fallbacks_and_division(self):
+        scale = {"12": {}, "24": {}, "32": {}}
+        inset = "var(--inset, var(--legacy, max(12px, 24px)))"
+        fluid = "max(42px,calc((100vw - 1280px)/2))"
+        css = f".a{{padding:23px {inset} 12px}}.b{{padding:32px 24px 32px {fluid}!important}}"
+        bound = build.bind_spacing(css, scale)
+        self.assertEqual(bound.count("var(--aa8-space-"), 4)
+        self.assertIn(f"{inset} var(--aa8-space-12, 12px)", bound)
+        self.assertIn(f"{fluid}!important", bound)
+        self.assertEqual(build.bind_spacing(bound, scale), bound)
+        comment = ".a{gap:/* 12px */ 24px}"
+        self.assertEqual(build.bind_spacing(comment, scale), comment)
+
+    def test_resource_cards_fail_closed_and_keep_keywords(self):
+        catalog = build.prerender_resources
+        row = {"id": "sample", "distribution": "public-link", "version": "v2.1",
+               "keywords": ["hardware"], "url": "https://github.com/unitreerobotics/unitree_ros2"}
+        markup = '<div data-resource-list></div>'
+        result, count = catalog.process_html(markup, [row])
+        self.assertEqual(count, 1)
+        self.assertIn("v2.1", result)
+        self.assertIn('data-resource-keywords="hardware"', result)
+        self.assertEqual(catalog.process_html(result, [row]), (result, 0))
+        for changes in ({"distribution": "internal"}, {"distribution": None}, {"url": None},
+                        {"url": "https://example.org/file.pdf"}, {"url": "https://github.com/unitreerobotics/demo/raw/main/file.pdf"}):
+            item = dict(row, attachment="unpublished.pdf", **changes)
+            published = catalog.public_item(item)
+            self.assertIsNone(published["url"])
+            self.assertNotIn("attachment", published)
+            card = catalog.render_card(item)
+            self.assertIn("公開資料なし", card)
+            self.assertNotIn("href=", card)
+
+    def test_master_rejects_stale_references_and_token_drift(self):
+        trace = "docs/governance/hp-design-code-trace-v1.json"
+        family = "data/hp-page-family-contract-v1.json"
+        spec = "ops/brand-preview/corporate-product-visual-v33.json"
+        tokens = "ops/brand-preview/figma-product-v33-tokens.json"
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for path in (trace, family, spec, tokens):
+                (root / path).parent.mkdir(exist_ok=True, parents=True)
+                (root / path).write_bytes((ROOT / path).read_bytes())
+            gov.validate_design_master(root)
+            for path, old, new in (
+                (family, "MASTER", "V3.2"),
+                (trace, "uo56l51NgUqit4976LV6P2", "other"),
+                (trace, "523:1433", "523:1446"),
+                (spec, "174:2", "175:2"),
+                (tokens, "#0069B5", "#000000"),
+                (tokens, "235:2", "0:0"),
+                (tokens, "var(--aa8-space-8)", "var(--aa8-space-4)"),
+            ):
+                with self.subTest(path=path, old=old):
+                    source = (ROOT / path).read_text("utf-8")
+                    (root / path).write_text(source.replace(old, new, 1), encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, "MASTER"):
+                        gov.load_contract(root)
+                    (root / path).write_bytes((ROOT / path).read_bytes())
+
     def test_four_contracts_and_real_legacy_baselines(self):
         out = gov.validate_catalog()
         self.assertEqual(out["products"], 13)

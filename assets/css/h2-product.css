@@ -86,6 +86,7 @@ main.g1-page.h2-page>section.g1-section.h2-next{background:linear-gradient(115de
 .h2-related-grid a{border-top:1px solid #dce7ed;padding:18px 4px;color:#087cab;font-weight:800;font-size:14px;text-decoration:none}
 @media(max-width:900px){.h2-hero-grid{gap:20px}.h2-product-stage{height:400px}.h2-card-grid,.h2-use-grid{gap:10px}.h2-feature-card,.h2-use-grid article{padding:18px}}
 @media(max-width:780px){
+ .h2-table.g1-spec-table{min-width:0;--spec-model-left:"H2 標準版";--spec-model-right:"H2 EDU"}
  main.g1-page.h2-page>section.g1-section{padding:48px 0 56px}
  .h2-hero-grid{display:flex;flex-direction:column;align-items:stretch}
  .h2-hero h1{font-size:41px}

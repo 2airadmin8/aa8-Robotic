@@ -214,8 +214,8 @@
 .g1-spec-table tbody tr:not(.g1-spec-group) td{display:block;width:100%;min-width:0;font-size:12.5px;line-height:1.62;padding:7px 9px 14px;color:#647582;border:0}
 .g1-spec-table tbody tr:not(.g1-spec-group) td:nth-child(2){border-right:1px solid #e4eaee}
 .g1-spec-table tbody tr:not(.g1-spec-group) td:nth-child(2)::before,.g1-spec-table tbody tr:not(.g1-spec-group) td:nth-child(3)::before{display:block;font-size:10px;font-weight:850;color:#008cbd;margin-bottom:7px}
-.g1-spec-table tbody tr:not(.g1-spec-group) td:nth-child(2)::before{content:"G1"}
-.g1-spec-table tbody tr:not(.g1-spec-group) td:nth-child(3)::before{content:"G1 EDU"}
+.g1-spec-table tbody tr:not(.g1-spec-group) td:nth-child(2)::before{content:var(--spec-model-left,"G1")}
+.g1-spec-table tbody tr:not(.g1-spec-group) td:nth-child(3)::before{content:var(--spec-model-right,"G1 EDU")}
 .g1-flow-grid{grid-template-columns:1fr;gap:25px}
 .g1-flow{padding:22px 18px}
 .g1-flow h3{font-size:20px}

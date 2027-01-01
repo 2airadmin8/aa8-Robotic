@@ -42,6 +42,7 @@
       <p class="eyebrow" data-contact-receipt-eyebrow>INQUIRY STATUS</p>
       <h1 data-contact-receipt-heading>受付結果を確認できません。</h1>
       <p data-contact-receipt-detail>このページを開いただけでは送信完了を確認できません。フォームからご確認ください。</p>
+      <p data-contact-receipt-number hidden>受付番号　<bdi></bdi></p>
       <p><a class="button primary" data-contact-receipt-link href="/contact.html">お問い合わせフォームへ戻る</a></p>
     </div>
   </section>
@@ -69,39 +70,43 @@
 <script src="/assets/js/site.js?v=20260716-11" defer></script>
 <script>
   (function () {
-    // Only a successful form response supplies both status and inquiry_id.
-    // A direct visit, or a missing ID, is not proof of an accepted inquiry.
+    // Require a recent, single-use handoff from the acknowledged form.
     var params = new URLSearchParams(location.search);
     var inquiryId = (params.get('inquiry_id') || '').trim();
-    var freshReceipt = params.get('status') === 'success' && !!inquiryId;
     var receiptCacheKey = 'airadmin8-confirmed-inquiry-receipt-v1';
-    // Preserve the confirmed-screen experience after a same-tab refresh,
-    // without sending generate_lead a second time.
-    if (freshReceipt) {
-      try {
-        sessionStorage.setItem(receiptCacheKey, JSON.stringify({ id: inquiryId, at: Date.now() }));
-      } catch (error) { /* Storage disabled: current receipt still displays. */ }
-    } else {
-      inquiryId = '';
-      try {
+    var freshReceipt = false;
+    try {
+      var marker = JSON.parse(sessionStorage.getItem('aa8-new-receipt') || 'null');
+      sessionStorage.removeItem('aa8-new-receipt');
+      if (params.get('status') === 'success' && inquiryId && marker &&
+          marker.id === inquiryId && Date.now() >= marker.at && Date.now() - marker.at < 120000) {
+        freshReceipt = true;
+        sessionStorage.setItem(receiptCacheKey, JSON.stringify(marker));
+      } else {
+        inquiryId = '';
         var previous = JSON.parse(sessionStorage.getItem(receiptCacheKey) || 'null');
-        if (previous && previous.id && Date.now() - previous.at < 30 * 60 * 1000) {
+        if (!params.has('status') && !params.has('inquiry_id') && previous && previous.id &&
+            Date.now() >= previous.at && Date.now()-previous.at < 1800000) {
           inquiryId = String(previous.id);
-        } else {
-          sessionStorage.removeItem(receiptCacheKey);
         }
-      } catch (error) { /* No valid stored receipt. */ }
-    }
+      }
+    } catch (error) { inquiryId = ''; }
     if (!inquiryId) return;
 
     document.title = 'お問い合わせありがとうございます｜AirAdmin8 Robotics';
     document.querySelector('[data-contact-receipt-eyebrow]').textContent = 'INQUIRY RECEIVED';
     document.querySelector('[data-contact-receipt-heading]').textContent = 'お問い合わせを受け付けました。';
     document.querySelector('[data-contact-receipt-detail]').textContent = '内容を確認のうえ、担当よりご連絡します。';
+    var number = document.querySelector('[data-contact-receipt-number]');
+    number.querySelector('bdi').textContent = inquiryId;
+    number.hidden = false;
     var link = document.querySelector('[data-contact-receipt-link]');
     link.href = '/';
     link.textContent = 'AirAdmin8 Robotics トップへ戻る';
 
+    if (!freshReceipt) {
+      document.querySelector('[data-contact-receipt-heading]').textContent = '直近のお問い合わせの受付内容です。';
+    }
     if (freshReceipt && typeof window.gtag === 'function') {
       window.gtag('event', 'generate_lead', {
         form_name: 'robotics_contact',

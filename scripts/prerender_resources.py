@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "_site"
 DATA_PATH = ROOT / "data" / "resources.json"
 ROOT_PATTERN = re.compile(
-    r'(<div\b(?=[^>]*\bdata-resource-list\b)(?P<attrs>[^>]*)>)(?P<body>.*?)(</div>)',
+    r'(<div\b(?=[^>]*\bdata-resource-list\b)(?![^>]*\bdata-prerendered-resources\b)(?P<attrs>[^>]*)>)(?P<body>.*?)(</div>)',
     re.IGNORECASE | re.DOTALL,
 )
 
@@ -36,7 +36,31 @@ def esc(value: object) -> str:
     return html.escape(str(value or ""), quote=True)
 
 
+# Only links to the existing public project pages belong in the web catalog.
+PUBLIC_PAGE = re.compile(
+    r"https://(?:github\.com/unitreerobotics/[\w-]+"
+    r"|huggingface\.co/(?:collections/)?unitreerobotics(?:/[\w-]+)?"
+    r"|support\.unitree\.com/home/en/H2_developer|www\.unitree\.com/cn/opensource)"
+)
+
+
+def public_item(item: dict) -> dict:
+    """Retain catalog metadata, never a restricted target or attachment."""
+    fields = ("id", "makerId", "makerName", "productGroups", "types", "title",
+              "description", "sourceLabel", "reviewStatus", "reviewLabel", "language", "keywords")
+    result = {key: item[key] for key in fields if key in item}
+    url = item.get("url")
+    allowed = (item.get("distribution") == "public-link" and
+               isinstance(url, str) and PUBLIC_PAGE.fullmatch(url))
+    result["distribution"] = "public-link" if allowed else "unavailable"
+    result["url"] = url if allowed else None
+    result["version"] = (item.get("version") or "公式ページで確認") if allowed else "記載なし"
+    return result
+
+
 def render_card(item: dict[str, object]) -> str:
+    item = public_item(item)
+    scope = "公式サイトで閲覧" if item["url"] else "配布なし"
     type_labels = "".join(
         f"<span>{esc(TYPE_LABELS.get(str(resource_type), resource_type))}</span>"
         for resource_type in item.get("types", [])
@@ -48,12 +72,14 @@ def render_card(item: dict[str, object]) -> str:
             'target="_blank" rel="noopener noreferrer">公式ページを開く ↗</a>'
         )
     else:
-        action = '<span class="resource-link-pending">公式URL確認中</span>'
+        action = '<span class="resource-link-pending">公開資料なし</span>'
 
     return (
         f'<article id="resource-{esc(item.get("id"))}" class="resource-card" '
         f'data-resource-id="{esc(item.get("id"))}" '
         f'data-resource-maker="{esc(item.get("makerId"))}" '
+        f'data-resource-keywords="{esc(" ".join(item.get("keywords", [])))}" '
+        f'data-resource-source="{esc(item.get("sourceLabel"))}" '
         f'data-resource-products="{esc(" ".join(item.get("productGroups", [])))}" '
         f'data-resource-types="{esc(" ".join(item.get("types", [])))}">'
         '<div class="resource-card-topline">'
@@ -66,6 +92,8 @@ def render_card(item: dict[str, object]) -> str:
         '<dl class="resource-meta-list">'
         f'<div><dt>出典</dt><dd>{esc(item.get("sourceLabel"))}</dd></div>'
         f'<div><dt>言語</dt><dd>{esc(item.get("language"))}</dd></div>'
+        f'<div><dt>版</dt><dd>{esc(item["version"])}</dd></div>'
+        f'<div><dt>配布範囲</dt><dd>{scope}</dd></div>'
         '</dl>'
         f'<div class="resource-card-footer">{action}</div>'
         '</article>'
@@ -82,6 +110,8 @@ def process_html(text: str, resources: list[dict[str, object]]) -> tuple[str, in
         return f"{opening}{rendered}{match.group(4)}"
 
     result, count = ROOT_PATTERN.subn(replace, text)
+    if count:
+        result = result.replace('data-resource-count>0</', f'data-resource-count>{len(resources)}</')
     return result, count
 
 

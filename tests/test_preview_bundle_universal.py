@@ -29,6 +29,44 @@ def provider_tree(manifest):
 
 
 class UniversalPreviewBundleQA(unittest.TestCase):
+    def test_vercel_preview_uses_the_same_generated_routes_as_ci(self):
+        import build_site
+        import os
+        from unittest.mock import patch
+        routes = json.loads((ROOT / "docs/governance/hp-ui-quality-contract-v1.json")
+                            .read_text(encoding="utf-8"))["r3Routes"]
+        with tempfile.TemporaryDirectory() as directory:
+            site = Path(directory)
+            for url in routes.values():
+                path = site / (url.lstrip("/") or "index.html")
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("page", encoding="utf-8")
+            ros = site / "glossary/ros2.html"
+            ros.unlink()
+            with self.assertRaisesRegex(ValueError, "Missing preview page: S072"):
+                build_site.verify_preview_routes(site, routes)
+            for content in ('<title>404</title>', 'ROS 2 <a href="../guides/unitree-sdk.html">'):
+                ros.write_text(content, encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "both SDK links"):
+                    build_site.verify_preview_routes(site, routes)
+            ros.write_text('ROS 2 <a href="../guides/unitree-sdk.html"></a>'
+                           '<a href="../guides/agibot-sdk.html"></a>', encoding="utf-8")
+            with patch.object(build_site, "OUTPUT", site), patch("build_site.subprocess.run") as run:
+                for target in ("production", "development", ""):
+                    with patch.dict(os.environ, VERCEL_ENV=target):
+                        build_site.complete_vercel_preview()
+                run.assert_not_called()
+                with patch.dict(os.environ, VERCEL_ENV="preview"):
+                    build_site.complete_vercel_preview()
+                self.assertTrue(all(c.kwargs["check"] for c in run.call_args_list))
+                self.assertEqual([Path(c.args[0][1]).stem for c in run.call_args_list], [
+                    "generate_glossary", "generate_legacy_redirects", "inject_static_meta",
+                    "inject_structured_data", "apply_site_assets", "verify_glossary",
+                    "verify_asset_fingerprints"])
+                run.side_effect = OSError("generation failed")
+                with patch.dict(os.environ, VERCEL_ENV="preview"), self.assertRaises(OSError):
+                    build_site.complete_vercel_preview()
+
     def test_existing_real_a2_and_x2_source_assets_are_collected(self):
         with tempfile.TemporaryDirectory() as directory:
             site=Path(directory)

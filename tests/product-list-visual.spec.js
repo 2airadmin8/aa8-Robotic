@@ -45,3 +45,91 @@ for(const width of [1440,390]){
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
   });
 }
+
+// W11/W13: test the customer flow, not the implementation of the controls.
+for(const width of [1440,390,360]){
+  const pair='unitree-g1-d,agibot-g2';
+  const start=async(page,query)=>{
+    await page.setViewportSize({width,height:820});
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.goto(base+'/products.html?'+query);
+    await expect(page.locator('[data-compare-checkbox]')).toHaveCount(12);
+  };
+  const chosen=page=>new URL(page.url()).searchParams.get('compare');
+  const pick=async(page,id)=>{
+    const target=page.locator('#'+id+' [data-compare-checkbox]');
+    await target.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+    await target.click();
+  };
+  test('W11 empty catalog has a full reset and manual inquiry '+width,async({page})=>{
+    await start(page,'maker=agibot&filter=quadruped&compare='+pair);
+    await expect(page.locator('.research-product-card:visible')).toHaveCount(0);
+    const empty=page.locator('.catalog-no-results');
+    await expect(empty).toBeVisible();
+    await expect(empty.getByRole('link')).toHaveAttribute('href',/^contact\.html\?service=multi-brand-comparison$/);
+    await empty.getByRole('button').click();
+    await expect(page.locator('.research-product-card:visible')).toHaveCount(12);
+    for(const name of ['maker','filter'])expect(new URL(page.url()).searchParams.has(name)).toBeFalsy();
+    expect(chosen(page)).toBe(pair);
+    await expect(empty).toBeHidden();
+  });
+  test('W13 pair and W11 fourth choice follow the current selection '+width,async({page})=>{
+    await start(page,'compare='+pair);
+    const panel=page.locator('#research-pair');
+    await expect(panel).toBeVisible();
+    await page.locator('[data-compare-clear]').click();
+    await expect(panel).toBeHidden();
+    expect(chosen(page)).toBeNull();
+    await pick(page,'agibot-g2');await pick(page,'unitree-g1-d');
+    await expect(panel).toBeVisible();
+    await pick(page,'unitree-g1');
+    await expect(panel).toBeHidden();
+    const previous=chosen(page);
+    const box=page.locator('dialog.catalog-replace');
+    for(const mode of ['escape','cancel','confirm']){
+      await pick(page,'unitree-h2');
+      await expect(box).toBeVisible();
+      expect(chosen(page)).toBe(previous);
+      if(mode==='confirm')await box.locator('[data-replace-id="agibot-g2"]').click();
+      else if(mode==='cancel')await box.getByRole('button',{name:'キャンセル'}).click();
+      else await page.keyboard.press('Escape');
+      await expect(box).toHaveCount(0);
+      if(mode!=='confirm')expect(chosen(page)).toBe(previous);
+    }
+    expect(chosen(page)).toBe('unitree-h2,unitree-g1-d,unitree-g1');
+    await expect(page.locator('[data-compare-checkbox]:checked')).toHaveCount(3);
+    await expect(page.locator('#agibot-g2 [data-compare-checkbox]')).not.toBeChecked();
+    await expect(panel).toBeHidden();
+    await page.locator('[data-compare-open]').click();
+    await expect(page.locator('[data-compare-dialog]')).toBeVisible();
+    const link=await page.locator('[data-compare-consult]').getAttribute('href');
+    const products=new URL(link,base).searchParams.get('product');
+    expect(products).toContain('H2');expect(products).toContain('G1-D');expect(products).not.toContain('G2');
+  });
+  test('W11 catalog keyboard focus above compare bar '+width,async({page})=>{
+    await start(page,'compare='+pair);
+    await expect(page.locator('[data-compare-bar]')).toBeVisible();
+    const first=page.locator('#unitree-g1-d [data-compare-checkbox]');
+    // Start at the last visible checkbox above the sticky comparison bar.
+    await first.evaluate(el=>{
+      const bar=document.querySelector('[data-compare-bar]').getBoundingClientRect();
+      const start=el.closest('label').getBoundingClientRect();
+      window.scrollBy({top:start.bottom-bar.top+4,behavior:'instant'});
+    });
+    await first.focus();
+    const blocked=[];
+    for(let i=0;i<9;i++){
+      await page.keyboard.press('Tab');
+      const state=await page.evaluate(async()=>{
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        const target=document.activeElement,rect=target.getBoundingClientRect();
+        const hit=document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2);
+        return {id:target.closest('.research-product-card')?.id,kind:target.tagName,
+          hidden:!!hit?.closest('[data-compare-bar]')&&!target.closest('[data-compare-bar]')};
+      });
+      expect(state.id).toBeTruthy();
+      if(state.hidden)blocked.push(state.id+'/'+state.kind);
+    }
+    expect(blocked,'W11_COMPARE_BAR_OBSCURES_FOCUS').toEqual([]);
+  });
+}

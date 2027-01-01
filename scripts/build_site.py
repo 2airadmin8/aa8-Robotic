@@ -17,6 +17,13 @@ from dataclasses import asdict, dataclass
 from html.parser import HTMLParser
 from pathlib import Path
 
+if __package__:
+    from . import prerender_resources
+    from .prerender_product_cards import render_html as render_product_cards
+else:
+    import prerender_resources
+    from prerender_product_cards import render_html as render_product_cards
+
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "_site"
 EXCLUDED_DIRS = {".git", ".github", "_site", "scripts", "includes", "tests", "docs", "ops", "node_modules", "test-results", "playwright-report"}
@@ -269,6 +276,110 @@ def apply_corporate_product_v33(html: str, relative: Path, isolated_preview: boo
     return html
 
 
+def product_support(html, relative):
+    """Build shared catalogue and hand-off links from the existing public projection."""
+    from html import escape
+    from urllib.parse import urlencode
+
+    route = relative.as_posix()
+    prefix = page_prefix(relative)
+    catalogue = json.loads((ROOT / "data/products.json").read_text("utf-8")).get("products", [])
+    if not catalogue:
+        return html
+    catalogue = [p for p in catalogue if p.get("visibility")=="public" and p.get("detailPage")]
+    products = {p["detailPage"]:p for p in catalogue}
+    current = products.get(route)
+    makers = {"unitree":"Unitree","agibot":"AGIBOT","limx":"LimX","tianji":"Tianji"}
+    pilots = ["products/unitree-g1-d.html","products/unitree-go2.html"]
+
+    def link(url, label, key=""):
+        return f'<a data-guide="{key}" href="{escape(prefix+url)}">{escape(label)} <span aria-hidden="true">→</span></a>'
+
+    def contact(product, note, key):
+        query = {"message":note, "source_page":canonical_url(relative)}
+        if product:
+            query.update(product=product["name"], maker=makers[product["manufacturerId"]])
+        return link("contact.html?"+urlencode(query), "この条件で相談する", key)
+
+    def cards(brand=None):
+        items = []
+        for maker, name in makers.items():
+            group = [p for p in catalogue if p["manufacturerId"]==maker]
+            if not group or (brand and brand!=maker):
+                continue
+            for p in group if brand else group[:1]:
+                title = p["name"] if brand else name
+                target = p["detailPage"] if brand or len(group)==1 else f"manufacturers/{maker}.html#model-guide"
+                caption = p["categoryLabel"] if brand else f'掲載 {len(group)} 機種'
+                items.append(f'<a data-model="{p["id"] if brand else maker}" href="{prefix}{target}">'
+                             f'<img width="148" height="112" src="{prefix}{p["image"]}" alt="">'
+                             f'<small>{escape(caption)}</small><b>{escape(title)}　→</b></a>')
+        return '<div class="aa14-grid">'+"".join(items)+'</div>'
+
+    title = "メーカーから探す"
+    body = ""
+    early = False
+    if route in ("products.html","manufacturers.html","index.html"):
+        early = route=="manufacturers.html"
+        body = link("manufacturers.html#model-guide","メーカー一覧を見る","makers") if route=="index.html" else ""
+        if route=="products.html":
+            body += '<h3 id="lab-guide">大学・研究室向け導入支援資料から相談する</h3>'
+            for path in pilots:
+                p = products[path]
+                body += contact(p, PUBLIC_GUIDE_PDF.name+" を参照しました。"+p["name"]+" の導入相談を希望します。","lab-"+p["id"]).replace("この条件", p["name"])
+        body += cards()+link("resources.html#model-guide","資料・動画")+link("faq.html#model-guide","購入後のご相談")
+    elif route in ("manufacturers/unitree.html","manufacturers/agibot.html"):
+        early = True
+        brand = relative.stem
+        title = makers[brand]+" 製品一覧"
+        body = '<h3>本体</h3>'+cards(brand)
+        body += '<details><summary>周辺機器・旧モデル</summary><p>ご使用中の型番と構成をお知らせください。販売終了品の修理・部品供給は個別に確認します。</p>'+link("faq.html#model-guide","購入後のご相談")+'</details>'
+        body += '<details><summary>仕様変更・取扱情報</summary><p>型番や出荷時期によって標準付属品が異なる場合があります。メーカーの生産終了と当社の取扱終了は分けてご案内します。</p>'
+        for path in pilots if brand=="unitree" else ["products/agibot-g2.html","products/agibot-x2-edu.html"]:
+            body += link(path+"#model-guide",products[path]["name"]+" の構成を確認")
+        body += '</details>'+link("resources.html#model-guide","資料・動画")+link("products.html","機種を比較する")
+    elif current:
+        title = "仕様変更・周辺機器の確認"
+        name = current["name"]
+        detail = {"Unitree G1-D":"ハンド・計算機・標準電池と追加品", "Unitree Go2":"グレード・出荷地域・同梱電池と追加電池の合計本数"}.get(name,"標準構成とオプション")
+        body = f'<p>{escape(detail)}を確認します。見積済み・購入済みの場合は、当時の構成を基に変更の影響をご案内します。</p>'
+        body += contact(current,"仕様変更の対象確認を希望します。確認項目："+detail,"revision")
+        body += link("resources.html#model-guide","技術資料・動画")+link("faq.html#model-guide","購入済みの機器への影響を確認","support")
+    elif route=="resources.html":
+        early = True
+        title="資料ダウンロード・動画"
+        body = '<p>登録不要。資料の閲覧やご相談でメール配信に登録されることはありません。</p>'
+        body += link("assets/pdf/"+PUBLIC_GUIDE_PDF.name,"大学・研究室向け導入支援（PDF）","pdf")
+        body += link("products.html#lab-guide","資料をもとに機種を選ぶ","select")
+        body += contact(None,"大学・研究室向け導入支援資料を参照しました。機種選定の相談を希望します。","guide")
+        body += '<h3>開発資料・メーカー公式情報</h3>'
+        body += link("guides/unitree-sdk.html","Unitree SDK")+link("guides/agibot-sdk.html","AGIBOT SDK")
+        body += '<a href="https://support.unitree.com/main/en">Unitree 公式開発資料（英語） ↗</a>'
+        body += '<h3>製品動画・対応機種</h3>'+link(pilots[1]+"#media","Go2 公式デモ・実演条件","film")
+        body += link("compare/unitree-vs-agibot.html","メーカー比較")+link("products.html","機種を比較する")
+    elif route=="faq.html":
+        title="ご購入後の部品・仕様の確認"
+        body='<p>お手元の型番と購入時の構成を確認します。型番が分からない場合もご相談ください。</p>'
+        for path in pilots:
+            p=products[path]
+            body+=link(path+"#model-guide",p["name"]+" の構成確認","owner-"+p["id"])
+        body+=contact(products[pilots[1]],"Go2 の追加電池について、購入時の型番との適合確認を希望します。","battery")
+    elif route=="cases.html":
+        title="実演・納品構成の違い"
+        body="<p>メーカーの実演は、当社の実測結果や納入時の動作保証とは異なります。機種・使用条件をご確認ください。</p>"+link("resources.html#model-guide","資料と動画を確認")
+    if not body:
+        return html
+    tag = "aside" if current or route in ("index.html","resources.html","cases.html") else "section"
+    module = f'<{tag} class="aa14" id="model-guide" aria-label="{escape(title)}"><h2>{title}</h2>{body}</{tag}>'
+    if route=="resources.html":
+        # Keep the existing hero/tool/purpose sibling chain and its responsive spacing.
+        tool = '<section class="section section-tight">'
+        return html.replace(tool, tool+module, 1)
+    if early:
+        return re.sub(r"(<main\b[^>]*>)",lambda m:m[0]+module,html,count=1)
+    return html.replace("</main>",module+"</main>",1)
+
+
 def build_html(html: str, relative: Path) -> str:
     prefix = page_prefix(relative)
     isolated_preview = '<meta name="robots" content="noindex,nofollow">' in html and 'data-product-factory="g1-v1"' in html
@@ -310,7 +421,54 @@ def build_html(html: str, relative: Path) -> str:
     if scripts and "</body>" in html:
         html = html.replace("</body>", "\n".join(scripts) + "\n</body>", 1)
     html = apply_corporate_product_v33(html, relative, isolated_preview)
+    if not isolated_preview:
+        html = product_support(html, relative)
     return html
+
+
+# P0-07. Resolve only spacing declarations, never font sizes, widths or breakpoints.
+_SPACE_DECL = re.compile(
+    r"""(?s)/\*.*?\*/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|"""
+    r"(?P<prop>(?<![\w-])(?:padding|margin)(?:-(?:inline|block)(?:-start|-end)?|-(?:left|right|top|bottom))?"
+    r"|(?<![\w-])(?:row-|column-|grid-)?gap)\s*:\s*(?P<value>(?:[^;{}'\"/]|/(?!\*))+)(?=[;}]|$)"
+)
+_SPACE_PART = re.compile(
+    r"(?P<protected>(?<![\w-])(?:var|env|url)\()|(?P<paren>[()])|(?<![\w.-])(?P<px>\d+)px\b",
+    re.IGNORECASE,
+)
+
+
+def bind_spacing(css: str, scale: dict) -> str:
+    """Bind spacing units, preserving nested variable fallbacks and optical offsets."""
+    def declaration(match):
+        value = match["value"]
+        if not value:
+            return match[0]
+
+        protected_depth = 0
+
+        def unit(part):
+            nonlocal protected_depth
+            if part["protected"]:
+                protected_depth += 1
+            elif protected_depth and part["paren"]:
+                protected_depth += 1 if part[0] == "(" else -1
+            elif not protected_depth and part["px"] in scale:
+                return f"var(--aa8-space-{part['px']}, {part[0]})"
+            return part[0]
+
+        return match[0][:-len(value)] + _SPACE_PART.sub(unit, value)
+    return _SPACE_DECL.sub(declaration, css)
+
+
+def bind_inline_spacing(html: str, scale: dict) -> str:
+    def replace(match):
+        if match["css"] is None:
+            return match[0]
+        return match["open"] + bind_spacing(match["css"], scale) + match["close"]
+    return re.sub(
+        r"""(?is)<!--.*?-->|<script\b[^>]*>.*?</script>|(?P<open><style\b[^>]*>|\sstyle=(?P<q>["']))"""
+        r"""(?P<css>.*?)(?P<close>(?(q)(?P=q)|</style>))""", replace, html)
 
 
 def build_output(page_results: list[PageResult], findings: list[str], source_files: list[Path] | None = None) -> None:
@@ -320,13 +478,41 @@ def build_output(page_results: list[PageResult], findings: list[str], source_fil
     if OUTPUT.exists():
         shutil.rmtree(OUTPUT)
     OUTPUT.mkdir(parents=True)
+    scale = json.loads((ROOT / "ops/brand-preview/figma-product-v33-tokens.json").read_text("utf-8"))["spacing"]
+    spacing_root = ":root {\n" + "".join(
+        f"  --aa8-space-{key}: {token['$value']};\n" for key, token in scale.items()
+    ) + "}\n"
 
+    resource_path = Path("data/resources.json")
+    resources = None
     for source in source_files if source_files is not None else iter_source_files():
         relative = source.relative_to(ROOT)
+        if relative in (resource_path, Path("resources.html")) and resources is None:
+            resources = json.loads((ROOT / resource_path).read_text(encoding="utf-8"))
+            resources["resources"] = [prerender_resources.public_item(row) for row in resources["resources"]]
+            if not resources["resources"]:
+                raise ValueError("Empty resource catalog")
         destination = OUTPUT / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
         if source.suffix.lower() == ".html":
-            destination.write_text(build_html(source.read_text(encoding="utf-8"), relative), encoding="utf-8")
+            markup = build_html(source.read_text(encoding="utf-8"), relative)
+            if relative == Path("index.html") and "home-product-grid" in markup:
+                catalog = json.loads((ROOT / "data" / "products.json").read_text(encoding="utf-8"))
+                markup, grids = render_product_cards(markup, relative, catalog["products"])
+                if grids != 1:
+                    raise ValueError("Expected one homepage product grid for pre-rendering")
+            if relative == Path("resources.html"):
+                markup, roots = prerender_resources.process_html(markup, resources["resources"])
+                if roots != 1:
+                    raise ValueError("Expected one resource catalog")
+            destination.write_text(bind_inline_spacing(markup, scale), encoding="utf-8")
+        elif relative == resource_path:
+            destination.write_text(json.dumps(resources, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        elif relative.parts[:2] == ("assets", "css") and source.suffix == ".css":
+            css = bind_spacing(source.read_text(encoding="utf-8"), scale)
+            if source.name == "main-site-experience.css":
+                css = spacing_root + css
+            destination.write_text(css, encoding="utf-8")
         else:
             shutil.copy2(source, destination)
 
@@ -345,12 +531,50 @@ def build_output(page_results: list[PageResult], findings: list[str], source_fil
     (OUTPUT / "qa-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
+def complete_vercel_preview() -> None:
+    """The Vercel preview job invokes this entry point, not the Pages workflow."""
+    if os.environ.get("VERCEL_ENV") != "preview":
+        return
+    # Match the reviewed CI order. Draft product fixtures are generated by the
+    # existing Vercel command after this function, never by the public site build.
+    for stage in ("generate_glossary", "generate_legacy_redirects",
+                  "inject_static_meta", "inject_structured_data", "apply_site_assets",
+                  "verify_glossary", "verify_asset_fingerprints"):
+        subprocess.run([sys.executable, str(ROOT / "scripts" / (stage + ".py"))],
+                       cwd=ROOT, check=True)
+    routes = json.loads((ROOT / "docs/governance/hp-ui-quality-contract-v1.json")
+                        .read_text(encoding="utf-8"))["r3Routes"]
+    verify_preview_routes(OUTPUT, routes)
+    print(f"Preview routes verified: {len(routes)} including S072 and both SDK guides.")
+
+
+def verify_preview_routes(site: Path, routes: dict[str, str]) -> None:
+    """Require generated content, not just a custom 404 response or an empty file."""
+    if len(routes) != 92 or len(set(routes.values())) != 92:
+        raise ValueError("R3 preview requires 92 distinct URLs")
+    for page_id, url in routes.items():
+        path = site / (url.lstrip("/") or "index.html")
+        if not url.startswith("/") or not path.resolve().is_relative_to(site.resolve()):
+            raise ValueError(f"Invalid preview path: {page_id}")
+        if not path.is_file() or path.stat().st_size == 0:
+            raise ValueError(f"Missing preview page: {page_id} {url}")
+    ros = (site / routes["S072"].lstrip("/")).read_text(encoding="utf-8")
+    links = [f'href="..{routes[key]}"' for key in ("S034", "S038")]
+    if "ROS 2" not in ros or not all(link in ros for link in links):
+        raise ValueError("S072 requires ROS 2 and both SDK links")
+
+
 def main() -> int:
     fatal_errors: list[str] = []
     findings: list[str] = []
+    if __package__:
+        from .hp_design_contract import validate_design_master
+    else:
+        from hp_design_contract import validate_design_master
     try:
+        validate_design_master()
         source_files = iter_source_files()
-    except (RuntimeError, UnicodeError) as exc:
+    except (RuntimeError, ValueError, KeyError, OSError) as exc:
         print(f"FATAL: {exc}")
         return 1
     validate_json(fatal_errors, source_files)
@@ -363,6 +587,7 @@ def main() -> int:
         return 1
     try:
         build_output(pages, findings, source_files)
+        complete_vercel_preview()
     except Exception as exc:  # noqa: BLE001
         print(f"FATAL: Build failed: {exc}")
         return 1

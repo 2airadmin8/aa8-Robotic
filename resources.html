@@ -7,7 +7,7 @@
   <meta name="description" content="Unitree、AgiBotなどの公式SDK、ROS・ROS2、GitHub、Hugging Face、VLA、テレオペ、シミュレーション資料を製品・用途別に整理します。">
   <link rel="canonical" href="https://robotics.air-admin8.co.jp/resources.html">
   <link rel="stylesheet" href="assets/css/site.css?v=20260802-1">
-  <link rel="stylesheet" href="assets/css/resource-center.css?v=20260801-3">
+  <link rel="stylesheet" href="assets/css/resource-center.css?v=20261128-1">
 <link rel="stylesheet" href="/assets/css/shared-layout.css?v=20260803-1">
 </head>
 <body>
@@ -38,16 +38,16 @@
           <div class="breadcrumb"><a href="index.html">ホーム</a> / 資料・SDK</div>
           <p class="eyebrow">OFFICIAL DEVELOPMENT RESOURCES</p>
           <h1>公式資料から、<br>導入条件を確認する</h1>
-          <p class="lead">メーカー公式のSDK、ROS、GitHub、Hugging Face、VLA、テレオペ、シミュレーション資料を、製品と目的にひも付けて整理します。</p>
+          <p class="lead">SDK・ROS 2 の公式資料を、機種と用途から探せます。</p>
           <div class="actions"><a class="button primary" href="#resource-search">資料を検索する</a><a class="button secondary" href="contact.html?service=technical-review">開発条件を相談する</a></div>
         </div>
         <aside class="resource-trust-panel">
           <p class="eyebrow">INFORMATION POLICY</p>
           <h2>出典と確認状態を分ける。</h2>
           <div class="trust-status-list">
-            <div><span class="resource-status official">公式</span><p>メーカー公式サイト・公式リポジトリ</p></div>
-            <div><span class="resource-status reviewed">整理済み</span><p>AirAdmin8が用途・製品との関係を整理</p></div>
-            <div><span class="resource-status unverified">未検証</span><p>実機・顧客環境で追加確認が必要</p></div>
+            <div><span class="resource-status official">公式</span><p>メーカーの公開資料</p></div>
+            <div><span class="resource-status reviewed">整理済み</span><p>機種・用途との対応を整理</p></div>
+            <div><span class="resource-status unverified">未検証</span><p>実機での確認が必要</p></div>
           </div>
         </aside>
       </div>
@@ -67,7 +67,8 @@
 
     <section class="section section-tight">
       <div class="wrap">
-        <div class="section-heading"><div><p class="eyebrow">START BY PURPOSE</p><h2>目的から公式資料へ</h2></div></div>
+        <div class="section-heading"><div><p class="eyebrow">START BY PURPOSE</p><h2>目的から公式資料へ</h2><p class="section-intro"><a href="/guides/unitree-sdk.html">Unitree SDK →</a>　／　<a href="/guides/agibot-sdk.html">AgiBot SDK →</a>　／　<a href="/use-cases/vla-data-collection.html">映像と動作の記録条件 →</a>　／　<a href="/glossary.html">用語から探す →</a></p></div></div>
+        <noscript><p>絞り込みにはJavaScriptが必要です。下の一覧から資料を選んでください。</p><style>.resource-purpose-grid, .resource-filter-panel { display: none !important; }</style></noscript>
         <div class="resource-purpose-grid">
           <button type="button" data-resource-shortcut="vla"><span>01</span><strong>VLA・模倣学習</strong><small>モデル、データセット、収集環境</small></button>
           <button type="button" data-resource-shortcut="teleoperation"><span>02</span><strong>テレオペ</strong><small>VR、Kinect、遠隔操作</small></button>
@@ -85,12 +86,12 @@
         <form class="resource-filter-panel" data-resource-filter-form>
           <label>メーカー<select name="maker"><option value="all">すべて</option><option value="unitree">Unitree</option><option value="agibot">AgiBot</option></select></label>
           <label>製品・領域<select name="product"><option value="all">すべて</option><option value="humanoid">人型</option><option value="quadruped">四足</option><option value="arm">アーム</option><option value="components">コンポーネント</option><option value="platform">共通基盤</option></select></label>
-          <label>情報種別<select name="type"><option value="all">すべて</option><option value="official">公式入口</option><option value="sdk">SDK</option><option value="ros">ROS・ROS2</option><option value="vla">VLA・学習</option><option value="teleoperation">テレオペ</option><option value="simulation">シミュレーション</option><option value="dataset">データセット</option></select></label>
+          <label>情報種別<select name="type"><option value="all">すべて</option><option value="official">公式入口</option><option value="github">公式GitHub</option><option value="sdk">SDK</option><option value="ros">ROS・ROS2</option><option value="vla">VLA・学習</option><option value="teleoperation">テレオペ</option><option value="simulation">シミュレーション</option><option value="dataset">データセット</option></select></label>
           <label class="resource-keyword">キーワード<input type="search" name="keyword" placeholder="例：G1-D、ROS2、MuJoCo、LeRobot"></label>
           <button class="button primary resource-search-button" type="submit">検索する</button>
           <button class="resource-reset-button" type="reset">条件をクリア</button>
         </form>
-        <div class="resource-result-summary" aria-live="polite"><strong data-resource-count>0</strong><span>件の公式・公開資料</span></div>
+        <div class="resource-result-summary" aria-live="polite"><strong data-resource-count>0</strong><span>件の資料情報（公開先の確認中を含む）</span></div>
         <div class="resource-card-grid" data-resource-list data-source="data/resources.json"></div>
         <div class="resource-empty" data-resource-empty hidden><h3>該当する資料がありません。</h3><p>条件を減らすか、製品名・研究用途からご相談ください。</p></div>
       </div>
@@ -130,7 +131,7 @@
     </nav>
   </div>
 </footer>
-  <script src="assets/js/resource-static-filter.js?v=20260716-1" defer></script>
-  <script src="assets/js/site.js?v=20260716-11" defer></script>
+  <script src="assets/js/resource-static-filter.js?v=20261128-1" defer></script>
+  <script src="assets/js/site.js?v=20261128-1" defer></script>
 </body>
 </html>

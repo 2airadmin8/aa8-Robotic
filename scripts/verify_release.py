@@ -318,7 +318,7 @@ def main() -> int:
                 errors.append(f"{label} remains: {relative}")
 
     shared_css = (OUTPUT / "assets/css/shared-layout.css").read_text(encoding="utf-8")
-    for marker in (".brand-logo-pc", ".brand-logo-sp", "@media (max-width:980px)"):
+    for marker in (".brand-logo-pc", ".brand-logo-sp", "@media (max-width:1023px)", "@media (min-width:1024px)"):
         if marker not in shared_css:
             errors.append(f"shared-layout.css missing: {marker}")
 

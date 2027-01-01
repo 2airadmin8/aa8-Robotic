@@ -34,19 +34,29 @@ function doPost(e) {
       } else {
         inquiryId = createInquiryId_();
         appendInquiry_(inquiryId, p, submissionToken);
+        SpreadsheetApp.flush();
+        const saved = findBySubmissionToken_(submissionToken);
+        if (!saved || saved.inquiryId !== inquiryId) throw new Error('Receipt not confirmed');
       }
     } finally {
       lock.releaseLock();
     }
 
+    if (!inquiryId) throw new Error('Missing receipt ID');
     if (!isDuplicate) {
+      let notified = false;
       try {
         sendInquiryNotification_(inquiryId, p);
         sendCustomerAcknowledgement_(inquiryId, p);
-        markNotificationStatus_(inquiryId, 'NOTIFIED', new Date());
+        notified = true;
       } catch (mailError) {
-        console.error('Notification failed: ' + (mailError && mailError.stack ? mailError.stack : mailError));
-        markNotificationStatus_(inquiryId, 'FAILED', '');
+        console.error('Notification failed for ' + inquiryId);
+      }
+      try {
+        markNotificationStatus_(inquiryId, notified ? 'NOTIFIED' : 'FAILED', notified ? new Date() : '');
+      } catch (statusError) {
+        // The row is durable. Keep the same receipt even if reconciliation is pending.
+        console.error('Notification status pending for ' + inquiryId);
       }
     }
 

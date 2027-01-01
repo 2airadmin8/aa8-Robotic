@@ -59,3 +59,16 @@ body:has(> .aa8-back-to-top.is-visible) > #hk:not([hidden], [inert]) > #hk-launc
     bottom: calc(74px + env(safe-area-inset-bottom));
   }
 }
+#hk-handoff{border-block:1px solid #d6d9dc;padding:14px 0;margin:12px 0;color:#15191d;background:white;text-align:left}
+#hk-handoff strong,#hk-handoff label{display:block;margin:8px 0}
+#hk-handoff :is(button,a){display:flex;align-items:center;min-height:44px;font-size:14px;font-weight:bold;line-height:1.4;border:0;color:#0069b5;background:white;padding:6px;text-decoration:none}
+#hk-handoff #hk-review,#hk-handoff #hk-accept{background:#0069b5;color:#fff;padding:10px 16px;margin-top:14px;border-radius:30px}
+#hk-handoff textarea,#hk-handoff select{width:100%;box-sizing:border-box;padding:10px;font:inherit;min-height:44px;border:1px solid #888;border-radius:4px;background:white;color:#15191d}
+#hk-handoff small{font-size:12px;color:#454f55;line-height:1.5}
+#hk-handoff p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+#hk-candidates{margin-block:16px}
+#hk-candidates label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:bold}
+#hk-candidates img{height:52px;width:55px;object-fit:contain}
+#hk-candidates input{width:20px;height:20px;flex:none}
+#hk #hk-launch{background:#fff;border:1px solid #a5afb5;color:#15191d;box-shadow:0 3px 12px #0001}
+@media(max-width:640px){#hk #hk-launch{width:48px;min-width:48px;padding:4px;justify-content:center}#hk #hk-launch span+span{display:none}}

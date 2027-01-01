@@ -43,6 +43,11 @@ def ensure(condition: bool, reason: str) -> None:
 
 
 def load(root: Path = ROOT) -> dict:
+    if __package__:
+        from .hp_design_contract import validate_design_master
+    else:
+        from hp_design_contract import validate_design_master
+    validate_design_master(root)
     c = json.loads((root / TRACE).read_text("utf-8"))
     ensure(c.get("schemaVersion") == "aa8-hp-design-code-trace-v1",
            "design/code trace version")
@@ -68,7 +73,7 @@ def load(root: Path = ROOT) -> dict:
     family = json.loads((root / FAMILY).read_text("utf-8"))
     ensure(family["schemaVersion"] == "aa8-hp-page-family-contract-v1"
            and family["contentAuthority"].find("V3.1") >= 0
-           and family["designAuthority"].find("V3.2") >= 0,
+           and family["designAuthority"] == c["designSources"]["visual"]["name"],
            "design/semantic version contract mismatch")
     ensure(len(family["families"]) == 4, "four content family contracts required")
     template = (root / ".github/PULL_REQUEST_TEMPLATE.md").read_text("utf-8")

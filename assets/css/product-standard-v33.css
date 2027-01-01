@@ -30,7 +30,7 @@ body.aa8-corporate-v1 main[data-aa8-visual-version="3.3"]
 /* Original mother-site Latin display fallback, without changing Japanese body. */
 body.aa8-corporate-v1 main[data-aa8-visual-version="3.3"]
   :is(.g1-kicker,.eyebrow,.g1d-eyebrow,.section-eyebrow) {
-  font-family: "Poppins", var(--aa8-corp-font-ja, sans-serif) !important;
+  font-family: var(--aa8-corp-font-latin, "Poppins", sans-serif) !important;
 }
 /* Product-specific hero/CTA designs are preserved. Only factual spec surfaces
  * and parameter tables get a pure-white section and neutral table palette. */
@@ -76,6 +76,34 @@ body.aa8-corporate-v1 main[data-aa8-visual-version="3.3"]
   table tbody tr:not(.g1-spec-group,.a2-category-row,.x2-category-row)
   > :is(th,td) {
   background-color: transparent !important;
+}
+/* In the G1 comparison only data rows count towards the stripe pattern. */
+body.aa8-corporate-v1 main[data-aa8-visual-version="3.3"] table.g1-spec-table tbody tr:nth-child(odd of :not(.g1-spec-group)) {
+  background-color: var(--aa8-v33-spec-white) !important;
+}
+body.aa8-corporate-v1 main[data-aa8-visual-version="3.3"] table.g1-spec-table tbody tr:nth-child(even of :not(.g1-spec-group)) {
+  background-color: var(--aa8-v33-spec-stripe) !important;
+}
+body.aa8-corporate-v1 main[data-aa8-visual-version="3.3"] .g1-spec-table td {
+  letter-spacing: normal;
+  text-wrap: balance;
+}
+body.aa8-corporate-v1 main[data-aa8-visual-version="3.3"] .g1-spec-table td:empty::after {
+  content: "要確認";
+}
+body.aa8-corporate-v1 main[data-aa8-visual-version="3.3"] .g1-spec-table td::before,
+body.aa8-corporate-v1 main[data-aa8-visual-version="3.3"] #specifications .g1-fine,
+body.aa8-corporate-v1 main[data-aa8-visual-version="3.3"] #specifications :is(.g1-spec-image-source,.g1-kicker,.g1-spec-overview-entry span) {
+  color: var(--aa8-v33-spec-ink) !important;
+}
+body.aa8-corporate-v1 main[data-aa8-visual-version="3.3"] #specifications .g1-spec-note {
+  background: var(--aa8-v33-spec-stripe);
+  border-color: var(--aa8-v33-spec-border);
+  overflow-wrap: anywhere;
+}
+body.aa8-corporate-v1 main[data-aa8-visual-version="3.3"] #specifications .g1-spec-note a {
+  color: var(--aa8-corp-deep);
+  text-decoration: underline;
 }
 /* Group headings remain #eee even if their row index is even. */
 body.aa8-corporate-v1 main[data-aa8-visual-version="3.3"]

@@ -407,6 +407,16 @@
 }
 
 @media (max-width: 640px) {
+  main:has(> .manufacturer-hero) > .section {
+    padding-block: var(--aa8-space-32,32px);
+  }
+  main:has(> .manufacturer-hero) .relation-panel {
+    margin-block: 0;
+    padding: var(--aa8-space-16,16px);
+  }
+  main:has(> .manufacturer-hero) .sidebox .actions:last-child {
+    margin-bottom: 0;
+  }
   .manufacturer-hero {
     padding: 42px 0 44px;
   }

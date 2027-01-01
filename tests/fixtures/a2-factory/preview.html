@@ -20,14 +20,19 @@
       <img class="brand-logo brand-logo-pc" src="/assets/img/airadmin8-robotics-logo-pc.svg?v=20260805-1" alt="AirAdmin8 Robotics" width="193" height="40">
       <img class="brand-logo brand-logo-sp" src="/assets/img/airadmin8-robotics-logo-sp.svg?v=20260805-1" alt="AirAdmin8 Robotics" width="154" height="32">
     </a>
+    <div class="aa8-utility">
+      <a href="/support.html#after-purchase">購入後<span class="utility-wide">の方へ</span></a>
+      <a class="utility-wide" href="/about.html">当社について</a>
+      <a class="utility-contact" href="/contact.html">見積・相談</a>
+    </div>
     <button class="menu" type="button" aria-expanded="false" aria-controls="nav">メニュー</button>
     <nav id="nav" class="nav" aria-label="グローバルナビゲーション">
-      <a href="/products.html" data-nav-key="products">製品を探す</a>
       <a href="/use-cases.html" data-nav-key="use-cases">用途から探す</a>
-      <a href="/support.html" data-nav-key="support">ソリューション</a>
-      <a href="/cases.html" data-nav-key="cases">導入事例</a>
-      <a href="/resources.html" data-nav-key="resources">資料・SDK</a>
-      <a class="nav-cta" href="/contact.html" data-nav-key="contact">導入を相談する</a>
+      <a href="/products.html" data-nav-key="products">製品・メーカー</a>
+      <a href="/support.html" data-nav-key="support">費用・導入支援</a>
+      <a href="/cases.html" data-nav-key="cases">導入事例・実証</a>
+      <a href="/resources.html" data-nav-key="resources">技術・資料</a>
+      <a class="nav-cta" href="/contact.html" data-nav-key="contact">見積り・相談　→</a>
     </nav>
   </div>
 </header>
@@ -203,6 +208,7 @@
           <ul class="footer-links__list">
             <li><a href="/resources.html">資料・SDK</a></li>
             <li><a href="/glossary.html">用語集</a></li>
+            <li><a href="/support.html#after-purchase">購入後の方へ</a></li>
           </ul>
         </div>
         <div class="footer-links__column">
@@ -263,14 +269,26 @@
   }, true);
 
   document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape') return;
+    if (event.key !== 'Escape' && event.key !== 'Tab') return;
     const header = document.querySelector('.site-header');
     const navigation = header?.querySelector('.nav');
     const button = header?.querySelector('.menu');
-    const wasOpen = navigation?.classList.contains('open') === true;
-    const focusInNav = navigation?.contains(document.activeElement) === true;
-    closeMenu();
-    if (wasOpen && focusInNav && button instanceof HTMLButtonElement) button.focus();
+    if (!navigation?.classList.contains('open') || !button) return;
+    if (event.key === 'Escape') {
+      const focusInNav = navigation.contains(document.activeElement) || document.activeElement === document.body;
+      closeMenu();
+      if (focusInNav && button instanceof HTMLButtonElement) button.focus({ preventScroll: true });
+      return;
+    }
+    const links = [...navigation.querySelectorAll('a[href]')].filter(link => link.offsetWidth);
+    const last = links[links.length - 1];
+    if (last && (event.shiftKey ? document.activeElement === button : document.activeElement === last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : button).focus();
+    }
+  });
+  matchMedia('(min-width: 1024px)').addEventListener('change', e => {
+    if (e.matches) closeMenu();
   });
 })();
 </script>

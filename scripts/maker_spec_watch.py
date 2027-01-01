@@ -105,6 +105,10 @@ def safe_url(url: str, *, contract: dict | None = None) -> None:
     official = urlsplit(matched[0]["officialUrl"])
     if parts.hostname != official.hostname or official.scheme != "https":
         raise ValueError("SOURCE_HOLD: source is not registered maker origin")
+    if contract.get("adapter") == "pilot-unitree-v14":
+        if maker_id != "unitree" or url not in {item[0] for item in PILOT.values()}:
+            raise ValueError("SOURCE_HOLD: pilot source mismatch")
+        return
     # A2 remains path-pinned; other manufacturers require an independently
     # verified adapter + exact source URL in the frozen contract.
     if maker_id == "unitree" and parts.path == "/A2/":
@@ -484,6 +488,166 @@ def monitor_all(root: Path, *, stage_dir: Path | None = None) -> list[dict]:
     return reports
 
 
+# Read-only pilot: compare manufacturer cells, never infer a customer SKU.
+PILOT = {
+    "G1-D": ("https://www.unitree.com/G1-D/", "paramsList", ["G1-A Standard", "G1-D Standard", "G1-D Flagship"]),
+    "Go2": ("https://www.unitree.com/go2/", "parameter", ["AIR", "PRO", "X", "EDU"]),
+}
+
+
+def pilot_cells(model, blob):
+    _, section, versions = PILOT[model]
+    tree = Tree()
+    tree.feed(blob.decode("utf-8"))
+    matches = tree.root.find("div", section)
+    if len(matches) != 1:
+        raise ValueError("SOURCE_HOLD: ambiguous specification section")
+    panel = matches[0]
+    g1 = model == "G1-D"
+    if not g1:
+        headers = panel.find("ul", "versions")
+        if len(headers) != 1 or [norm(v.text()) for v in headers[0].find("p", "name")] != versions:
+            raise ValueError("SOURCE_HOLD: unexpected Go2 edition")
+    cells = {}
+    for group in panel.find("div", "item" if g1 else "categorys"):
+        category, = group.find("div", "category" if g1 else "category-name")
+        for row in group.find("li"):
+            if g1:
+                title, *values = row.find("div", "row")
+            else:
+                title, = row.find("p", "name")
+                values = row.find("div", "values")
+            label = norm(title.text())
+            if len(values) != len(versions) or not label:
+                raise ValueError("SOURCE_HOLD: incomplete row")
+            for version, value in zip(versions, values):
+                key = " / ".join((version, norm(category.text()), label))
+                if key in cells:
+                    raise ValueError("SOURCE_HOLD: duplicate cell")
+                if g1 and label == "Model" and norm(value.text()) != version:
+                    raise ValueError("SOURCE_HOLD: model order changed")
+                # Keep symbol classes too: availability may be icon-only.
+                icons = [n.attrs.get("class", "") for tag in ("i","svg","span")
+                         for n in value.find(tag)]
+                cells[key] = [norm(value.text()), icons]
+    if len(cells) != (87 if g1 else 168):
+        raise ValueError("SOURCE_HOLD: table structure changed")
+    return cells
+
+
+def pilot_review(model, folder):
+    url = PILOT[model][0]
+    if folder is None or folder.resolve().is_relative_to(ROOT):
+        raise ValueError("Use a private review directory outside the website")
+    folder.mkdir(parents=True, exist_ok=True, mode=0o700)
+    raw = fetch(url, contract={"manufacturer_id":"unitree", "adapter":"pilot-unitree-v14"})
+    cells = pilot_cells(model, raw)
+    digest = sha256(json.dumps(cells, sort_keys=True).encode()).hexdigest()
+    baseline = folder / (model + ".baseline.json")
+    snapshot = {"model":model,"url":url,"cells":cells,"revision":digest,
+                "retrieved":datetime.now(timezone.utc).isoformat(),"sourceHash":sha256(raw).hexdigest()}
+    first = not baseline.exists()
+    if first:
+        with baseline.open("x", encoding="utf-8") as file:
+            json.dump(snapshot, file, ensure_ascii=False)
+    old = json.loads(baseline.read_text(encoding="utf-8"))
+    if old["model"] != model or old["url"] != url or set(old["cells"]) != set(cells) or (
+            sha256(json.dumps(old["cells"],sort_keys=True).encode()).hexdigest()!=old["revision"]):
+        raise ValueError("SOURCE_HOLD: baseline mismatch")
+    changes = {k: [old["cells"][k],v] for k,v in cells.items() if old["cells"][k]!=v}
+    state = "BASELINE" if first else ("HOLD" if changes else "UNCHANGED")
+    notice = {"BASELINE":"初回取得。変更とは判定しません。","UNCHANGED":"監視対象の仕様欄に差分はありません。",
+              "HOLD":"メーカー仕様欄に差分があります。対象型番・適用開始日・納品済み構成への影響は確認中です。"}
+    record = {**snapshot,"status":state,"before":old["revision"],"changes":changes,
+              "jaDraft":f"【社内確認用】{model}　{notice[state]}","publish":False,"send":False}
+    key = model + "-" + snapshot["sourceHash"]
+    (folder / (key+".html")).write_bytes(raw)
+    with (folder / (key+".jsonl")).open("a",encoding="utf-8") as out:
+        out.write(json.dumps(record,ensure_ascii=False)+"\n")
+    return {"changes":changes,"url":url,"model":model,"status":state,"count":len(cells),"delta":len(changes),"revision":digest,"ja":record["jaDraft"]}
+
+
+def review_draft(folder, change, customer):
+    """Local review only. Inputs use opaque reference IDs, never mailing addresses."""
+    import sqlite3
+    from contextlib import closing
+
+    def result(status, **extra):
+        return dict(status=status, send=False, publish=False, **extra)
+
+    if folder.resolve().is_relative_to(ROOT):
+        raise ValueError("Review store must be outside site")
+    folder.mkdir(parents=True, exist_ok=True, mode=0o700)
+    event = change.get("revision")
+    if not isinstance(event, str) or not re.fullmatch("[a-f0-9]{64}", event):
+        return result("保留")
+    with closing(sqlite3.connect(folder / "review.sqlite")) as db, db:
+        db.execute("BEGIN IMMEDIATE")
+        db.execute("CREATE TABLE IF NOT EXISTS blocked(rev TEXT PRIMARY KEY)")
+        db.execute("CREATE TABLE IF NOT EXISTS drafts(token TEXT PRIMARY KEY, rev TEXT, recipient TEXT, purpose TEXT, created INTEGER, body TEXT)")
+        if change.get("withdrawn") is True:
+            db.execute("INSERT OR IGNORE INTO blocked VALUES(?)", (event,))
+            db.execute("DELETE FROM drafts WHERE rev=?", (event,))
+        if db.execute("SELECT 1 FROM blocked WHERE rev=?", (event,)).fetchone():
+            return result("保留")
+        model = change.get("model")
+        purpose = change.get("purpose")
+        version = change.get("version")
+        if purpose == "safety":
+            return result("緊急審査" if model in PILOT and version and customer.get("version")==version
+                          and customer.get("model")==model else "緊急照合")
+        if (model not in PILOT or purpose not in ("service","marketing")
+                or any(change.get(k) is not True for k in ("sourceOK","approved","singlePurpose"))
+                or change.get("withdrawn") is not False or change.get("url") != PILOT[model][0]):
+            return result("保留")
+        if not customer.get("model") or not customer.get("version") or not version:
+            return result("人手確認")
+        if (version not in PILOT[model][2] or version.startswith("G1-A")
+                or customer["model"] != model or customer["version"] != version):
+            return result("除外")
+        fields = [k for k in change.get("changes",{}) if k.startswith(version+" / ")]
+        if not fields or change.get("bomVerified") is not True:
+            return result("人手確認")
+        if customer.get("stage") in ("quoted","ordered") or customer.get("replied") is True:
+            return result("担当確認")
+        refs = [customer.get(k) for k in ("company","contact","case","destination")]
+        if (not all(isinstance(x,str) and x.strip() for x in refs)
+                or customer.get("linked") is not True or customer.get("replied") is not False):
+            return result("人手確認")
+        promo = purpose == "marketing"
+        if promo:
+            if customer.get("stage") not in ("lead","requested","delivered"):
+                return result("担当確認")
+            flags = [str(customer.get(k,"")).strip().upper() for k in ("stop","excluded")]
+            if set(flags) & {"YES","有効"} or customer.get("consent") is not True:
+                return result("除外")
+            if not set(flags) <= {"NO","無効"} or customer.get("checked") is not True:
+                return result("人手確認")
+        elif (customer.get("stage")!="delivered" or not customer.get("serial")
+              or customer.get("deliveryVerified") is not True):
+            return result("人手確認")
+        def key(parts):
+            return sha256(json.dumps(parts,sort_keys=True).encode()).hexdigest()
+        target = key(refs[3])
+        token = key([refs[0],target,event,version,purpose])
+        if db.execute("SELECT 1 FROM drafts WHERE token=?", (token,)).fetchone():
+            return result("重複除外")
+        if promo:
+            history, limit = customer.get("last30"), customer.get("preference")
+            if not all(type(x) is int and x>=0 for x in (history,limit)):
+                return result("人手確認")
+            count, = db.execute("SELECT count(*) FROM drafts WHERE recipient=? AND purpose='marketing' AND created>=unixepoch()-2592000",(target,)).fetchone()
+            if history+count >= min(2,limit):
+                return result("除外")
+        action = ("ご検討中の構成に関するご相談を承ります。" if promo else
+                  "納品時の構成への影響を確認します。ご不明な点は担当者へお問い合わせください。")
+        body = f"【確認用・未送信】{model}（{version}）の仕様に関するご案内\n{change['summaryJa']}\n{action}\n{change['url']}" if change.get("summaryJa") else ""
+        if not body:
+            return result("保留")
+        db.execute("INSERT INTO drafts VALUES(?,?,?,?,unixepoch(),?)",(token,event,target,purpose,body))
+        return result("販促草稿" if promo else "業務草稿", draft=body, id=token)
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("--contract",type=Path,default=FIXTURE/"maker-live-contract.json")
@@ -497,8 +661,13 @@ def main():
                    help="check every onboarded maker through existing Factory; all drifts HOLD")
     a.add_argument("--intake",action="store_true",
                    help="require maker evidence contract for all newly onboarded fixtures")
+    a.add_argument("--review-pilot", choices=PILOT)
     args=a.parse_args()
     try:
+        if args.review_pilot:
+            report=pilot_review(args.review_pilot,args.output)
+            print(json.dumps(report,ensure_ascii=False))
+            return 2 if report["status"]=="HOLD" else 0
         if args.intake:
             print(json.dumps(audit_new_intake(ROOT)))
             return 0

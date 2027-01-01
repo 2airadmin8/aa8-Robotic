@@ -21,6 +21,34 @@ ASSETS = {
 }
 
 
+# Preserve the declared cascade. Never silently restore a missing TOP stylesheet.
+PAGE_ASSETS = {
+    "products.html": ("assets/css/product-cards-v2.css", "assets/js/site.js",
+                      "assets/js/product-compare.js"),
+    "index.html": ("assets/css/home-hero.css",
+                   "assets/css/product-cards-v2.css", "assets/css/hikari-v2.css",
+                   "assets/js/hikari-top.js", "assets/js/product-cards-v2.js", "assets/js/site.js"),
+    "contact.html": ("assets/css/contact-v2.css", "assets/js/contact-v2.js",
+                     "assets/css/go2-accessories.css", "assets/js/go2-accessories.js"),
+    "products/unitree-go2.html": ("assets/css/go2-accessories.css", "assets/js/go2-accessories.js"),
+}
+
+
+def fingerprint_page_assets(markup: str, page: str, prefix: str) -> str:
+    for target in PAGE_ASSETS.get(page, ()):
+        attr = "href" if target.endswith(".css") else "src"
+        tag = "link" if attr == "href" else "script"
+        pattern = re.compile(
+            rf"""(<{tag}\b[^>]*?\s{attr}\s*=\s*["'])(?:/|(?:\.\.?/)*){re.escape(target)}(?:\?[^"']*)?(?=["'])""",
+            re.I,
+        )
+        url = versioned_asset(prefix, target)
+        markup, count = pattern.subn(lambda m: m[1] + url, markup)
+        if count != 1:
+            raise ValueError(f"{page}: expected one active reference to {target}, found {count}")
+    return markup
+
+
 def replace_or_insert(markup: str, pattern: re.Pattern[str], replacement: str, closing_tag: str) -> str:
     match = pattern.search(markup)
     if match:
@@ -67,7 +95,7 @@ def main() -> int:
         relative = path.relative_to(OUTPUT)
         prefix = "../" * (len(relative.parents) - 1)
         original = path.read_text(encoding="utf-8")
-        markup = original
+        markup = fingerprint_page_assets(original, relative.as_posix(), prefix)
 
         for asset in (ASSETS["main_css"], ASSETS["shared_css"]):
             name = Path(asset).name

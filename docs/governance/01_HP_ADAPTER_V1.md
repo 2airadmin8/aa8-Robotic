@@ -1,7 +1,7 @@
 # AirAdmin8 Robotics HP｜Governance Adapter V1.1
 
 ## Authorities
-Visual: CEO-approved Figma Product Page Standard V3.2.
+Visual: AirAdmin8 Robotics｜Design System｜MASTER.
 Semantic roles: Product Standard V3.1, not identical HTML block order.
 Opt-in renderer: existing G1 Factory V1, NOT a new renderer.
 HP SSOT: data/products.json (13 public entries). RobotFDE business Product Master is separate; IDs are not automatically interchangeable.
@@ -10,7 +10,7 @@ Shared layout owner: assets/css/shared-layout.css.
 Production: existing main, manual-only pages.yml. CRM remains PAUSED.
 
 ## PM/CTO design-to-code traceability
-- Visual reference: Figma Product Page Standard V3.2, reference https://www.figma.com/design/uo56l51NgUqit4976LV6P2. Repo-only audit cannot prove full Figma pixel parity; real PC/SP comparison remains separate.
+- Visual reference: Figma MASTER, reference https://www.figma.com/design/uo56l51NgUqit4976LV6P2. Repo-only audit cannot prove full Figma pixel parity; real PC/SP comparison remains separate.
 - Semantic: docs/product-page-standard-v3.1.md. Existing opted-in renderer: docs/product-factory-v1.md, scripts/product_factory.py. Version numbers have distinct scopes; do not force them to match.
 - Machine-readable map: docs/governance/hp-design-code-trace-v1.json. Six modules: SHELL, PRODUCT_FACTS, CTA, PRIVACY, GROWTH, GOVERNANCE. Each maps one design authority to actual implementation and CI-registered regression tests.
 - New applicable PRs use the existing GitHub PR template: evidence/value, affected design/code IDs, 13-product PC/SP impact for shared shell, negative QA, safety exclusions, HOLD, exact-SHA rollback.
@@ -124,7 +124,7 @@ The existing Git-integrated Vercel Review project returns 404 for the source-fil
 
 **One Product PR = one verifiable business delivery contract.** It is NOT a
 stack of successful CI runs. Keep the existing Factory, Product Master,
-Figma V3.2 authority, Product Standard V3.1 and GitHub manual-only release.
+Figma MASTER authority, Product Standard V3.1 and GitHub manual-only release.
 
 1. **Architecture owner** — website public SSOT remains data/products.json
    (currently 13). New candidate stays in tests/fixtures/*/product.json
@@ -194,8 +194,7 @@ HOLD until actually attested; no automated approval is invented.
 
 ## Corporate Product Visual Standard V3.3 — source + executable FAIL gate (2026-11-19)
 
-**Visual candidate ONLY; V3.2 approved visual baseline and Product Standard V3.1
-content remain untouched until V3.3 is independently certified.**
+MASTER governs the V3.3 UI and V3.4 page assembly. V3.1 governs content. V3.2 records are historical only.
 Exact contract: `docs/governance/AA8_PRODUCT_VISUAL_STANDARD_V33.md`;
 mother verified source: `ops/brand-preview/mother-site-contract-v1.json`;
 v33 contract: `ops/brand-preview/corporate-product-visual-v33.json`.

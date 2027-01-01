@@ -3,7 +3,7 @@
   "effectiveFromUtc": "2026-11-14T11:00:00+00:00",
   "designSources": {
     "visual": {
-      "name": "Figma Product Page Standard V3.2",
+      "name": "AirAdmin8 Robotics｜Design System｜MASTER",
       "reference": "https://www.figma.com/design/uo56l51NgUqit4976LV6P2",
       "verification": "HUMAN_APPROVED_VISUAL_AND_REAL_BROWSER_QA_NOT_AUTOMATIC_FIGMA_PIXEL_PARITY"
     },
@@ -15,9 +15,11 @@
       "version": "1",
       "path": "docs/product-factory-v1.md"
     },
-    "visualCandidateV33": {
+    "visualLayer": {
+      "archiveOnly": "3.2",
+      "assembly": {"version": "3.4", "action": "523:1433", "field": "523:1446"},
       "version": "3.3",
-      "status": "FIGMA_NATIVE_8_COMPONENTS_20_VARIABLES_PASS_AUTO_VISUAL_139_PASS_CEO_HOLD",
+      "historicalStatus": "FIGMA_NATIVE_8_COMPONENTS_20_VARIABLES_PASS_AUTO_VISUAL_139_PASS_CEO_HOLD",
       "designDoc": "docs/governance/AA8_PRODUCT_VISUAL_STANDARD_V33.md",
       "figmaTarget": "https://www.figma.com/design/uo56l51NgUqit4976LV6P2",
       "motherVerified": "ops/brand-preview/mother-site-contract-v1.json",
@@ -99,7 +101,8 @@
         "tests/hp-shared-governance.spec.js",
         "tests/test_shared_css_owner_delta.py",
         "tests/test_corporate_brand_v1_candidate.py",
-        "tests/hub-pages-visual.spec.js"
+        "tests/hub-pages-visual.spec.js",
+        "tests/ui-quality-contract.spec.js"
       ]
     },
     {
@@ -174,14 +177,24 @@
         ".github/workflows/ci.yml",
         "scripts/factory_feedback_preview.py",
         "scripts/verify_preview_bundle.py",
-        "scripts/preview_postdeploy_bridge.py"
+        "scripts/preview_postdeploy_bridge.py",
+        "scripts/factory_gate_router.py",
+        "scripts/factory_autofix_policy.py",
+        "scripts/deepseek_factory_autofix.py",
+        "docs/governance/hp-ui-quality-contract-v1.json"
       ],
       "tests": [
         "tests/test_hp_governance_quality_gate.py",
         "tests/test_hp_governance_policy.py",
         "tests/test_factory_feedback_preview.py",
         "tests/test_preview_bundle_universal.py",
-        "tests/test_preview_postdeploy_bridge.py"
+        "tests/test_preview_postdeploy_bridge.py",
+        "tests/test_factory_gate_router.py",
+        "tests/test_factory_autofix_policy.py",
+        "tests/test_deepseek_autofix.py",
+        "tests/test_factory_autofix_workflow.py",
+        "tests/ui-quality-contract.spec.js",
+        "tests/test_hp_ui_quality_contract.py"
       ]
     }
   ],

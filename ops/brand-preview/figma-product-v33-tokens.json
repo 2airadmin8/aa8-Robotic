@@ -1,6 +1,6 @@
 {
   "$schema": "https://design-tokens.github.io/community-group/format/",
-  "$description": "V3.3 Figma import CANDIDATE, not native Figma nodes. Verified mother-site color/font plus CEO-required white/grey specifications. See corporate-product-visual-v33.json.",
+  "$description": "V3.3 code mirror of 20 base variables and 10 spacing variables. Native source: v33/ in the existing Core Colors collection. Verified mother-site color/font plus CEO-required white/grey specifications. See corporate-product-visual-v33.json.",
   "color": {
     "brand": {
       "deep": {
@@ -49,6 +49,10 @@
         "$type": "color",
         "$value": "#F5F5F5"
       },
+      "ink": {
+        "$type": "color",
+        "$value": "#333333"
+      },
       "border": {
         "$type": "color",
         "$value": "#D9D9D9"
@@ -71,6 +75,108 @@
       }
     }
   },
+  "spacing": {
+    "4": {
+      "$type": "dimension",
+      "$value": "4px",
+      "$extensions": {
+        "jp.air-admin8.spacing": {
+          "id": "216:2",
+          "web": "var(--aa8-space-4)"
+        }
+      }
+    },
+    "8": {
+      "$type": "dimension",
+      "$value": "8px",
+      "$extensions": {
+        "jp.air-admin8.spacing": {
+          "id": "235:2",
+          "web": "var(--aa8-space-8)"
+        }
+      }
+    },
+    "12": {
+      "$type": "dimension",
+      "$value": "12px",
+      "$extensions": {
+        "jp.air-admin8.spacing": {
+          "id": "216:4",
+          "web": "var(--aa8-space-12)"
+        }
+      }
+    },
+    "16": {
+      "$type": "dimension",
+      "$value": "16px",
+      "$extensions": {
+        "jp.air-admin8.spacing": {
+          "id": "216:5",
+          "web": "var(--aa8-space-16)"
+        }
+      }
+    },
+    "24": {
+      "$type": "dimension",
+      "$value": "24px",
+      "$extensions": {
+        "jp.air-admin8.spacing": {
+          "id": "216:6",
+          "web": "var(--aa8-space-24)"
+        }
+      }
+    },
+    "32": {
+      "$type": "dimension",
+      "$value": "32px",
+      "$extensions": {
+        "jp.air-admin8.spacing": {
+          "id": "216:7",
+          "web": "var(--aa8-space-32)"
+        }
+      }
+    },
+    "40": {
+      "$type": "dimension",
+      "$value": "40px",
+      "$extensions": {
+        "jp.air-admin8.spacing": {
+          "id": "216:8",
+          "web": "var(--aa8-space-40)"
+        }
+      }
+    },
+    "48": {
+      "$type": "dimension",
+      "$value": "48px",
+      "$extensions": {
+        "jp.air-admin8.spacing": {
+          "id": "216:9",
+          "web": "var(--aa8-space-48)"
+        }
+      }
+    },
+    "64": {
+      "$type": "dimension",
+      "$value": "64px",
+      "$extensions": {
+        "jp.air-admin8.spacing": {
+          "id": "216:10",
+          "web": "var(--aa8-space-64)"
+        }
+      }
+    },
+    "80": {
+      "$type": "dimension",
+      "$value": "80px",
+      "$extensions": {
+        "jp.air-admin8.spacing": {
+          "id": "216:11",
+          "web": "var(--aa8-space-80)"
+        }
+      }
+    }
+  },
   "dimension": {
     "headerContactRadius": {
       "$type": "dimension",
@@ -83,6 +189,10 @@
     "headerContactHeight": {
       "$type": "dimension",
       "$value": "40px"
+    },
+    "footerPanelRadiusSP": {
+      "$type": "dimension",
+      "$value": "14px"
     },
     "footerPanelRadius": {
       "$type": "dimension",

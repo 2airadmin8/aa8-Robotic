@@ -103,7 +103,7 @@
   outline-offset: 3px;
 }
 
-@media (max-width:1240px) and (min-width:981px) {
+@media (max-width:1240px) and (min-width:1024px) {
   .site-header[data-shared-layout="header"] .header-inner {
     width: min(100% - 40px,1180px);
     grid-template-columns: 164px minmax(0,1fr);
@@ -120,7 +120,7 @@
   .site-header[data-shared-layout="header"] .nav-cta { padding-inline: 11px; }
 }
 
-@media (max-width:980px) {
+@media (max-width:1023px) {
   .site-header[data-shared-layout="header"] {
     overflow: visible !important;
     backdrop-filter: none;
@@ -194,7 +194,7 @@
 }
 
 /* 最終PCヘッダー規則：旧main-site-experience.cssの!important上書きを無効化 */
-@media (min-width:981px) {
+@media (min-width:1024px) {
   body > .site-header[data-shared-layout="header"] > .header-inner,
   .site-header[data-shared-layout="header"] .header-inner {
     display: grid !important;
@@ -269,7 +269,11 @@
   --aa8-corp-footer: #f4f8fa;
   --aa8-corp-soft: #ebfaff;
   --aa8-corp-font-ja: "Noto Sans JP", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
-  --aa8-corp-font-latin: "Montserrat", "Noto Sans JP", sans-serif;
+  --aa8-corp-font-latin: "Poppins", "Noto Sans JP", sans-serif;
+  --aa8-corp-font-serif: "Noto Serif JP", serif;
+  --aa8-corp-header-cta-width: 130px;
+  --aa8-corp-header-cta-height: 40px;
+  --aa8-corp-footer-radius-sp: 14px;
   --aa8-corp-space-xs: 4px;
   --aa8-corp-space-sm: 8px;
   --aa8-corp-space-md: 16px;
@@ -307,7 +311,7 @@ body.aa8-corporate-v1 .site-header[data-shared-layout="header"] .nav > a:not(.na
 }
 body.aa8-corporate-v1 .site-header[data-shared-layout="header"] .nav > .nav-cta {
   color: #fff !important;
-  background: linear-gradient(270deg,var(--aa8-corp-deep),var(--aa8-corp-primary),var(--aa8-corp-teal)) !important;
+  background: linear-gradient(#0005,#0005), linear-gradient(270deg,var(--aa8-corp-deep),var(--aa8-corp-primary),var(--aa8-corp-teal)) !important;
   border-radius: var(--aa8-corp-header-cta-radius) !important;
   min-height: 40px !important;
   padding: 10px 16px !important;
@@ -325,9 +329,9 @@ body.aa8-corporate-v1 .site-header[data-shared-layout="header"] .nav > .nav-cta 
   }
   body.aa8-corporate-v1 .site-header[data-shared-layout="header"] .nav > .nav-cta {
     box-sizing: border-box !important;
-    width: 130px !important;
-    height: 40px !important;
-    min-height: 40px !important;
+    width: var(--aa8-corp-header-cta-width) !important;
+    height: var(--aa8-corp-header-cta-height) !important;
+    min-height: var(--aa8-corp-header-cta-height) !important;
     padding: 0 12px !important;
     justify-content: center !important;
     align-items: center !important;
@@ -350,8 +354,8 @@ body.aa8-corporate-menu-open { overflow: hidden; }
     gap: 12px !important;
   }
   body.aa8-corporate-v1 .site-header[data-shared-layout="header"] .brand {
-    width: 190px !important; height: 38px !important;
-    flex: 0 0 190px !important;
+    width: clamp(128px, 41vw, 174px) !important; height: 38px !important;
+    flex: 0 1 clamp(128px, 41vw, 174px) !important;
   }
   body.aa8-corporate-v1 .site-header[data-shared-layout="header"] .menu {
     display: inline-flex !important;
@@ -390,10 +394,19 @@ body.aa8-corporate-menu-open { overflow: hidden; }
     box-sizing: border-box;
     flex-direction: column !important; align-items: stretch !important;
     padding: 88px 20px calc(40px + env(safe-area-inset-bottom)) !important;
-    background: linear-gradient(0deg,var(--aa8-corp-teal),var(--aa8-corp-primary) 50%,var(--aa8-corp-deep)) !important;
+    background: linear-gradient(0deg,#006c72,#006895 50%,var(--aa8-corp-deep)) !important;
     color: #fff !important; gap: 3px !important;
   }
+  /* Lock the viewport only. A second scroll container breaks the sticky glossary header. */
+  html:has(.site-header[data-shared-layout] .nav.open) {
+    overflow:hidden; overscroll-behavior:none;
+  }
+  .site-header[data-shared-layout] .nav.open { overscroll-behavior:contain; }
   body.aa8-corporate-v1 .site-header[data-shared-layout="header"] .nav.open {display:flex !important;}
+  body.aa8-corporate-v1 .site-header[data-shared-layout="header"] .nav.open::after {
+    content:"右上の×またはEscで閉じる";
+    margin-top:auto; padding-top:20px; text-align:center; font-size:14px; color:white;
+  }
   body.aa8-corporate-v1 .site-header[data-shared-layout="header"] .nav > a {
     color:#fff !important; font-size:16px !important;
     width:100% !important; min-height:56px !important;
@@ -428,8 +441,8 @@ body.aa8-corporate-menu-open { overflow: hidden; }
   width: 100%;
   overflow-x: clip;
   padding: 28px 0 22px;
-  background: #f4f8fa;
-  color: #333333;
+  background: var(--aa8-corp-footer);
+  color: var(--aa8-corp-ink);
   font-family: var(--aa8-corp-font-ja, "Noto Sans JP", sans-serif);
   font-size: 14px;
   line-height: 1.65;
@@ -443,8 +456,8 @@ body.aa8-corporate-menu-open { overflow: hidden; }
   margin-inline: auto;
   padding: 28px 34px 18px;
   border: 1px solid rgba(0,105,181,.28);
-  border-radius: 18px;
-  background: #fff;
+  border-radius: var(--aa8-corp-footer-radius);
+  background: var(--aa8-corp-paper);
   box-shadow: 0 10px 30px rgba(0,105,181,.04);
 }
 .footer[data-shared-layout="footer"] .footer-grid {
@@ -603,7 +616,7 @@ body.aa8-corporate-menu-open { overflow: hidden; }
 @media (max-width:767px) {
   .footer[data-shared-layout="footer"] .footer-shell {
     width:91%;
-    border-radius:14px;
+    border-radius:var(--aa8-corp-footer-radius-sp);
     padding:24px 18px 18px;
   }
   .footer[data-shared-layout="footer"] .aa8-main-logo { width:205px; }
@@ -618,7 +631,15 @@ body.aa8-corporate-menu-open { overflow: hidden; }
     text-align:center;
   }
   .footer[data-shared-layout="footer"] .footer-links__title { margin-bottom:14px; }
-  .footer[data-shared-layout="footer"] .footer-links__list li { margin-bottom:8px; padding-bottom:8px; }
+  .footer[data-shared-layout="footer"] .footer-links__list li { margin:0; padding:0; }
+  .footer[data-shared-layout="footer"] .footer-links__column:nth-child(3) .footer-links__list {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .footer[data-shared-layout="footer"] .footer-links__column:nth-child(3) li:last-child { grid-column:1/-1; }
+  .footer[data-shared-layout="footer"] .footer-links__list a,
+  .footer[data-shared-layout="footer"] .footer-utility-links a {
+    display:inline-flex; align-items:center; justify-content:center; min-height:44px; min-width:44px;
+  }
   .footer[data-shared-layout="footer"] .footer-links__list a { font-size:14px; line-height:1.55; }
   .footer[data-shared-layout="footer"] .footer-bottom { margin-top:22px; padding-top:14px; }
   .footer[data-shared-layout="footer"] .footer-utility-links { display:flex; flex-direction:column; gap:7px; }
@@ -635,3 +656,41 @@ body.aa8-corporate-menu-open { overflow: hidden; }
     height: 32px !important;
   }
 }
+
+/* V1.3 R3. Common utility navigation has one source on every page. */
+.site-header[data-shared-layout] .header-inner {position:relative}
+.site-header[data-shared-layout] .aa8-utility {display:flex;align-items:center;gap:24px;position:absolute;right:0;top:0;z-index:2}
+.site-header[data-shared-layout] .aa8-utility a {font-size:13px;font-weight:600;line-height:28px;color:#333;text-decoration:none}
+.site-header[data-shared-layout] .aa8-utility a:hover {text-decoration:underline}
+body .site-header[data-shared-layout=header] .nav > a.nav-cta {background:#0069b5;color:white}
+@media(min-width:1024px){
+ body .site-header[data-shared-layout=header] .header-inner{min-height:96px!important;padding-top:18px}
+ body .site-header[data-shared-layout=header] .nav{gap:clamp(12px,2.3vw,42px)}
+ body .site-header[data-shared-layout=header] .nav > a:not(.nav-cta){font-size:clamp(12px,1.13vw,16px);padding-inline:0}
+}
+.site-header[data-shared-layout] .aa8-utility .utility-contact {display:none}
+@media(max-width:1023px){
+ .site-header[data-shared-layout] .aa8-utility {
+   position:static; flex:none; margin-left:auto; gap:5px;
+ }
+ .site-header[data-shared-layout] .aa8-utility a {
+   min-width:44px; line-height:44px; text-align:center; font-size:13px; white-space:nowrap;
+ }
+ .site-header[data-shared-layout] .aa8-utility .utility-wide {display:none}
+ .site-header[data-shared-layout] .aa8-utility .utility-contact {
+   display:block; min-width:68px; color:#0069b5; font-weight:700;
+ }
+ body.aa8-corporate-v1 .site-header[data-shared-layout="header"] button.menu{font-size:0;min-width:44px;width:44px;padding:0;gap:0;overflow:visible}
+ body .site-header[data-shared-layout="header"] .header-inner{gap:5px!important}
+
+}
+/* A preview without the corporate opt-in still needs the full menu label. */
+@media (max-width:1023px) {
+ body:not(.aa8-corporate-v1) .site-header[data-shared-layout="header"] .brand{flex-shrink:1!important}
+ body:not(.aa8-corporate-v1) .site-header[data-shared-layout="header"] button.menu{padding-inline:5px;font-size:14px;min-height:44px}
+}
+
+/* The embedded X2 stylesheet styles bare nav/footer elements. Scope that reset here. */
+html:has(#x2-site-bridge) footer.footer[data-shared-layout="footer"]{display:block}
+html:has(#x2-site-bridge) .footer[data-shared-layout="footer"] nav{position:static;inset:auto;padding:0;box-shadow:none;background:transparent;align-items:start}
+html:has(#x2-site-bridge) .footer[data-shared-layout="footer"] nav a{padding:0}

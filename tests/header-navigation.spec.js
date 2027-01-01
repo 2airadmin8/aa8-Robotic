@@ -1,5 +1,37 @@
 const { test, expect } = require('@playwright/test');
 
+test('shared footer support target and 360px menu lock', async ({ page }) => {
+  await page.setViewportSize({width:360, height:740});
+  for (const path of ['/index.html', '/glossary.html']) {
+    await page.goto('http://127.0.0.1:4173' + path);
+    const footer = page.locator('footer[data-shared-layout]');
+    await expect(footer.getByRole('link', {name:'購入後の方へ'})).toHaveJSProperty('href','http://127.0.0.1:4173/support.html#after-purchase');
+    await expect(footer.getByRole('link', {name:'用語集'})).toHaveCount(2);
+    const menu = page.locator('.site-header .menu');
+    if (path === '/glossary.html') await page.evaluate(() => scrollTo({top:410,behavior:'instant'}));
+    await menu.click();
+    await expect(menu).toBeInViewport();
+    await expect(page.locator('.site-header .nav')).toBeVisible();
+    const y = await page.evaluate(() => scrollY);
+    await page.mouse.move(180, 400);
+    await page.mouse.wheel(0, 550);
+    await page.waitForTimeout(200);
+    expect(await page.evaluate(() => [scrollY, document.documentElement.scrollWidth])).toEqual([y,360]);
+    if (path === '/glossary.html') {
+      expect(y).toBe(410);
+      await page.keyboard.press('Shift+Tab');
+      await expect(page.locator('.site-header .nav a').last()).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(menu).toBeFocused();
+    }
+    await page.keyboard.press('Escape');
+    expect(await page.evaluate(() => scrollY)).toBe(y);
+    await expect(menu).toBeFocused();
+    await footer.getByRole('link', {name:'購入後の方へ'}).click();
+    await expect(page.locator('#after-purchase')).toBeInViewport();
+  }
+});
+
 const pages = ['/index.html', '/support.html', '/glossary.html', '/products/unitree-g1.html'];
 
 for (const path of pages) {
@@ -16,7 +48,14 @@ for (const path of pages) {
       await expect(menu).toHaveAttribute('aria-expanded', 'false');
       await expect(nav).toBeHidden();
 
-      await menu.click();
+      const quick = page.locator('.site-header .utility-contact');
+      await expect(quick).toBeVisible();
+      await expect(quick).toHaveText('見積・相談');
+      expect(new URL(await quick.getAttribute('href'), page.url()).pathname).toBe('/contact.html');
+      await quick.focus();
+      await page.keyboard.press('Tab');
+      await expect(menu).toBeFocused();
+      await page.keyboard.press('Enter');
       await expect(menu).toHaveAttribute('aria-expanded', 'true');
       await expect(nav).toBeVisible();
       await expect(lastLink).toBeVisible();
@@ -27,6 +66,13 @@ for (const path of pages) {
       expect(navBox.y).toBeGreaterThanOrEqual(0);
       expect(navBox.width).toBeLessThanOrEqual(390);
 
+      await page.keyboard.press('Tab');
+      await expect(nav.locator('a').first()).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(menu).toBeFocused();
+      await expect(quick).toBeVisible();
+      await menu.click();
+      await expect(nav).toBeVisible();
       await menu.click();
       await expect(menu).toHaveAttribute('aria-expanded', 'false');
       await expect(nav).toBeHidden();
@@ -38,6 +84,7 @@ for (const path of pages) {
 
       await expect(page.locator('.site-header .nav')).toBeVisible();
       await expect(page.locator('.site-header .menu')).toBeHidden();
+      await expect(page.locator('.site-header .utility-contact')).toBeHidden();
     });
   });
 }

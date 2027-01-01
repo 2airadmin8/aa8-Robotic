@@ -136,7 +136,11 @@
       const limit = Number(root.dataset.limit || 0);
       const excluded = new Set((root.dataset.excludeProducts || '').split(/\s+/).filter(Boolean));
       const products = data.products.filter((item) => item.visibility === 'public' && !excluded.has(item.id));
-      const visibleProducts = limit > 0 ? products.slice(0, limit) : products;
+      const featured = (root.dataset.featuredProducts || '').trim().split(/\s+/).filter(Boolean);
+      const publicById = new Map(products.map((item) => [item.id, item]));
+      const visibleProducts = featured.length
+        ? featured.map((id) => publicById.get(id)).filter(Boolean)
+        : limit > 0 ? products.slice(0, limit) : products;
 
       root.innerHTML = visibleProducts.map((item) => {
         const filterGroups = (item.filterGroups || [item.categoryId]).join(' ');
@@ -151,7 +155,7 @@
 
         return `
           <article id="${item.id}" class="product-card research-product-card" data-product-groups="${filterGroups}" data-product-maker="${item.manufacturerId}">
-            <a class="product-visual" href="${item.detailPage}" aria-label="${item.name}の詳細を見る">
+            <a class="product-visual" href="${item.detailPage}" tabindex="-1" aria-label="${item.name}の詳細を見る">
               <img src="${item.image}" alt="${item.imageAlt || `${item.name}の製品イメージ`}" loading="lazy">
               ${placeholderLabel}
             </a>
@@ -160,7 +164,7 @@
                 <p class="product-maker">${item.manufacturerName}</p>
                 <span class="status status-${item.status}">${item.statusLabel}</span>
               </div>
-              <h3><a href="${item.detailPage}">${item.name}</a></h3>
+              <h3><a href="${item.detailPage}" tabindex="-1">${item.name}</a></h3>
               <p class="product-summary">${item.summary}</p>
               <div class="feature-list">
                 ${featureLabels.map((label) => `<span>${label}</span>`).join('')}
@@ -172,10 +176,11 @@
               <p class="use-labels">${useLabels.join('・')}</p>
               ${note}
               <div class="product-card-actions">
-                <a class="product-link" href="${item.detailPage}">詳細を見る${item.inquirySection ? '' : ' →'}</a>
+                <a class="product-link" href="${item.detailPage}" aria-label="${item.name}の製品詳細を見る">詳細を見る${item.inquirySection ? '' : ' →'}</a>
                 ${item.inquirySection === 'contact-product'
                   ? `<a class="product-consult-link" href="${item.detailPage}#contact-product">見積もり・導入相談</a>`
                   : `<a class="product-consult-link" href="contact.html?product=${encodeURIComponent(item.name)}">研究用途を相談</a>`}
+
               </div>
             </div>
           </article>
@@ -197,7 +202,18 @@
     productRoot.dataset.filterReady = 'true';
 
     const query = new URLSearchParams(window.location.search);
-    const maker = query.get('maker') || 'all';
+    let maker = query.get('maker') || 'all';
+    const filters = filterButtons[0].closest('.product-filter');
+    const empty = document.createElement('div');
+    empty.className = 'catalog-no-results';
+    empty.hidden = true;
+    empty.innerHTML = '<p role="status">条件に合う製品が見つかりません。メーカーやカテゴリを変えてお試しください。</p>'
+      + '<button type="button" class="filter-button" data-reset-catalog>条件をすべて解除</button> '
+      + '<a href="contact.html?service=multi-brand-comparison">製品を指定せずに相談する</a>';
+    const makers = document.createElement('a');
+    makers.href = 'manufacturers.html';
+    makers.textContent = 'メーカーから探す';
+    filters?.after(makers, empty);
     const requestedFilter = query.get('filter') || 'all';
     const availableFilters = filterButtons.map((button) => button.dataset.productFilter);
     const initialFilter = availableFilters.includes(requestedFilter) ? requestedFilter : 'all';
@@ -205,6 +221,7 @@
     const applyFilter = (selectedGroup, shouldTrack = false) => {
       filterButtons.forEach((button) => {
         button.classList.toggle('is-active', button.dataset.productFilter === selectedGroup);
+        button.setAttribute('aria-pressed', String(button.dataset.productFilter === selectedGroup));
       });
 
       productRoot.querySelectorAll('[data-product-groups]').forEach((card) => {
@@ -215,6 +232,11 @@
       });
 
       const url = new URL(window.location.href);
+      const count = productRoot.querySelectorAll('[data-product-groups]:not([hidden])').length;
+      empty.hidden = count !== 0;
+      const summary = document.querySelector('.product-list-summary strong');
+      if (summary) summary.textContent = count + '製品を比較';
+      if (maker === 'all') url.searchParams.delete('maker');
       if (selectedGroup === 'all') url.searchParams.delete('filter');
       else url.searchParams.set('filter', selectedGroup);
       window.history.replaceState({}, '', url);
@@ -228,22 +250,44 @@
       button.addEventListener('click', () => applyFilter(button.dataset.productFilter, true));
     });
 
+    empty.querySelector('button').addEventListener('click', () => {
+      maker = 'all';
+      applyFilter('all', true);
+      filterButtons.find(button => button.dataset.productFilter === 'all')?.focus();
+    });
     applyFilter(initialFilter);
   }
 
   // ------------------------------------------------------------
   // 資料・SDKセンター
   // ------------------------------------------------------------
+  const staticResources = document.querySelector('[data-resource-static-list]');
+  if (staticResources) {
+    document.querySelector('[data-resource-filter-form]')?.addEventListener('submit', event => {
+      const filters = new FormData(event.currentTarget);
+      trackEvent('resource_search', {
+        maker_filter: String(filters.get('maker')),
+        product_filter: String(filters.get('product')),
+        type_filter: String(filters.get('type')),
+      });
+    });
+    document.querySelectorAll('[data-resource-shortcut]').forEach(button => {
+      button.addEventListener('click', () => trackEvent('resource_shortcut', { resource_type: button.dataset.resourceShortcut }));
+    });
+  }
   document.querySelectorAll('[data-resource-list]').forEach(async (root) => {
-    const hasPrerenderedCards = root.dataset.prerenderedResources === 'true'
-      && root.querySelector('.resource-card');
+    // The built catalog already passed the distribution check. Do not
+    // replace it with a second client render if the filter is unavailable.
+    if (root.hasAttribute('data-prerendered-resources')) return;
 
     try {
       const response = await fetch(root.dataset.source || 'data/resources.json');
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
       const data = await response.json();
-      const resources = data.resources || [];
+      const resources = (data.resources || []).map(item => ({
+        ...item, url: item.distribution === 'public-link' ? item.url : null
+      }));
       const form = document.querySelector('[data-resource-filter-form]');
       const count = document.querySelector('[data-resource-count]');
       const empty = document.querySelector('[data-resource-empty]');
@@ -257,8 +301,10 @@
         const filtered = resources.filter((item) => {
           const makerMatch = maker === 'all' || item.makerId === maker;
           const productMatch = product === 'all' || item.productGroups.includes(product);
-          const typeMatch = type === 'all' || item.types.includes(type);
-          const searchableText = [item.title, item.description, item.makerName, item.language, ...(item.keywords || [])].join(' ').toLowerCase();
+          const typeMatch = type === 'github'
+            ? isOfficialGitHubResource(item)
+            : type === 'all' || item.types.includes(type);
+          const searchableText = [item.title, item.description, item.makerName, item.language, item.sourceLabel, ...(item.keywords || [])].join(' ').toLowerCase();
           const keywordMatch = !keyword || searchableText.includes(keyword);
           return makerMatch && productMatch && typeMatch && keywordMatch;
         });
@@ -317,21 +363,25 @@
       });
     } catch (error) {
       console.error('資料情報の読み込みに失敗しました。', error);
-      if (hasPrerenderedCards) {
-        const count = document.querySelector('[data-resource-count]');
-        if (count) count.textContent = String(root.querySelectorAll('.resource-card').length);
-        root.dataset.runtimeStatus = 'static-fallback';
-      } else {
-        root.innerHTML = '<p>資料情報を読み込めませんでした。</p>';
-      }
+      root.innerHTML = '<p>資料情報を読み込めませんでした。</p>';
     }
   });
+
+  function isOfficialGitHubResource(item) {
+    if (item.sourceLabel !== '公式GitHub' || !item.url) return false;
+    try {
+      const url = new URL(item.url);
+      return url.protocol === 'https:' && url.hostname === 'github.com';
+    } catch {
+      return false;
+    }
+  }
 
   function createResourceCard(item) {
     const typeLabels = item.types.map((type) => `<span>${resourceTypeLabel(type)}</span>`).join('');
     const action = item.url
       ? `<a class="resource-open-link" href="${item.url}" target="_blank" rel="noopener noreferrer">公式ページを開く ↗</a>`
-      : '<span class="resource-link-pending">公式URL確認中</span>';
+      : '<span class="resource-link-pending">公開資料なし</span>';
 
     return `
       <article class="resource-card">
@@ -345,6 +395,8 @@
         <dl class="resource-meta-list">
           <div><dt>出典</dt><dd>${item.sourceLabel}</dd></div>
           <div><dt>言語</dt><dd>${item.language}</dd></div>
+          <div><dt>版</dt><dd>${item.url ? item.version || '公式ページで確認' : '記載なし'}</dd></div>
+          <div><dt>配布範囲</dt><dd>${item.url ? '公式サイトで閲覧' : '配布なし'}</dd></div>
         </dl>
         <div class="resource-card-footer">${action}</div>
       </article>
@@ -488,4 +540,56 @@
     ];
     return lines.join('\n');
   }
+})();
+
+if (new URLSearchParams(location.search).get('compare') === 'unitree-g1-d,agibot-g2') {
+  const panel = document.getElementById('research-pair');
+  if (panel) { panel.hidden = false; panel.scrollIntoView(); }
+}
+
+// TOP V1.3 R3. Use the same paths that the catalog renders.
+(() => {
+  const home=document.querySelector('main.r3');
+  if (!home) return;
+  const tabs=[...home.querySelectorAll('.r-tabs button')];
+  function choose(tab) {
+    for(const t of tabs) {
+      t.setAttribute('aria-pressed',String(t===tab));
+      document.getElementById(t.getAttribute('aria-controls')).hidden=t!==tab;
+    }
+  }
+  for(const t of tabs) t.onclick=()=>choose(t);
+  choose(tabs[location.hash==='#cost-g1d'?1:0]);
+  const modal=home.querySelector('.r-screen');
+  const video=modal.querySelector('video');
+  for(const button of home.querySelectorAll('[data-clip]')) {
+    button.addEventListener('click',()=>{
+      video.src='assets/img/products/unitree/go2/film/'+button.dataset.clip+'.mp4';
+      video.muted=true;
+      modal.querySelector('p').textContent=button.getAttribute('aria-label').replace('の動画を再生','')+'　／　Unitree Go2';
+      modal.showModal();
+      video.play().catch(()=>{ if(video.error) modal.querySelector('p').textContent='再生できませんでした。Go2 の製品ページからご確認ください。'; });
+    });
+  }
+  modal.onclose=()=>{video.pause();video.removeAttribute('src');video.load()};
+  const search=home.querySelector('#r-search'),results=home.querySelector('#r-results');
+  const simplify=v=>v.normalize('NFKC').toLowerCase().replace(/(unitree|agibot|[\s‐ｰ–ー-])/g,'').replaceAll('plus','+');
+  search.onsubmit=async e=>{
+    e.preventDefault();
+    const key=simplify(search.elements.model.value);
+    const cards=Array.from(home.querySelectorAll('.home-product-grid article')).map(card=>({name:card.querySelector('h3').textContent,detailPage:card.querySelector('.product-link').getAttribute('href')}));
+    let catalog=cards;
+    if(!cards.some(x=>simplify(x.name)===key)){
+      try{catalog=(await (await fetch('data/products.json')).json()).products.filter(x=>x.visibility==='public');}catch{}
+    }
+    const exact=catalog.find(x=>simplify(x.name)===key);
+    if(exact){location.href=exact.detailPage;return;}
+    const matches=catalog.filter(x=>key&&simplify(x.name).includes(key));
+    results.hidden=false;
+    results.replaceChildren(document.createTextNode(matches.length?'候補　':key?'該当する型番がありません。':'型番を入力してください。'));
+    for(const row of [...matches,{name:'製品一覧に戻る',detailPage:'products.html'},{name:'担当者に相談する',detailPage:'contact.html'}]){
+      const link=document.createElement('a');link.href=row.detailPage;link.textContent=row.name+' →';results.append(link);
+    }
+  };
+  search.oninput=()=>{results.hidden=true};
 })();

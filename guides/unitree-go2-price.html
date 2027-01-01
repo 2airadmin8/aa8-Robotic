@@ -1,0 +1,34 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>Go2 の見積りに必要な条件｜AirAdmin8 Robotics</title><meta name="description" content="同じ Go2 でも、確認する項目は用途と構成で変わります。機種が決まっていない場合は、作業内容からお知らせください。"><link rel="canonical" href="https://robotics.air-admin8.co.jp/guides/unitree-go2-price.html"><link rel="stylesheet" href="../assets/css/site.css"></head>
+<body><header class="site-header"></header><main class="aa8-brief"><a href="../index.html">← トップへ</a><p class="eyebrow">ROBOTICS　／　導入ガイド</p><h1>Go2 の見積りに必要な条件</h1><p>同じ Go2 でも、確認する項目は用途と構成で変わります。機種が決まっていない場合は、作業内容からお知らせください。</p><section><h2><span>01</span>機種・台数</h2><p>AIR、PRO、研究開発向けの構成など、希望する版と台数をお知らせください。ソフトウェアでの制御が必要な場合は利用する機能も確認します。</p></section><section><h2><span>02</span>標準品と別売品</h2><p>本体の同梱品を確認したうえで、追加の電池や充電器を別に記載します。例えば本体2台、追加電池3本なら、追加分は合計3本としてご指定ください。</p></section><section><h2><span>03</span>国内納品</h2><p>お届け先と希望時期に合わせ、送料・税区分・初期設定・保守の範囲を見積書で確認します。価格は個別見積りです。</p></section><p id="go2-review" hidden></p><aside><a href="../support/robot-introduction-cost.html">導入費用と納期の内訳を見る →</a><a href="../products/unitree-go2.html">Go2 の構成を選ぶ →</a><a id="go2-estimate" class="button primary" href="../contact.html?request_type=quote&amp;product=Unitree+Go2">Go2 の見積りを依頼する →</a></aside></main>
+<script>
+(() => {
+  const selected = new URLSearchParams(location.search);
+  const model = selected.get('product');
+  if (!['Unitree Go2','Unitree Go2 AIR','Unitree Go2 PRO','Unitree Go2 R&D','Unitree Go2 R&D Plus'].includes(model)) return;
+  const link = document.getElementById('go2-estimate');
+  const quote = new URL(link.getAttribute('href'), location.href);
+  quote.searchParams.set('product',model);
+  const check = document.getElementById('go2-review');
+  const info = [model];
+  const task = selected.get('use_case');
+  if (['巡回・点検','授業・実習','研究・開発','展示・デモ','その他'].includes(task)) {
+    quote.searchParams.set('use_case',task);
+    info.push(task);
+  }
+  const lines = (selected.get('message') || '').split('\n').filter(line =>
+    /^希望台数：[1-9][0-9]{0,3}台$/.test(line) ||
+    /^相談項目：(初期設定・操作説明|SDK・ROS 2の開発環境|初期設定・操作説明、SDK・ROS 2の開発環境)$/.test(line));
+  info.push(...lines);
+  quote.searchParams.set('message',['見積もりと納期を教えてください。',...lines].join('\n'));
+  const options = selected.get('go2_options');
+  if (options && options.length <= 400 && /^([a-z0-9]{2}\.[1-9][0-9]{0,3}e?,)*[a-z0-9]{2}\.[1-9][0-9]{0,3}e?$/.test(options)) {
+    quote.searchParams.set('go2_options',options);
+    const battery = options.split(',').find(item => item.startsWith('bs.'));
+    if (battery) info.push('標準バッテリー 追加合計 '+parseInt(battery.slice(3),10)+'本');
+    info.push('同梱分を除く追加品の適合は要確認。フォームで数量を変更できます');
+  }
+  link.href=quote.href;
+  check.textContent='選択した内容　'+info.join(' ／ ');
+  check.hidden=false;
+})();
+</script><footer class="footer"></footer><script src="../assets/js/site.js" defer></script></body></html>

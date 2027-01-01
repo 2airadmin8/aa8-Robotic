@@ -7,75 +7,190 @@
   <meta name="description" content="株式会社AirAdmin8が運営するAirAdmin8 Robotics。Unitree・AgiBotなどのAIロボットをメーカー横断で比較し、研究用途、正式見積、大学購買、PoC、SDK確認、初期設定まで支援します。">
   <link rel="canonical" href="https://robotics.air-admin8.co.jp/">
   <link rel="stylesheet" href="assets/css/site.css?v=20260802-1">
-  <link rel="stylesheet" href="assets/css/hero-lineup.css?v=20260801-4">
+
   <link rel="stylesheet" href="assets/css/product-cards-v2.css?v=20260716-1">
   <link rel="stylesheet" href="assets/css/home-hero.css?v=20260805-1">
 <link rel="stylesheet" href="/assets/css/shared-layout.css?v=20260803-1">
   <link rel="stylesheet" href="/assets/css/hikari-v2.css?v=20261210-contrast1">
 </head>
 <body>
-<!-- 共通ヘッダー：このファイルを唯一の管理元とする -->
-<!-- 共通ヘッダー：TOP・下層・build成果物の唯一の管理元 -->
+<!-- 共通ヘッダー：PC/SP共通の唯一の管理元 -->
 <header class="site-header" data-shared-layout="header">
   <div class="wrap header-inner">
-    <a class="brand" href="/" aria-label="AirAdmin8 Robotics ホーム">
-      <img class="brand-logo brand-logo-pc" src="/assets/img/airadmin8-robotics-logo-pc.svg" alt="AirAdmin8 Robotics" width="180" height="42">
-      <img class="brand-logo brand-logo-sp" src="/assets/img/airadmin8-robotics-logo-sp.svg" alt="AirAdmin8 Robotics" width="135" height="35">
+    <a class="brand" href="/index.html" aria-label="AirAdmin8 Robotics ホームへ戻る">
+      <img class="brand-logo brand-logo-pc" src="/assets/img/airadmin8-robotics-logo-pc.svg?v=20260805-1" alt="AirAdmin8 Robotics" width="193" height="40">
+      <img class="brand-logo brand-logo-sp" src="/assets/img/airadmin8-robotics-logo-sp.svg?v=20260805-1" alt="AirAdmin8 Robotics" width="154" height="32">
     </a>
+    <div class="aa8-utility"><a href="/support.html#after-purchase">購入後の方へ</a><a href="/about.html">当社について</a></div>
     <button class="menu" type="button" aria-expanded="false" aria-controls="nav">メニュー</button>
     <nav id="nav" class="nav" aria-label="グローバルナビゲーション">
-      <a href="/products.html" data-nav-key="products">製品を探す</a>
       <a href="/use-cases.html" data-nav-key="use-cases">用途から探す</a>
-      <a href="/support.html" data-nav-key="support">導入支援</a>
-      <a href="/cases.html" data-nav-key="cases">導入事例</a>
-      <a href="/resources.html" data-nav-key="resources">資料・SDK</a>
-      <a class="nav-cta" href="/contact.html" data-nav-key="contact">製品・導入を相談する</a>
+      <a href="/products.html" data-nav-key="products">製品・メーカー</a>
+      <a href="/support.html" data-nav-key="support">費用・導入支援</a>
+      <a href="/cases.html" data-nav-key="cases">導入事例・実証</a>
+      <a href="/resources.html" data-nav-key="resources">技術・資料</a>
+      <a class="nav-cta" href="/contact.html" data-nav-key="contact">見積り・相談　→</a>
     </nav>
   </div>
 </header>
-<main>
-  <section class="hero"><div class="wrap hero-grid hero-grid-v2"><div class="hero-copy"><p class="eyebrow">AIRADMIN8 ROBOTICS / PHYSICAL AI</p><h1>AIロボットを、<br><span>選定から導入まで。</span></h1><p class="lead">AirAdmin8 Roboticsは、人型ロボット、四足ロボット、ロボットアームをメーカー横断で比較。研究テーマや現場用途に合わせ、正式見積、大学購買、PoC、SDK確認、初期設定まで一つの窓口で整理します。</p><div class="actions"><a class="button primary" href="products.html">研究用ロボットを比較する</a><a class="button secondary" href="contact.html?service=use-case-review">導入条件を相談する</a></div><div class="proof compact-proof" aria-label="AirAdmin8 RoboticsのAIロボット導入支援"><span><strong>01</strong>複数メーカー比較</span><span><strong>02</strong>大学購買・二社見積</span><span><strong>03</strong>SDK・ROS確認</span><span><strong>04</strong>PoC・初期導入</span></div></div><figure class="category-lineup" aria-labelledby="category-lineup-title"><img src="assets/img/robot-category-lineup.svg" alt="人型ロボット、四足ロボット、ロボットアームの導入対象イメージ"><figcaption id="category-lineup-title"><a href="products.html?filter=humanoid#lineup">人型ロボット</a><a href="products.html?filter=quadruped#lineup">四足ロボット</a><a href="products.html?filter=arm#lineup">ロボットアーム</a></figcaption></figure></div></section>
-
-  <section class="audience-band" aria-label="導入対象別の入口"><div class="wrap audience-grid"><a class="audience-card" href="support/university-procurement.html"><span class="audience-index">01</span><span><h2>大学・研究機関のAIロボット導入</h2><p>研究要件、二社見積、型番、SDK、購買、納品・検収条件を整理します。</p></span><span class="audience-arrow">→</span></a><a class="audience-card" href="support.html#poc"><span class="audience-index">02</span><span><h2>企業・開発チームのPoC支援</h2><p>用途選定、KPI、データ収集、安全条件、初期導入まで整理します。</p></span><span class="audience-arrow">→</span></a></div></section>
-
-  <section class="section section-tight"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">IMPLEMENTATION PROCESS</p><h2>AIロボット導入までの流れ</h2><p class="section-intro">本体を先に決めず、成功条件と必要な制御範囲から候補を絞ります。</p></div></div><div class="home-process"><article><span>STEP 1</span><h3>用途・導入条件を整理</h3><p>対象タスク、対象物、環境、評価指標、予算、時期を確認。</p></article><article><span>STEP 2</span><h3>製品・メーカーを比較</h3><p>形態、SDK、ROS、制御範囲、価格、納期、保証条件を比較。</p></article><article><span>STEP 3</span><h3>正式見積・PoCを設計</h3><p>大学購買、二社見積、KPI、安全、役割分担、成果物を整理。</p></article><article><span>STEP 4</span><h3>納品・初期設定・運用</h3><p>動作確認、SDK導入、検収、研修、保守、二次開発へ接続。</p></article></div></div></section>
-
-  <section class="section section-tight"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">USE CASES</p><h2>研究テーマ・現場用途からAIロボットを探す</h2></div><a href="use-cases.html"><strong>用途一覧を見る →</strong></a></div><div class="grid six use-grid"><a class="link-card compact-card" href="use-cases.html#university"><span class="card-index">01</span><h3>大学研究・教育</h3><p>研究テーマ、予算、SDK、大学購買条件から候補を整理。</p></a><a class="link-card compact-card" href="use-cases/vla-data-collection.html"><span class="card-index">02</span><h3>VLA・模倣学習データ収集</h3><p>テレオペ、観測・行動、同期、保存形式、評価方法を設計。</p></a><a class="link-card compact-card" href="use-cases.html#inspection"><span class="card-index">03</span><h3>巡回・点検</h3><p>移動方式、段差、センサー、通信、遠隔介入条件を確認。</p></a><a class="link-card compact-card" href="use-cases.html#transport"><span class="card-index">04</span><h3>搬送</h3><p>可搬重量、通路、ルート、充電、設備連携、安全から選定。</p></a><a class="link-card compact-card" href="use-cases.html#manipulation"><span class="card-index">05</span><h3>把持・操作</h3><p>自由度、精度、ハンド、力制御、学習方式を比較。</p></a><a class="link-card compact-card" href="use-cases.html#lab"><span class="card-index">06</span><h3>実験室自動化</h3><p>装置連携、再現性、記録、安全、異常時停止まで設計。</p></a></div></div></section>
-
-  <section class="section muted"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">ROBOT COMPARISON</p><h2>AIロボットの代表製品</h2><p class="section-intro">製品詳細から、関連用途、メーカー、SDK・ROS資料、比較表、相談へつながります。</p></div><a href="products.html"><strong>研究用ロボットを比較する →</strong></a></div><div class="grid three home-product-grid" data-product-list data-source="data/products.json" data-limit="3"></div></div></section>
-
-  <section class="section section-tight"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">SUPPORT MENU</p><h2>選定から運用までの導入支援</h2></div></div><div class="grid three"><a class="link-card service-card" href="support/university-procurement.html"><span class="service-label">大学・研究機関</span><h3>大学研究用ロボットの購買支援</h3><p>研究要件整理、二社見積、型番・納期・検収、納品条件まで。</p></a><a class="link-card service-card" href="support.html#poc"><span class="service-label">企業・研究機関</span><h3>ロボットPoC設計支援</h3><p>KPI、期間、役割分担、安全条件、評価方法、成果物を設計。</p></a><a class="link-card service-card" href="use-cases/vla-data-collection.html"><span class="service-label">開発チーム</span><h3>VLA・模倣学習データ収集</h3><p>テレオペ、センサー、データ形式、記録・再生、学習環境を構成。</p></a></div></div></section>
-
-  <section class="section dark"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">CASE & EVIDENCE</p><h2>AIロボット導入支援の実績</h2></div></div><div class="case-feature"><div><span class="status status-active">納品・初期確認完了</span><p class="case-kicker">大学購買・人型ロボット比較</p><h3>大学研究向けロボット選定・見積条件整理</h3></div><div><p>候補構成、見積・購買条件を整理し、納品・初期確認まで支援。大学側の正式検収完了については確認中です。</p><a class="text-link" href="cases/keio-selection.html">大学ロボット導入事例を見る →</a></div></div></div></section>
-
-  <section class="section section-tight"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">TECHNICAL RESOURCES</p><h2>SDK・ROS・VLAの技術資料</h2></div></div><div class="resource-list"><a href="resources.html?type=sdk#resource-search">ロボットSDK</a><a href="resources.html?type=ros#resource-search">ROS / ROS2</a><a href="resources.html?keyword=GitHub#resource-search">公式GitHub</a><a href="resources.html?type=dataset#resource-search">データセット</a><a href="resources.html?type=simulation#resource-search">シミュレーション</a><a href="checklist.html">導入前チェックリスト</a></div></div></section>
-
-  <section class="section"><div class="wrap"><div class="section-heading"><div><p class="eyebrow">FAQ</p><h2>よくある質問</h2></div><a href="faq.html"><strong>よくある質問をすべて見る →</strong></a></div><div class="grid three"><article class="link-card"><h3>製品が決まっていなくても相談できますか。</h3><p>可能です。用途、対象物、必要な制御、予算、希望時期から比較軸を整理します。</p></article><article class="link-card"><h3>大学の二社見積や購買条件に対応できますか。</h3><p>宛名、型番、数量、納期、税込総額、設置・検収条件などを案件ごとに確認します。</p></article><article class="link-card"><h3>SDKやROSが公開されていれば研究に使えますか。</h3><p>公開資料の存在だけでは判断できません。対象型番、制御権限、OS、依存環境を確認します。</p></article></div></div></section>
-
-  <section class="section"><div class="wrap contact-panel"><p class="eyebrow">CONTACT</p><h2>AIロボットの製品が未定でも相談できます</h2><p>研究テーマ、現場用途、対象物、予算、希望時期を確認し、比較対象と次の確認事項を整理します。</p><div class="actions centered-actions"><a class="button primary" href="contact.html?service=use-case-review">AIロボット導入を相談する</a><a class="button secondary" href="checklist.html">導入前チェックを始める</a></div></div></section>
+<main class="r3" id="top">
+<section class="hero"><div class="hero-grid-v2">
+<div class="hero-copy"><p class="r-tag">法人・大学向け ロボット導入支援</p>
+<h1>AIロボットの選定から、<br>見積り・納品まで。</h1>
+<p class="lead">研究や現場で試したい作業をお聞かせください。<br>候補機種と必要な構成、費用の内訳をご案内します。</p>
+<div class="actions"><a class="button primary" href="contact.html">見積り・相談</a><a class="button secondary" href="#purposes">用途から探す</a></div>
+<div class="r-assist">機種未定でもご相談いただけます。<a href="#answer">回答例 ↓</a><a href="#movies">実機動画を見る ↓</a></div></div>
+<figure class="r-key"><img src="assets/img/products/unitree/unitree-g1-d/工場・産業_G1-D.jpg" alt="サーバーラックの前で作業する Unitree G1-D の利用イメージ" fetchpriority="high"><figcaption>Unitree G1-D　／　メーカーの利用イメージ</figcaption></figure></div></section>
+<section class="r-inside r-quick" aria-label="型番と目的から探す">
+<div class="r-finder"><form id="r-search" role="search" action="products.html"><label for="r-model">型番検索</label><div><input id="r-model" name="model" type="search" list="r-choices" placeholder="例）G1-D、Go2" autocomplete="off"><button aria-label="検索する">→</button></div><datalist id="r-choices"><option>G1-D</option><option>Go2</option><option>G2</option><option>X2 EDU</option></datalist></form>
+<a href="products/unitree-g1-d.html">G1-D →</a><a href="products/unitree-go2.html">Go2 →</a><a href="products/agibot-g2.html">G2 →</a><span><a href="products.html">製品一覧 ↓</a><a class="r-phone" href="#movies">実機動画 ↓</a><a href="#cost">価格・導入費用 ↓</a></span></div>
+<div id="r-results" hidden aria-live="polite"></div>
+<a class="r-news" href="cases/keio-selection.html"><b>納品事例</b><time datetime="2026-09">2026.09</time><strong>大学の研究室に Unitree G1-D を納品。機器の初期確認まで対応しました。</strong><span>事例を見る →</span></a>
+</section>
+<section class="r-inside r-block r-answer" id="answer"><div><h2>ご相談への回答例</h2><a class="r-link" href="contact.html?product=Unitree+Go2&amp;use_case=工場内の巡回と計器の読み取り">この作業を相談する →</a></div>
+<div><h3>Go2 で巡回しながら、計器の数字も読めますか？</h3><p>まず、巡回ルートの段差と、計器までの距離を確認します。<br>走行と読み取りの条件を分け、カメラや照明の追加が必要かを整理します。</p></div></section>
+<section class="r-inside r-block" id="purposes"><div class="r-heading"><h2>用途から探す</h2><a href="use-cases.html">用途一覧を見る →</a></div>
+<div class="r-tasks"><a href="use-cases/research-education.html"><img src="assets/robot-education.webp" alt="ロボットを活用した学習風景" loading="lazy"><h3>大学研究・教育</h3><p>授業や研究に必要な環境を確認する</p></a>
+<a href="use-cases/vla-data-collection.html"><img src="assets/img/products/unitree/g1/g1-dexterous-hand.jpg" alt="ロボットハンドの参考画像" loading="lazy"><h3>データ収集・VLA</h3><p>手の動きや映像をどう記録するか</p></a>
+<a href="use-cases/inspection-patrol.html"><img src="assets/img/top/terrain.jpg" alt="石の多い路面を歩行する Go2" loading="lazy"><h3>巡回・点検</h3><p>走行ルートと点検対象を整理する</p></a></div>
+<div class="r-more"><a href="use-cases.html#other-tasks">搬送・物流</a><a href="use-cases.html#other-tasks">把持・操作</a><a href="use-cases.html#other-tasks">実験室自動化</a><a href="use-cases.html#other-tasks">展示・ダンス・接客</a></div>
+<p class="r-fine">画像はメーカーの製品・利用イメージです。対応範囲は機種や環境により異なります。</p></section>
+<section class="r-inside r-block" id="movies"><div class="r-heading"><h2>実機動画で、動きを確かめる</h2><a href="products/unitree-go2.html#media">Go2 の動画をすべて見る →</a></div>
+<div class="r-media"><div><button type="button" class="r-play" data-clip="terrain" aria-label="不整地歩行の動画を再生"><img src="assets/img/top/terrain.jpg" alt="河原を歩く Unitree Go2" loading="lazy"><span>0:05</span></button><h3>Unitree Go2　不整地歩行</h3><p>河原の凹凸に合わせた脚の運びと、機体の姿勢をご覧ください。</p><p class="r-fine">映像提供　Unitree　｜　メーカーのデモ映像です。</p></div>
+<div><div class="r-clip"><button class="r-play" data-clip="agility" aria-label="走行と旋回の動画を再生"><img src="assets/img/top/agility.jpg" loading="lazy" alt=""><span>0:10</span></button><div><h3>走行と旋回</h3><p>進行方向を変える動き</p></div></div>
+<div class="r-clip"><button class="r-play" data-clip="lidar" aria-label="LiDAR の動画を再生"><img src="assets/img/top/lidar.jpg" alt="" loading="lazy"><span>0:09</span></button><div><h3>LiDAR による環境認識</h3><p>周囲の形状を点群で捉える様子</p></div></div>
+<div class="r-check"><h3>点検に使うには、何を確かめる？</h3><p>走行ルートの段差と傾斜、計器までの距離や照明を個別に確認します。読み取り精度は現場での検証が必要です。</p><a class="r-link" href="contact.html?product=Unitree+Go2&amp;use_case=巡回・点検">巡回・点検の条件を相談する →</a></div></div></div>
+<dialog class="r-screen"><form method="dialog"><button aria-label="動画を閉じる">閉じる ×</button></form><video controls playsinline preload="none"></video><p></p></dialog></section>
+<section class="r-inside r-block" id="models"><div class="r-heading"><h2>機種から探す</h2><a href="products.html">製品・メーカー一覧 →</a></div>
+<div class="home-product-grid" data-product-list data-source="data/products.json" data-featured-products="unitree-g1-d unitree-go2-edu agibot-g2 agibot-x2-edu" data-limit="4"></div>
+<div class="r-categories" aria-label="種類別の製品一覧"><a href="products.html?filter=humanoid#lineup">人型を見る →</a><a href="products.html?filter=quadruped#lineup">四足を見る →</a><a href="products.html?filter=arm#lineup">アームを見る →</a></div>
+<div class="r-guide"><div><h3>双腕ロボットを研究に使う方へ</h3><p>操作方法や、記録したいデータの違いを確認できます。</p></div><a class="r-pill" href="products.html?compare=unitree-g1-d,agibot-g2#research-pair">G1-D と G2 を比較する</a>
+<button type="button" id="r-assistant"><img src="assets/img/hikari-header-bust.webp" alt="" width="64" height="67"><span>HIKARI に選び方を聞く →<small>研究用ロボットの選定を AI がサポート</small></span></button></div></section>
+<section class="r-inside r-block" id="cost"><div class="r-heading"><h2>導入費用と見積りの内訳</h2><a href="support/robot-introduction-cost.html">費用の考え方を見る →</a></div>
+<div class="r-tabs" role="group" aria-label="費用を確認する機種"><button aria-pressed="true" aria-controls="cost-go2">Unitree Go2</button><button aria-pressed="false" aria-controls="cost-g1d">Unitree G1-D</button></div>
+<div class="r-price" id="cost-go2"><div><b>日本国内での導入価格</b><h3>個別見積り</h3><p>使う場所と、試したい作業をお知らせください。モデルが未定でも、必要な構成を整理します。</p><a class="r-link" href="contact.html?product=Unitree+Go2&amp;request_type=quote&amp;message=%E4%BA%88%E5%82%99%E9%9B%BB%E6%B1%A0%E3%81%AE%E6%9C%89%E7%84%A1%E3%81%A7%E8%B2%BB%E7%94%A8%E3%82%92%E6%AF%94%E8%BC%83%E3%81%97%E3%81%9F%E3%81%84">予備電池の有無で費用を比較したい →</a></div>
+ <div><h3>国内納品までの見積項目</h3><dl><dt>本体・同梱品</dt><dd>モデルと台数、標準付属品の範囲</dd><dt>追加機器</dt><dd>予備電池やセンサーの数量・適合</dd><dt>初年度の導入費</dt><dd>国内配送、設置、初期設定の要否</dd><dt>継続費用</dt><dd>保守、消耗品の交換、更新費用の有無</dd></dl><p>必要な項目を確認し、見積範囲と納期をご案内します。</p></div>
+ <a class="r-pill solid" href="contact.html?product=Unitree+Go2&amp;request_type=quote">Go2 の見積り・納期を相談</a>
+ <div class="r-links"><a href="support/university-procurement.html">大学購買・見積書類について →</a><a href="checklist.html">導入前チェックリスト →</a></div></div><div class="r-price" id="cost-g1d" hidden><div><b>日本国内での導入価格</b><h3>個別見積り</h3><p>扱う対象物と動作、取得したいデータから、必要な構成を確認します。</p><a class="r-link" href="contact.html?product=Unitree+G1-D&amp;request_type=quote&amp;message=%E3%83%8F%E3%83%B3%E3%83%89%E3%81%AE%E6%A7%8B%E6%88%90%E3%81%AB%E3%82%88%E3%82%8B%E8%B2%BB%E7%94%A8%E5%B7%AE%E3%82%92%E7%9F%A5%E3%82%8A%E3%81%9F%E3%81%84">ハンドの構成による費用差を知りたい →</a></div>
+ <div><h3>国内納品までの見積項目</h3><dl><dt>ハンド・操作</dt><dd>把持対象と動作、左右の構成</dd><dt>開発・記録</dt><dd>計算機、センサー、制御の範囲</dd><dt>初期導入</dt><dd>国内配送・設置・初期確認</dd><dt>継続費用</dt><dd>保守範囲・交換部品・更新費用</dd></dl><p>必要な項目を確認し、見積範囲と納期をご案内します。</p></div>
+ <a class="r-pill solid" href="contact.html?product=Unitree+G1-D&amp;request_type=quote">G1-D の見積り・納期を相談</a>
+ <div class="r-links"><a href="support/university-procurement.html">大学購買・見積書類について →</a><a href="checklist.html">導入前チェックリスト →</a></div></div>
+</section>
+<section class="r-inside r-block" id="record"><div class="r-heading"><h2>大学研究室への納品事例</h2><a href="cases.html">導入事例・実証一覧 →</a></div>
+<div class="case-feature r-example"><div><h3>Unitree G1-D Flagship</h3><p>研究に必要なハンド構成を比較し、<br>見積書の整備・数量・納期・税込総額を整理しました。</p><div class="r-links"><a class="text-link" href="cases/keio-selection.html">納品記録を見る →</a><a href="contact.html?product=Unitree+G1-D&amp;case=keio-selection&amp;service=university-procurement">同じ購買条件で相談する →</a></div></div>
+<div><dl><dt>選定</dt><dd>ハンド・予備電池・付属品を整理</dd><dt>購買</dt><dd>見積書の記載事項と契約条件を確認</dd><dt>2026年9月</dt><dd class="r-status">納品・初期確認完了</dd></dl><p class="r-fine">当社記録に基づく内容です。大学側の正式検収は未確認です。</p></div></div></section>
+<section class="r-inside r-block"><div class="r-heading"><h2>ご相談から納品まで</h2><a href="support.html">導入支援の内容を見る →</a></div><ol class="r-steps"><li><span>01</span><h3>ご相談</h3><p>試したい作業と利用環境を伺います。</p></li><li><span>02</span><h3>選定・構成の比較</h3><p>標準構成と追加機器を整理します。</p></li><li><span>03</span><h3>実機検証・お見積り</h3><p>必要に応じて検証し、条件を確認します。</p></li><li><span>04</span><h3>納品・初期確認</h3><p>同梱品や接続を確認します。</p></li></ol></section>
+<section class="r-inside r-block r-faq"><div><h2>技術・資料</h2><a href="guides/unitree-sdk.html">SDK・ROS 2 の対応を確認する</a><a href="resources.html?type=github#resource-search">公式GitHub</a><a href="glossary.html">ロボット用語集</a><a href="use-cases/vla-data-collection.html">データ収集・活用ガイド</a><a class="r-link" href="resources.html">技術資料をすべて見る →</a></div>
+<div><h2>よくあるご質問</h2><details open><summary>機種や予算が未定でも相談できますか？</summary><p>はい。試したい作業と、使う場所をお知らせください。</p></details><details><summary>大学指定の見積書について相談できますか？</summary><p>はい。指定書式の有無と提出期限をお知らせください。<a href="support/university-procurement.html">大学購買のご案内 →</a></p></details><details><summary>購入後の修理や部品の相談はどこから？</summary><p><a href="support.html#after-purchase">購入後の窓口</a>から、製品名と症状をお知らせください。</p></details><a class="r-link" href="faq.html">よくあるご質問をすべて見る →</a></div></section>
+<section class="r-inside r-block r-end"><div><h2>どんな作業を、どこで試したいですか？</h2><p>機種や予算は未定でも構いません。<br>候補機種と構成、見積りに必要な条件を担当者が整理します。</p></div>
+<div><a class="r-pill solid" href="contact.html">見積り・相談</a><p>ご相談内容を確認してから送信できます。</p></div></section>
 </main>
-<!-- 共通フッター：このファイルを唯一の管理元とする -->
-<!-- 共通フッター：TOP・下層ページの唯一の管理元 -->
+<!-- Shared Robotics Footer V3.3 | sole HTML owner: mother corporate layout,
+     Robotics product navigation; no inherited unverified address/ISMS claims. -->
 <footer class="footer" data-shared-layout="footer">
-  <div class="wrap footer-grid">
-    <div>
-      <a class="aa8-footer-brand" href="/" aria-label="AirAdmin8 Robotics ホーム">
-        <img class="aa8-main-logo" src="/assets/img/airadmin8-robotics-logo-pc.svg" alt="AirAdmin8 Robotics" width="180" height="42">
-      </a>
-      <p>研究・教育・PoC向けAIロボット導入支援。</p>
+  <div class="footer-shell">
+    <div class="footer-grid">
+      <div class="footer-brand-block">
+        <a class="aa8-footer-brand" href="/index.html" aria-label="AirAdmin8 Robotics ホームへ戻る">
+          <img class="aa8-main-logo" src="/assets/img/airadmin8-robotics-logo-footer.svg?v=20260805-3" alt="AirAdmin8 Robotics" width="240" height="50">
+        </a>
+        <p class="footer-company-name">株式会社AirAdmin8</p>
+        <p class="footer-company-intro">研究・教育・PoC向けAIロボットの選定、導入、開発環境構築を支援します。</p>
+      </div>
+      <nav class="footer-links" aria-label="フッターナビゲーション">
+        <div class="footer-links__column">
+          <p class="footer-links__title">製品・サービス</p>
+          <ul class="footer-links__list">
+            <li><a href="/products.html">製品を探す</a></li>
+            <li><a href="/use-cases.html">用途から探す</a></li>
+          </ul>
+        </div>
+        <div class="footer-links__column">
+          <p class="footer-links__title">導入・事例</p>
+          <ul class="footer-links__list">
+            <li><a href="/support.html">ソリューション</a></li>
+            <li><a href="/cases.html">導入事例</a></li>
+          </ul>
+        </div>
+        <div class="footer-links__column">
+          <p class="footer-links__title">研究・サポート</p>
+          <ul class="footer-links__list">
+            <li><a href="/resources.html">資料・SDK</a></li>
+            <li><a href="/glossary.html">用語集</a></li>
+          </ul>
+        </div>
+        <div class="footer-links__column">
+          <p class="footer-links__title">会社情報</p>
+          <ul class="footer-links__list">
+            <li><a href="/about.html">会社情報</a></li>
+            <li><a href="/contact.html">導入を相談する</a></li>
+          </ul>
+        </div>
+      </nav>
     </div>
-    <nav class="footer-links" aria-label="フッターナビゲーション">
-      <a href="/products.html">製品</a>
-      <a href="/use-cases.html">用途</a>
-      <a href="/support.html">導入支援</a>
-      <a href="/cases.html">導入事例</a>
-      <a href="/resources.html">資料・SDK</a>
-      <a href="/contact.html">相談</a>
-    </nav>
+    <div class="footer-bottom">
+      <nav class="footer-utility-links" aria-label="フッター補助ナビゲーション">
+        <a href="/index.html">ホーム</a>
+        <a href="/products.html">製品</a>
+        <a href="/use-cases.html">用途</a>
+        <a href="/resources.html">資料・SDK</a>
+        <a href="/glossary.html">用語集</a>
+        <a href="/about.html">会社情報</a>
+        <a href="/contact.html">相談</a>
+      </nav>
+      <small>© AirAdmin8 Inc. All rights reserved.</small>
+    </div>
   </div>
 </footer>
-<script src="assets/js/site.js?v=20260716-11" defer></script>
-<script src="assets/js/product-cards-v2.js?v=20260716-1" defer></script>
+
+<script data-aa8-menu-runtime="true">
+(() => {
+  if (window.__AA8_SHARED_MENU_READY__) return;
+  window.__AA8_SHARED_MENU_READY__ = true;
+
+  const closeMenu = () => {
+    const header = document.querySelector('.site-header');
+    const button = header?.querySelector('.menu');
+    const navigation = header?.querySelector('.nav');
+    navigation?.classList.remove('open');
+    button?.setAttribute('aria-expanded', 'false');
+  };
+
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    const button = target.closest('.site-header .menu');
+    if (button instanceof HTMLButtonElement) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      const navigation = button.closest('.site-header')?.querySelector('.nav');
+      if (!(navigation instanceof HTMLElement)) return;
+      const isOpen = navigation.classList.toggle('open');
+      button.setAttribute('aria-expanded', String(isOpen));
+      return;
+    }
+
+    if (target.closest('.site-header .nav a')) {
+      closeMenu();
+    }
+  }, true);
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    const header = document.querySelector('.site-header');
+    const navigation = header?.querySelector('.nav');
+    const button = header?.querySelector('.menu');
+    const wasOpen = navigation?.classList.contains('open') === true;
+    const focusInNav = navigation?.contains(document.activeElement) === true;
+    closeMenu();
+    if (wasOpen && focusInNav && button instanceof HTMLButtonElement) button.focus();
+  });
+})();
+</script>
+
+<script src="assets/js/site.js?v=20261128-2" defer></script>
+<script src="assets/js/product-cards-v2.js?v=20261128-2" defer></script>
 <div id="hk" hidden inert><button id="hk-launch" aria-label="AIに質問する — Hikariを開く" aria-controls="hk-panel" aria-expanded="false"><span class="hk-launch-icon"><img class="hk-avatar" src="/assets/img/hikari-header-bust.webp" width="38" height="38" alt=""></span><span>AIに質問する</span></button><section id="hk-panel" role="dialog" aria-labelledby="hk-label" hidden><div class="hk-head"><img class="hk-avatar hk-header-avatar" src="/assets/img/hikari-header-bust.webp" width="36" height="36" alt=""><div><strong id="hk-label">HIKARI</strong><small>AIアシスタント</small></div><button id="hk-close" aria-label="閉じる">×</button></div><div class="hk-main"><div id="hk-normal"><div class="hk-card hk-welcome"><div><strong>ロボット選びを、お手伝いします。</strong><p>用途や導入の流れを気軽に聞いてください。</p></div><img id="hk-bust" src="/assets/img/hikari-standard-bust.webp" width="144" height="128" alt="Hikariの上半身"></div><div class="hk-grid"><button type="button" class="hk-option" data-hk-suggestion>研究用の機種を探す<span aria-hidden="true">›</span></button><button type="button" class="hk-option" data-hk-suggestion>PoCの進め方を知る<span aria-hidden="true">›</span></button></div><div id="hk-log" role="log" aria-live="polite"></div></div><div id="hk-error" hidden><div class="hk-card"><span class="hk-alert">!</span><p>現在、AIによるご案内を<br>一時的にご利用いただけません。</p><small>※ ご相談内容は自動送信されません</small></div><strong class="hk-prompt">通信できませんでした</strong><p>しばらくしてからお試しください。<br>お急ぎの場合は、担当者へご相談ください。</p><a class="hk-contact" href="https://robotics.air-admin8.co.jp/contact.html">お問い合わせへ移動</a></div></div><div class="hk-bottom"><form id="hk-form" method="post" data-hikari-api="https://hikari-api-rc2.restless-sea-1788.workers.dev/api/hikari"><input id="hk-question" aria-label="質問を入力" placeholder="質問を入力" maxlength="320" autocomplete="off" required><button aria-label="質問を送信">送信</button></form><button type="button" id="hk-clear-chat">新しい会話</button><a class="hk-biz-contact" href="https://robotics.air-admin8.co.jp/contact.html">導入相談</a><small>個人情報・機密情報の入力はお控えください<br>AIの回答は参考情報です。仕様は担当者が確認します。</small></div></section></div>
 <script src="/assets/js/hikari-top.js?v=20261209-uicopy1" defer></script>
 </body>

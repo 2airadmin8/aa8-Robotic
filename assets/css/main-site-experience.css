@@ -22,17 +22,17 @@ body {
 h1, h2, h3, h4, h5, h6 { color: var(--aa8-ink); }
 a { text-underline-offset: .18em; }
 
-main > section:nth-of-type(even):not(.dark):not(.cta):not(.cta-band),
+main:where(:not(:has(.hero-grid-v2))) > section:nth-of-type(even):not(.dark):not(.cta):not(.cta-band),
 .section.alt,
 .section.soft,
 .section-light,
 .bg-soft { background: var(--aa8-pale); }
 
-main > section:nth-of-type(odd):not(.dark):not(.cta):not(.cta-band) {
+main:where(:not(:has(.hero-grid-v2))) > section:nth-of-type(odd):not(.dark):not(.cta):not(.cta-band) {
   background-color: var(--aa8-white);
 }
 
-.hero,
+.hero:where(:not(:has(.hero-grid-v2))),
 .page-hero,
 .hub-hero,
 .product-hero,
@@ -76,6 +76,18 @@ a.button.secondary {
   border-color: var(--aa8-ink);
   background: #fff;
 }
+
+/* MASTER 217:73. Preserve each layout and use the existing deep blue. */
+body.aa8-corporate-v1 main :is(.button.primary,.g1-button.primary,.filter-button.is-active),
+body.aa8-corporate-v1 main.g1-page .g1-related-actions .g1-text-link:first-child {
+  color: #fff;
+  background: var(--aa8-blue-dark);
+}
+body.aa8-corporate-v1 main :is(.button.primary,.g1-button.primary):hover,
+body.aa8-corporate-v1 main.g1-page .g1-related-actions .g1-text-link:first-child:hover {
+  background: #003f72;
+}
+body.aa8-corporate-v1 main .filter-button { min-height: 44px; }
 
 .aa8-back-to-top {
   position: fixed;
@@ -171,7 +183,6 @@ body:has(.product-page-hero) main > section:nth-of-type(6) { padding-top: 42px; 
    Do not change global Header/Footer ownership or the approved product pages. */
 
 /* PC hero: compact Japanese titles without clipping or oversized line breaks. */
-body:has(main .hero-grid-v2) main > .hero .hero-copy h1,
 body:has(main .case-proof-card) main > .hub-hero h1,
 body:has(main .service-module-grid) main > .hub-hero h1,
 body:has(main .resource-hero) main > .resource-hero h1,
@@ -185,7 +196,6 @@ body:has(main .contact-hero) main > .contact-hero h1 {
 }
 
 /* Selected page section headings. Product pages / other hubs are unaffected. */
-body:has(main .hero-grid-v2) main > section.section .section-heading h2,
 body:has(main .case-proof-card) main > section.section .section-heading h2,
 body:has(main .resource-hero) main > section.section .section-heading h2,
 body:has(main .service-module-grid) main > section.section .section-heading h2 {
@@ -197,12 +207,16 @@ body:has(main .service-module-grid) main > section.section .section-heading h2 {
 }
 
 /* All annotated navy bands: white text, readable compact scale. */
-body:has(main .hero-grid-v2) main > section.dark .section-heading h2,
-body:has(main .hero-grid-v2) main > section.dark .case-feature h3,
-body:has(main .case-proof-card) main > section.dark .contact-panel-dark h2,
-body:has(main .resource-hero) main > section.dark .resource-cta-grid h2,
-body:has(main .service-module-grid) main > section.dark .contact-panel-dark h2 {
-  color:#fff!important;
+body main > section.dark:is(.compact-dark-cta, .compact-manufacturer-cta, .compact-resource-cta) :is(h2, p) {
+  color: var(--aa8-white, #fff) !important;
+}
+body.aa8-corporate-v1 main > section.dark a.button:is(.light-button, .manufacturer-light-button, .resource-light-button) {
+  background: var(--aa8-white, #fff) !important;
+  color: var(--aa8-blue-dark, #0069b5) !important;
+}
+body.aa8-corporate-v1 main > section.dark a.button:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: .2em;
 }
 body:has(main .case-proof-card) main > section.dark .contact-panel-dark h2,
 body:has(main .resource-hero) main > section.dark .resource-cta-grid h2,
@@ -212,26 +226,16 @@ body:has(main .service-module-grid) main > section.dark .contact-panel-dark h2 {
   max-width:790px;
   overflow-wrap:anywhere;
 }
-body:has(main .hero-grid-v2) main > section.dark .case-feature h3 {
-  font-size:clamp(22px,2.0vw,29px)!important;
-  line-height:1.32!important;
-}
 
 /* Reduce section-level dead space without affecting content cards or approved FAQs. */
-body:has(main .hero-grid-v2) main > section.section,
 body:has(main .case-proof-card) main > section.section,
 body:has(main .service-module-grid) main > section.section {
   padding-top:48px!important;
   padding-bottom:48px!important;
 }
-body:has(main .hero-grid-v2) main > section.section.section-tight,
 body:has(main .case-proof-card) main > section.section.section-tight {
   padding-top:44px!important;
   padding-bottom:44px!important;
-}
-body:has(main .hero-grid-v2) main > section.hero {
-  padding-top:42px!important;
-  padding-bottom:38px!important;
 }
 body:has(main .case-proof-card) main > .hub-hero,
 body:has(main .service-module-grid) main > .hub-hero,
@@ -285,7 +289,6 @@ body:has(main .case-proof-card) .comparison-axis-grid p {
   }
 }
 @media(max-width:640px){
-  body:has(main .hero-grid-v2) main > .hero .hero-copy h1,
   body:has(main .case-proof-card) main > .hub-hero h1,
   body:has(main .service-module-grid) main > .hub-hero h1,
   body:has(main .resource-hero) main > .resource-hero h1,
@@ -293,7 +296,6 @@ body:has(main .case-proof-card) .comparison-axis-grid p {
     font-size:clamp(29px,7.8vw,33px)!important;
     line-height:1.3!important;
   }
-  body:has(main .hero-grid-v2) main > section.section .section-heading h2,
   body:has(main .case-proof-card) main > section.section .section-heading h2,
   body:has(main .resource-hero) main > section.section .section-heading h2,
   body:has(main .service-module-grid) main > section.section .section-heading h2 {
@@ -305,21 +307,15 @@ body:has(main .case-proof-card) .comparison-axis-grid p {
   body:has(main .service-module-grid) main > section.dark .contact-panel-dark h2 {
     font-size:clamp(24px,6.5vw,27px)!important;
   }
-  body:has(main .hero-grid-v2) main > section.dark .case-feature h3 {
-    font-size:clamp(20px,5.8vw,24px)!important;
-  }
-  body:has(main .hero-grid-v2) main > section.section,
   body:has(main .case-proof-card) main > section.section,
   body:has(main .service-module-grid) main > section.section {
     padding-top:36px!important;
     padding-bottom:36px!important;
   }
-  body:has(main .hero-grid-v2) main > section.section.section-tight,
   body:has(main .case-proof-card) main > section.section.section-tight {
     padding-top:34px!important;
     padding-bottom:34px!important;
   }
-  body:has(main .hero-grid-v2) main > section.hero {padding-block:32px!important}
   body:has(main .case-proof-card) main > .hub-hero,
   body:has(main .service-module-grid) main > .hub-hero,
   body:has(main .resource-hero) main > .resource-hero {
@@ -340,26 +336,9 @@ body:has(main .case-proof-card) .comparison-axis-grid p {
   }
 }
 
-body:has(main .hero-grid-v2) main > section.section .contact-panel h2 {
-  font-size:clamp(29px,2.6vw,38px)!important;
-  line-height:1.3!important;
-  letter-spacing:-.02em!important;
-  overflow-wrap:anywhere;
-}
-@media(max-width:640px){
-  body:has(main .hero-grid-v2) main > section.section .contact-panel h2 {
-    font-size:clamp(24px,6.5vw,27px)!important;
-  }
-}
 
-@media(min-width:981px){
-  /* V15: slightly reduce the homepage's combined robot illustration on PC;
-     do not alter approved category links or the mobile image. */
-  body:has(main .hero-grid-v2) main > .hero .category-lineup {
-    width:min(100%,580px);
-    justify-self:end;
-  }
-}
+
+
 
 /* Resources: the final white guidance section and navy CTA were padded taller
    than the preceding sections; keep the conclusion tight and readable. */
@@ -379,3 +358,25 @@ body:has(main .resource-hero) main > section.compact-resource-cta {
     padding-bottom:36px!important;
   }
 }
+
+.aa8-brief{width:min(880px,90%);margin:0 auto;padding:48px 0 80px;color:#15191d}
+.aa8-brief h1{font-size:clamp(28px,4vw,44px);line-height:1.42;margin:8px 0 18px}.aa8-brief p{line-height:2;color:#3b4145}.aa8-brief .eyebrow{margin-top:40px;color:var(--aa8-blue-dark)}
+.aa8-brief section{border-top:1px solid #d6d9dc;margin-top:32px;padding:32px 0 0}.aa8-brief h2{font-size:clamp(20px,3vw,25px);margin:0 0 12px}.aa8-brief h2 span{font-size:15px;color:var(--aa8-blue-dark);margin-right:18px}
+.aa8-brief aside{display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap;margin-top:40px}.aa8-brief a:not(.button){color:var(--aa8-blue-dark);font-weight:700}.aa8-brief a.button.primary{background:var(--aa8-blue-dark);color:white;min-height:54px}
+
+/* Manufacturer catalogue and purchase-support links. */
+.aa14{width:min(1120px,92%);margin:36px auto;padding:24px 0;background:white;color:#202932;border-top:1px solid #d8dee3;scroll-margin-top:108px}
+.aa14 h2{font-size:clamp(21px,3vw,30px);line-height:1.45;margin:0 0 18px;color:#202932}
+.aa14 h3{font-size:18px;margin:20px 0 8px}
+.aa14 p,.aa14 small{color:#45525c;line-height:1.7}
+.aa14 a,.aa14 summary{display:inline-flex;align-items:center;min-height:46px;padding:8px 18px 8px 0;color:#183851;font-weight:700;text-decoration:underline;cursor:pointer;gap:8px}
+.aa14 a:hover,.aa14 summary:hover{color:#9a3900}
+.aa14 summary:before{content:"＋";color:#ae4608}
+.aa14 details[open] summary:before{content:"−"}
+.aa14 details{border-bottom:1px solid #dde1e4}
+.aa14-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:16px 0}
+.aa14-grid a{display:grid;grid-template-rows:118px auto 1fr;gap:5px;text-decoration:none;border:1px solid #d5dadf;padding:14px;overflow-wrap:anywhere}
+.aa14-grid a:hover,.aa14-grid a:focus-visible{border-color:#d95b16}
+.aa14-grid a img{display:block;width:100%;height:112px;object-fit:contain}
+.aa14-grid b{font-size:18px;line-height:1.45}
+@media(max-width:760px){.aa14-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.aa14-grid a{padding:9px}.aa14-grid b{font-size:15px}.aa14{margin:20px auto;padding:18px 0}}

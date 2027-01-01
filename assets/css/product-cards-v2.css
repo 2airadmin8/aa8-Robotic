@@ -154,7 +154,7 @@
     border-radius: 18px;
   }
 
-  .research-product-card .product-visual {
+  :not(.home-product-grid) > .research-product-card .product-visual {
     min-height: 100%;
     aspect-ratio: auto;
     border-right: 1px solid #dce8ed;
@@ -380,6 +380,8 @@ body:has(.product-page-hero) .research-product-card:is(#unitree-g1-d,#unitree-g1
   margin: 0 !important;
   overflow: visible;
   -webkit-line-clamp: unset;
+  /* MARK-14: long model names and SDK identifiers must wrap in narrow cards. */
+  overflow-wrap: anywhere;
   line-height: 1.6;
 }
 .home-product-grid .product-card-actions {
@@ -440,3 +442,43 @@ body:has(.product-page-hero) .research-product-card:is(#unitree-g1-d,#unitree-g1
     white-space: nowrap;
   }
 }
+
+/* Approved TOP presentation. The catalog has independent grid rules. */
+.r3 .home-product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px}
+.r3 .home-product-grid .research-product-card{display:flex;flex-direction:column;gap:0;background:#fff;padding:0;border:none;border-radius:0;box-shadow:none;overflow:visible}
+.r3 .home-product-grid .research-product-card .product-visual{display:block;position:relative;width:100%;height:auto;min-height:0;aspect-ratio:1.34;background:#fff;overflow:hidden;border:0;padding:0;border-radius:0}
+.r3 .home-product-grid .research-product-card .product-visual img{width:100%;opacity:1;height:100%;max-height:none;object-fit:contain;padding:16px 0 10px}
+.r3 .home-product-grid #unitree-g1-d .product-visual img{object-fit:cover;padding:0}
+.r3 .home-product-grid .research-product-card :is(.home-product-maker,.product-priority-ribbon){position:absolute;display:block;inset:auto auto 0 0;color:#464e52;font-weight:600;white-space:nowrap;line-height:20px;font-size:12px;background:#fff;padding:0 6px;max-width:none;box-shadow:none;border-radius:0;border:0}
+.r3 .home-product-grid .research-product-card .product-priority-ribbon{inset:8px auto auto 8px;background:#fff;color:#40494c}
+.r3 .home-product-grid .research-product-card .product-body{padding:12px 0 0;display:flex;flex-direction:column;align-items:flex-start;gap:6px;flex:1}
+.r3 .home-product-grid .product-body h3{font-size:clamp(23px,2.12vw,32px);margin:0;line-height:1.36;white-space:nowrap}
+.r3 .home-product-grid .product-body p{font-size:15px;min-height:0;margin:0;line-height:1.6}
+.r3 .home-product-grid .product-body a.product-link{margin:auto 0 0;min-height:44px;padding:0;color:#0069b5;display:inline-flex;align-items:center;line-height:1.5;background:white;border:0;font-size:15px}
+@media(max-width:850px){.r3 .home-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 16px}.r3 .home-product-grid .product-body p{font-size:13px}.r3 .home-product-grid .product-body a.product-link{font-size:13px}}
+.r3 .home-product-grid .r-estimate{display:block;color:#343b42;font-size:14px;line-height:1.55;font-weight:700}
+
+.r3 .home-product-grid .product-body h3 a{color:inherit;text-decoration:none;font:inherit}
+.r3 .home-product-grid .product-body .product-summary{overflow-wrap:anywhere;word-break:normal;max-width:100%;width:100%;display:block;overflow:visible;-webkit-line-clamp:unset}
+
+/* S002 | product choices stay explicit, including the fourth candidate. */
+.catalog-no-results:not([hidden]) { margin: 1rem 0; padding: 1rem; background: #fff; border-left: 3px solid #da5916; }
+.catalog-no-results .filter-button { min-height: 44px; margin: .5rem 1rem .5rem 0; }
+.catalog-replace { width: min(28rem, 92vw); max-height: 90dvh; padding: clamp(16px, 4vw, 28px); background:#fff; color:#182432; border: 0; border-radius: 12px; }
+.catalog-replace::backdrop { background: rgb(14 22 30 / 55%); }
+.catalog-replace h2 { font-size: 1.2rem; line-height: 1.5; }
+.catalog-replace p { margin: .8rem 0 1rem; font-size: .95rem; }
+.catalog-replace button { min-height: 44px; display: block; margin-top: .5rem; padding: .65rem; width: 100%; cursor: pointer; color: inherit; background: white; font: inherit; border: 1px solid #677584; border-radius: 6px; }
+.catalog-replace button:last-child { background: #182432; color: white; }
+.catalog-replace button:focus-visible { outline: 3px solid #da5916; outline-offset: 2px; }
+
+/* Keep the focused control above the fixed comparison tray on S002. */
+html:has([data-compare-bar].is-visible) {
+  scroll-padding-block: 100px min(42dvh, 240px);
+  scroll-behavior: auto;
+}
+.compare-bar.is-visible {
+  max-height: min(36dvh, 200px);
+  overflow-y: auto;
+}
+.product-lineup-grid .product-compare-select { min-height:44px; }

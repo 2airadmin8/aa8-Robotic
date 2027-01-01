@@ -98,7 +98,8 @@ def main() -> None:
     require("background: #061923" not in shared_css,
             "Legacy dark Footer CSS cannot coexist with corporate Footer")
     require(".nav.open" in shared_css, "SP menu open-state CSS missing")
-    require("@media (min-width:981px)" in shared_css, "PC navigation breakpoint missing")
+    require("@media (min-width:1024px)" in shared_css and
+            "@media (max-width:1023px)" in shared_css, "Corporate SP/PC navigation breakpoint missing")
     require("display: flex !important" in shared_css, "PC navigation visible-state CSS missing")
 
     site_js = read("assets/js/site.js")

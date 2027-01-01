@@ -24,6 +24,39 @@
   window.addEventListener('scroll', updateTopButton, { passive: true });
   updateTopButton();
 
+  // Keep both floating controls together and clear of footer links.
+  const footer = document.querySelector('footer[data-shared-layout]');
+  if (footer) {
+    let offset = 0;
+    const placeControls = () => {
+      const launcher = document.getElementById('hk-launch');
+      const controls = [launcher, topButton].filter(el => el?.offsetWidth);
+      if (!controls.length) return;
+      let shift = 0;
+      if (footer.getBoundingClientRect().top < innerHeight) {
+        const boxes = controls.map(el => el.getBoundingClientRect());
+        const left = Math.min(...boxes.map(r => r.left));
+        const top = Math.min(...boxes.map(r => r.top)) - offset;
+        const bottom = Math.max(...boxes.map(r => r.bottom)) - offset;
+        const links = [...footer.querySelectorAll('a')].map(a => a.getBoundingClientRect())
+          .filter(r => r.right > left - 6).sort((a, b) => b.top - a.top);
+        for (const link of links) {
+          if (bottom + shift > link.top - 6 && top + shift < link.bottom + 6) {
+            shift = Math.floor(link.top - bottom - 6);
+          }
+        }
+      }
+      if (shift === offset) return;
+      offset = shift;
+      for (const el of [launcher, topButton]) {
+        if (el) el.style.translate = shift ? '0 ' + shift + 'px' : '';
+      }
+    };
+    window.addEventListener('scroll', placeControls, { passive: true });
+    window.addEventListener('resize', placeControls);
+    new ResizeObserver(placeControls).observe(footer);
+  }
+
   document.querySelectorAll('.aa8-mobile-quicknav').forEach((nav) => nav.remove());
 
   if (document.querySelector('.product-page-hero')) {

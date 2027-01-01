@@ -22,9 +22,31 @@
     caseId: params.get('case') || '',
     useCase: params.get('use_case') || '',
     message: params.get('message') || '',
+    request: params.get('request_type') || '',
+    options: params.get('go2_options') || '',
+    confirmed: false,
   };
 
+  const catalog = {'unitree-g1-d':'Unitree G1-D','agibot-g2':'AgiBot G2',
+    'unitree-go2-edu':'Unitree Go2','agibot-x2-edu':'AgiBot X2 EDU'};
+  if (params.get('from_hikari') === '1') {
+    for (const key of Object.keys(source)) source[key] = '';
+    // Read only the confirmed, short-lived handoff in this tab. No chat transcript or URL payload.
+    try {
+      const h = JSON.parse(sessionStorage.getItem('aa8-selected-task') || 'null');
+      if(h && h.confirmed === true && Date.now() >= h.at && Date.now()-h.at < 900000
+          && Array.isArray(h.ids) && h.ids.length <= 2 && h.ids.every(id=>Object.hasOwn(catalog,id))) {
+        source.confirmed = true;
+        source.product = [...new Set(h.ids)].map(id=>catalog[id]).join(' / ');
+        source.useCase = String(h.summary||'').trim().slice(0,400);
+      }
+    } catch { /* Manual consultation is always available. */ }
+  }
   const sourceConfig = {
+    sdk: { category: 'SDK・ROS・開発環境', label: '開発環境' },
+    materials: { category: '導入条件整理', label: '資料請求' },
+    education: { category: '導入条件整理', label: '研究・教育' },
+    'after-sales': {category:'初期設定・保守', label:'購入後のご相談'},
     poc: { category: 'PoC設計', label: 'PoC設計' },
     'university-procurement': { category: '見積・大学購買', label: '大学購買支援' },
     'vla-data-collection': { category: 'VLA・模倣学習データ収集', label: 'VLA・模倣学習データ収集' },
@@ -48,36 +70,133 @@
   // Legacy versions retained a token even after a completed submission.
   // An absent draft means there is no pending submission to retry.
   if (!localStorage.getItem(draftKey)) sessionStorage.removeItem(submissionKey);
-  restoreDraft();
-  applyPrefill();
+  const restored = restoreDraft();
+  applyPrefill(restored);
   installDraftControls();
-  updateCopy();
+  const confirmError = dialog.querySelector('[data-confirm-error]');
+  const backButton = dialog.querySelector('[data-confirm-back]');
+  // The protected Vercel review site is not an intake endpoint.
+  const isReview = /\.vercel\.app\.?$/i.test(location.hostname);
+  if (isReview) {
+    const hint = dialog.querySelector('.confirm-dialog-header p');
+    if (hint) hint.textContent = 'プレビューでは入力内容の確認まで行えます。受付やメール送信は行いません。';
+    const send = dialog.querySelector('[data-confirm-send]');
+    if (send) {
+      send.disabled = true;
+      send.textContent = 'プレビューのため送信不可';
+    }
+  }
+  let submitted = false;
 
-  form.addEventListener('input', debounce(saveDraft, 350));
+  // Derive the receipt and the confirmation from the same explicit choices.
+  const campus = form.querySelector('[data-campus]');
+  const modelActions = form.querySelector('[data-edit-models]');
+  const productInput = form.elements.namedItem('product');
+  const categoryInput = form.elements.namedItem('category');
+  const school = 'university-procurement';
+  function syncIntent() {
+    const category = categoryInput.value;
+    const service = form.elements.namedItem('source_service');
+    const specific = Object.hasOwn(sourceConfig,source.service) && sourceConfig[source.service].category;
+    if (specific && category !== specific) {
+      service.value = '';
+      if (prefillNotice) prefillNotice.hidden = true;
+    }
+    const academic = service.value === school && category === '見積・大学購買';
+    campus.hidden = !academic;
+    campus.querySelectorAll('input,select').forEach(input => {
+      input.disabled = !academic;
+      if (!academic) input.value = '';
+    });
+    if (source.service === school && !academic) {
+      categoryInput.querySelector('option[value="見積・大学購買"]').textContent = '見積依頼';
+    }
+    const choice = productInput.value.trim();
+    const original = choice === source.product;
+    const makers = selectedMakers(choice, original);
+    form.elements.namedItem('source_product').value = original || makers ? choice : '';
+    form.elements.namedItem('source_maker').value = makers;
+    if (!original && prefillNotice) prefillNotice.hidden = true;
+    const models = choice.split(' / ');
+    if (service.value === 'multi-brand-comparison' && (!makers || models.length < 2)) service.value = '';
+    if (modelActions.dataset.choice === choice) return;
+    modelActions.dataset.choice = choice;
+    modelActions.replaceChildren();
+    modelActions.hidden = !makers || !choice;
+    if (!makers || !choice) return;
+    for (const model of models) {
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'button secondary';
+      remove.textContent = model + ' を外す';
+      remove.onclick = () => {
+        productInput.value = models.filter(name => name !== model).join(' / ');
+        productInput.dispatchEvent(new Event('change',{bubbles:true}));
+        productInput.focus();
+      };
+      modelActions.append(remove);
+    }
+  }
+  function inquiryNote(values) {
+    const fields = [['type','形態',''],['groups','班数','班'],['units','希望台数','台'],
+      ['docs','必要書類',''],['date','検収希望日','']];
+    const details = fields.flatMap(([key,name,suffix]) => {
+      const value = values.get('campus_' + key)?.trim();
+      return value ? [name + '：' + value + suffix] : [];
+    });
+    return [values.get('message'), ...details].filter(Boolean).join('\n');
+  }
+  syncIntent();
+  form.addEventListener('reset', () => queueMicrotask(syncIntent));
+  form.addEventListener('change', syncIntent);
+  productInput.addEventListener('input', syncIntent);
+  let pendingDraft;
+  function cancelDraftTimer() {
+    clearTimeout(pendingDraft);
+    pendingDraft = undefined;
+  }
+  form.addEventListener('input', () => {
+    cancelDraftTimer();
+    pendingDraft = setTimeout(saveDraft, 350);
+  });
   form.addEventListener('change', saveDraft);
+  // Flush only outstanding edits. Opening a prefilled URL is not an edit.
+  window.addEventListener('pagehide', () => {
+    if (pendingDraft !== undefined) saveDraft();
+  });
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     event.stopImmediatePropagation();
+    if (inquiryInFlight || submitted || dialog.open) return;
     if (!validateForm()) return;
     saveDraft();
     renderSummary();
+    if (confirmError) confirmError.hidden = true;
     dialog.showModal();
   }, true);
 
-  dialog.querySelector('[data-confirm-back]')?.addEventListener('click', () => dialog.close());
+  // Do not enable the native form before its submit handler is installed.
+  form.querySelector('.contact-submit')?.removeAttribute('disabled');
+  dialog.addEventListener('cancel', (event) => {
+    if (inquiryInFlight) event.preventDefault();
+  });
+  backButton?.addEventListener('click', () => {
+    if (!inquiryInFlight) dialog.close();
+  });
   dialog.querySelector('[data-confirm-send]')?.addEventListener('click', submitInquiry);
 
   dialog.addEventListener('click', (event) => {
     const box = dialog.getBoundingClientRect();
     const outside = event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
-    if (outside) dialog.close();
+    if (event.target === dialog && outside && !inquiryInFlight) dialog.close();
   });
 
   let inquiryInFlight = false;
 
   function submitInquiry() {
-    if (inquiryInFlight) return;
+    if (isReview || inquiryInFlight || submitted || !dialog.open) return;
+    if (confirmError) confirmError.hidden = true;
     const sendButton = dialog.querySelector('[data-confirm-send]');
     if (!validateForm()) {
       dialog.close();
@@ -87,6 +206,12 @@
     const submissionToken = getOrCreateSubmissionToken();
     const responseToken = createToken('response');
     const payload = { ...buildPayload(submissionToken), response_token: responseToken };
+    // Never show the previous receipt for a new, still pending request.
+    try {
+      sessionStorage.removeItem('airadmin8-confirmed-inquiry-receipt-v1');
+      sessionStorage.removeItem('aa8-new-receipt');
+    }
+    catch (_) { /* The receipt cache is optional. */ }
     inquiryInFlight = true;
     setSendingState(sendButton, true);
 
@@ -125,11 +250,15 @@
       if (completed) return;
       completed = true;
       cleanup();
-      if (errorBox) {
-        errorBox.hidden = false;
-        errorBox.textContent = message;
+      // A modal makes the page-level error inert. Report in the visible layer.
+      const alert = (dialog.open && confirmError) || errorBox;
+      if (alert) {
+        alert.hidden = false;
+        alert.textContent = message;
+        alert.scrollIntoView({ block: 'nearest' });
       }
-      // Preserve draft and submission token: retries are idempotent.
+      if (dialog.open) sendButton?.focus({ preventScroll: true });
+      // Keep the pending draft and token. Only a receipt confirms success.
     };
     const onResponse = (event) => {
       // Only accept a response from the iframe created for this submission.
@@ -140,21 +269,28 @@
       const data = event.data;
       if (!data || data.type !== 'aa8-inquiry-response' ||
           data.responseToken !== responseToken) return;
-      if (!data.ok || !data.inquiryId) {
+      if (data.ok !== true || !['string', 'number'].includes(typeof data.inquiryId) ||
+          !String(data.inquiryId || '').trim()) {
         fail('送信を確認できませんでした。入力内容を保持しています。時間をおいて再試行してください。');
         return;
       }
       if (completed) return;
       completed = true;
+      submitted = true;
+      if (params.get('from_hikari') === '1') sessionStorage.removeItem('aa8-selected-task');
       cleanup();
       sessionStorage.removeItem(submissionKey);
       localStorage.removeItem(draftKey);
       const destination = new URL('/contact-thanks.html', window.location.origin);
+      // Only the acknowledged form can mark a fresh receipt in this tab.
+      sessionStorage.setItem('aa8-new-receipt', JSON.stringify({
+        id: String(data.inquiryId).trim(), at: Date.now()
+      }));
       destination.searchParams.set('status', 'success');
       destination.searchParams.set('inquiry_id', data.inquiryId);
       window.location.assign(destination.toString());
     };
-    const timeout = setTimeout(() => fail('送信結果を確認できませんでした。再送しても同じ受付IDで処理されます。'), 20000);
+    const timeout = setTimeout(() => fail('送信結果を確認できませんでした。入力内容を保持しています。時間をおいて再試行してください。'), 20000);
     window.addEventListener('message', onResponse);
     document.body.appendChild(iframe);
     document.body.appendChild(postForm);
@@ -187,7 +323,7 @@
       budget: values.get('budget') || '',
       schedule: values.get('schedule') || '',
       development: values.get('development') || '',
-      message: values.get('message') || '',
+      message: inquiryNote(values),
       source_page: values.get('source_page') || window.location.href,
       source_product: values.get('source_product') || '',
       source_maker: values.get('source_maker') || '',
@@ -215,27 +351,11 @@
   }
 
   function setSendingState(button, sending) {
+    if (backButton) backButton.disabled = sending;
     if (!button) return;
     button.disabled = sending;
     button.setAttribute('aria-busy', String(sending));
     button.textContent = sending ? '送信中…' : 'この内容で送信する';
-  }
-
-  function updateCopy() {
-    const headingText = document.querySelector('.contact-form-heading p:last-child');
-    if (headingText) headingText.textContent = '入力後に確認画面を表示し、内容を確認してから送信します。';
-
-    const progressItems = document.querySelectorAll('.contact-progress li');
-    if (progressItems[2]) progressItems[2].innerHTML = '<strong>3</strong>確認して送信';
-
-    const submitExplanation = document.querySelector('.submit-explanation');
-    if (submitExplanation) submitExplanation.textContent = 'この時点では送信されません。次の確認画面から送信します。';
-
-    const confirmText = dialog.querySelector('.confirm-dialog-header p');
-    if (confirmText) confirmText.textContent = '内容を確認後、「この内容で送信する」を押してください。';
-
-    const confirmSend = dialog.querySelector('[data-confirm-send]');
-    if (confirmSend) confirmSend.textContent = 'この内容で送信する';
   }
 
   function installDraftControls() {
@@ -255,6 +375,7 @@
 
     panel.querySelector('[data-contact-draft-clear]')?.addEventListener('click', () => {
       if (!window.confirm('保存した下書きと現在の入力内容を消去しますか？')) return;
+      cancelDraftTimer();
       localStorage.removeItem(draftKey);
       sessionStorage.removeItem(submissionKey);
       form.reset();
@@ -262,10 +383,12 @@
       updateDraftStatus('下書きを消去しました。');
     });
 
-    updateDraftStatus(localStorage.getItem(draftKey) ? '保存済みの下書きを復元しました。' : '入力すると自動保存されます。');
+    updateDraftStatus(restored ? '保存済みの下書きを復元しました。' : '入力すると自動保存されます。');
   }
 
   function saveDraft() {
+    cancelDraftTimer();
+    if (submitted) return; // Ignore a delayed input event after acknowledgement.
     const payload = {};
     [...form.elements].forEach((field) => {
       if (!field.name || field.type === 'hidden' || field.name === 'privacy' || field.disabled) return;
@@ -279,7 +402,7 @@
       return;
     }
 
-    localStorage.setItem(draftKey, JSON.stringify({ savedAt: Date.now(), values: payload }));
+    localStorage.setItem(draftKey, JSON.stringify({ savedAt: Date.now(), values: payload, context: JSON.stringify(source) }));
     updateDraftStatus('この端末に保存しました。');
   }
 
@@ -288,10 +411,18 @@
       const raw = localStorage.getItem(draftKey);
       if (!raw) return;
       const draft = JSON.parse(raw);
+      // A saved product draft must not seed another model, service or explicit handoff.
+      if (draft.context !== JSON.stringify(source) &&
+          (draft.context || Object.values(source).some(Boolean) || params.has('from_hikari'))) {
+        sessionStorage.removeItem(submissionKey);
+        return false;
+      }
+      if (params.has('from_hikari') && !source.confirmed) return false;
       Object.entries(draft.values || {}).forEach(([name, value]) => {
         const field = form.elements.namedItem(name);
         if (field && typeof value === 'string') field.value = value;
       });
+      return true;
     } catch (error) {
       localStorage.removeItem(draftKey);
     }
@@ -321,14 +452,30 @@
     return document.referrer || window.location.href;
   }
 
-  function applyPrefill() {
+  // Some guide and comparison links carry the exact model names without a maker.
+  // Resolve only the existing four-product selection, never arbitrary typed text.
+  function selectedMakers(choice = source.product, original = true) {
+    const names = choice.split(' / ');
+    if (names.length > 3 || new Set(names).size !== names.length) return '';
+    if (original && source.maker && names.length === 1 && !Object.values(catalog).includes(choice)
+        && !choice.startsWith('Unitree Go2')) return source.maker;
+    const known = Object.values(catalog);
+    const makers = new Set();
+    for (const name of names) {
+      if (!known.includes(name) && !/^Unitree Go2 (?:AIR|PRO|R&D(?: Plus)?)$/.test(name)) return '';
+      makers.add(name.split(' ')[0]);
+    }
+    return [...makers].join(' / ');
+  }
+
+  function applyPrefill(keepEdits = false) {
     const productField = form.elements.namedItem('product');
     const categoryField = form.elements.namedItem('category');
     const useCaseField = form.elements.namedItem('use_case');
     const messageField = form.elements.namedItem('message');
     const sourceMap = {
       source_product: source.product,
-      source_maker: source.maker,
+      source_maker: selectedMakers(),
       source_service: source.service,
       source_theme: source.theme,
       source_case: source.caseId,
@@ -340,28 +487,60 @@
       if (field) field.value = value;
     });
 
-    if (productField && source.product) productField.value = source.product;
-    if (productField && source.maker && !productField.value) productField.value = source.maker;
-    if (useCaseField && source.useCase) useCaseField.value = source.useCase;
-    if (messageField && source.message) messageField.value = source.message;
+    if (productField && source.product && !keepEdits) productField.value = source.product;
+    if (productField && !keepEdits && source.maker && !source.service && !productField.value) productField.value = source.maker;
+    if (useCaseField && !keepEdits && source.useCase) useCaseField.value = source.useCase;
+    if (messageField && !keepEdits && source.message) messageField.value = source.message;
 
-    const config = sourceConfig[source.service] || sourceConfig[source.theme];
-    if (categoryField && config?.category) categoryField.value = config.category;
+    // An ordinary quote has no university service. Preserve the established
+    // wire category for intake; never infer an edition from the legacy catalog ID.
+    if (source.confirmed && categoryField) {
+      if (!keepEdits) categoryField.value = '製品比較・選定';
+      const reset = document.createElement('button');
+      reset.type = 'button';
+      reset.textContent = '引き継いだ機種と用途を取り消す';
+      reset.addEventListener('click', () => {
+        productField.value = ''; useCaseField.value = ''; categoryField.value = '';
+        form.elements.namedItem('source_product').value = '';
+        form.elements.namedItem('source_maker').value = '';
+        if(prefillNotice) prefillNotice.hidden = true;
+        sessionStorage.removeItem('aa8-selected-task');
+        history.replaceState(null,'',location.pathname);
+        source.product='';source.useCase='';source.confirmed=false;
+        params.delete('from_hikari');
+        sessionStorage.removeItem(submissionKey);
+        productField.dispatchEvent(new Event('change',{bubbles:true}));
+        saveDraft();reset.remove();productField.focus();
+      });
+      if (!form.querySelector('[data-handoff-clear]')) {
+        reset.dataset.handoffClear = 'true';
+        productField.closest('label').after(reset);
+      }
+    }
+    const plainQuote = !source.service && source.request === 'quote';
+    const requestOption = categoryField?.querySelector('option[value="見積・大学購買"]');
+    if(requestOption) requestOption.textContent = source.service === 'university-procurement' ? '大学購買の見積依頼' : '見積依頼';
+    const config = plainQuote
+      ? { category: '見積・大学購買', label: 'お見積もり' }
+      : sourceConfig[source.service] || sourceConfig[source.theme];
+    if (!keepEdits && categoryField && config?.category) categoryField.value = config.category;
     // Product-only consultation links have no service code. Preselect a reversible
     // default without replacing an existing user-selected draft category.
-    else if (categoryField && !categoryField.value && source.product) {
+    else if (!keepEdits && categoryField && !categoryField.value && source.product) {
       categoryField.value = '導入条件整理';
     }
 
-    if (source.caseId && useCaseField && !useCaseField.value) {
+    if (!keepEdits && source.caseId && useCaseField && !useCaseField.value) {
       useCaseField.value = `${caseLabels[source.caseId] || source.caseId}を参考に、同様の条件整理を希望`;
     }
 
-    const isQuote = source.service === 'university-procurement' && params.get('request_type') === 'quote';
-    const label = isQuote ? 'お見積もり' : config?.label;
+    const label = config?.label;
     const maker = source.maker && !source.product.startsWith(source.maker + ' ') ? source.maker : '';
     const labels = [source.product, maker, label, caseLabels[source.caseId]].filter(Boolean);
-    if (labels.length && prefillNotice) {
+    if (keepEdits && prefillNotice) {
+      prefillNotice.hidden = false;
+      prefillNotice.textContent = 'この相談の下書きを復元しました。内容をご確認ください。';
+    } else if (labels.length && prefillNotice) {
       prefillNotice.hidden = false;
       prefillNotice.textContent = `前のページから「${labels.join('・')}」を引き継ぎました。内容は自由に変更できます。`;
     }
@@ -383,10 +562,14 @@
       firstInvalid ||= email;
     }
 
+    for (const field of campus.querySelectorAll('input:enabled')) {
+      field.setAttribute('aria-invalid',String(!field.validity.valid));
+      if (!field.validity.valid) firstInvalid ||= field;
+    }
     if (firstInvalid) {
       if (errorBox) {
         errorBox.hidden = false;
-        errorBox.textContent = '必須項目とメールアドレスをご確認ください。';
+        errorBox.textContent = '必須項目とメールアドレス、入力した数値・日付をご確認ください。';
       }
       firstInvalid.focus();
       return false;
@@ -399,7 +582,7 @@
   function renderSummary() {
     const values = new FormData(form);
     const rows = [
-      ['相談区分', values.get('category')],
+      ['相談区分', form.elements.namedItem('category')?.selectedOptions?.[0]?.textContent || values.get('category')],
       ['製品・メーカー', values.get('product') || '未定'],
       ['研究・業務用途', values.get('use_case')],
       ['大学・会社名', values.get('organization')],
@@ -409,18 +592,10 @@
       ['予算感', values.get('budget') || '未定'],
       ['希望時期', values.get('schedule') || '未定'],
       ['SDK・開発環境', values.get('development') || '未記入'],
-      ['補足', values.get('message') || '未記入'],
+      ['補足', inquiryNote(values) || '未記入'],
     ];
 
     summary.innerHTML = `<dl>${rows.map(([term, value]) => `<div><dt>${escapeHtml(String(term))}</dt><dd>${escapeHtml(String(value || ''))}</dd></div>`).join('')}</dl>`;
-  }
-
-  function debounce(callback, wait) {
-    let timer;
-    return (...args) => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => callback(...args), wait);
-    };
   }
 
   function escapeHtml(value) {
