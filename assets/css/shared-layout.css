@@ -643,7 +643,7 @@ body.aa8-corporate-menu-open { overflow: hidden; }
 .site-header[data-shared-layout] .aa8-utility a:hover {text-decoration:underline}
 body .site-header[data-shared-layout=header] .nav > a.nav-cta {background:#0069b5;color:white}
 @media(min-width:1024px){
- body.aa8-corporate-v1 .site-header[data-shared-layout=header] .header-inner{min-height:96px!important;padding-top:18px}
+ body .site-header[data-shared-layout=header] .header-inner{min-height:96px!important;padding-top:18px}
  body .site-header[data-shared-layout=header] .nav{gap:clamp(12px,2.3vw,42px)}
  body .site-header[data-shared-layout=header] .nav > a:not(.nav-cta){font-size:clamp(12px,1.13vw,16px);padding-inline:0}
 }
@@ -660,12 +660,12 @@ body .site-header[data-shared-layout=header] .nav > a.nav-cta {background:#0069b
    display:block; min-width:68px; color:#0069b5; font-weight:700;
  }
  body.aa8-corporate-v1 .site-header[data-shared-layout="header"] button.menu{font-size:0;min-width:44px;width:44px;padding:0;gap:0;overflow:visible}
- body.aa8-corporate-v1 .site-header[data-shared-layout="header"] .header-inner{gap:5px!important}
- body.aa8-corporate-v1 .site-header[data-shared-layout="header"] .brand{min-width:0}
+ body .site-header[data-shared-layout="header"] .header-inner{gap:5px!important}
+
 }
 /* A preview without the corporate opt-in still needs the full menu label. */
-@media (max-width:359px) {
- body:not(.aa8-corporate-v1) .site-header[data-shared-layout="header"] .header-inner{gap:4px}
+@media (max-width:1023px) {
+ body:not(.aa8-corporate-v1) .site-header[data-shared-layout="header"] .brand{flex-shrink:1!important}
  body:not(.aa8-corporate-v1) .site-header[data-shared-layout="header"] button.menu{padding-inline:5px;font-size:14px;min-height:44px}
 }
 
