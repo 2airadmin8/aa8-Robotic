@@ -393,8 +393,8 @@ body.aa8-corporate-menu-open { overflow: hidden; }
     background: linear-gradient(0deg,#006c72,#006895 50%,var(--aa8-corp-deep)) !important;
     color: #fff !important; gap: 3px !important;
   }
-  html:has(.site-header[data-shared-layout] .nav.open),
-  body:has(.site-header[data-shared-layout] .nav.open) {
+  /* Lock the viewport only. A second scroll container breaks the sticky glossary header. */
+  html:has(.site-header[data-shared-layout] .nav.open) {
     overflow:hidden; overscroll-behavior:none;
   }
   .site-header[data-shared-layout] .nav.open { overscroll-behavior:contain; }

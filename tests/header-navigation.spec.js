@@ -8,14 +8,24 @@ test('shared footer support target and 360px menu lock', async ({ page }) => {
     await expect(footer.getByRole('link', {name:'購入後の方へ'})).toHaveJSProperty('href','http://127.0.0.1:4173/support.html#after-purchase');
     await expect(footer.getByRole('link', {name:'用語集'})).toHaveCount(2);
     const menu = page.locator('.site-header .menu');
+    if (path === '/glossary.html') await page.evaluate(() => scrollTo({top:410,behavior:'instant'}));
     await menu.click();
+    await expect(menu).toBeInViewport();
     await expect(page.locator('.site-header .nav')).toBeVisible();
     const y = await page.evaluate(() => scrollY);
     await page.mouse.move(180, 400);
     await page.mouse.wheel(0, 550);
     await page.waitForTimeout(200);
     expect(await page.evaluate(() => [scrollY, document.documentElement.scrollWidth])).toEqual([y,360]);
+    if (path === '/glossary.html') {
+      expect(y).toBe(410);
+      await page.keyboard.press('Shift+Tab');
+      await expect(page.locator('.site-header .nav a').last()).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(menu).toBeFocused();
+    }
     await page.keyboard.press('Escape');
+    expect(await page.evaluate(() => scrollY)).toBe(y);
     await expect(menu).toBeFocused();
     await footer.getByRole('link', {name:'購入後の方へ'}).click();
     await expect(page.locator('#after-purchase')).toBeInViewport();
