@@ -207,10 +207,8 @@ body:has(main .service-module-grid) main > section.section .section-heading h2 {
 }
 
 /* All annotated navy bands: white text, readable compact scale. */
-body:has(main .case-proof-card) main > section.dark .contact-panel-dark h2,
-body:has(main .resource-hero) main > section.dark .resource-cta-grid h2,
-body:has(main .service-module-grid) main > section.dark .contact-panel-dark h2 {
-  color:#fff!important;
+body main > section.dark:is(.compact-dark-cta, .compact-manufacturer-cta, .compact-resource-cta) :is(h2, p) {
+  color: var(--aa8-white, #fff) !important;
 }
 body:has(main .case-proof-card) main > section.dark .contact-panel-dark h2,
 body:has(main .resource-hero) main > section.dark .resource-cta-grid h2,
